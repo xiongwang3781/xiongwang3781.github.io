@@ -34,8 +34,9 @@ export type Publication = {
   authors: string;
   title: string;
   journal: string;
-  doi: string;
+  doi?: string;
   type: 'Journal article';
+  status?: 'Accepted';
   featured?: boolean;
 };
 

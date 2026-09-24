@@ -2,12 +2,12 @@ import type {Profile, Project, Publication, ResearchArea, ResearchOutput} from '
 
 export const profile: Profile = {
   name: 'Xiong Wang',
-  role: 'Experimental rock physicist',
-  institution: 'China University of Geosciences',
+  role: 'Assistant Researcher · School of Geophysics and Geomatics',
+  institution: 'China University of Geosciences (Wuhan)',
   introduction:
     'I study how minerals and rocks deform under high pressure and temperature—and how grain-scale records scale up to the mechanics and seismic character of the lithosphere.',
   email: 'xiong.wang3781@outlook.com',
-  cvHref: '/assets/xiong-wang/Xiong-Wang-CV.pdf',
+  cvHref: 'mailto:xiong.wang3781@outlook.com?subject=Request%20for%20academic%20CV',
   links: [
     {label: 'Google Scholar', href: 'https://scholar.google.com/citations?hl=en&user=0ugogQ0AAAAJ&view_op=list_works&sortby=pubdate'},
     {label: 'ORCID', href: 'https://orcid.org/0000-0003-3866-880X'},
@@ -43,6 +43,23 @@ export const researchAreas: ResearchArea[] = [
 ];
 
 export const publications: Publication[] = [
+  {
+    year: 2026,
+    authors: 'Wang, X., Zhang, J.F., Jing, Z.C. & Luo, Y.H.',
+    title: 'Amphibole Enrichment Weakens the Mid–to Lower Crust of Southern Tibet',
+    journal: 'Geology',
+    doi: '10.1130/G54469.1',
+    type: 'Journal article',
+    featured: true,
+  },
+  {
+    year: 2026,
+    authors: 'Wang, X., Zhang, J.F. & Luo, Y.H.',
+    title: 'Amphibole Fabric and Seismic Anisotropy under Plastic Deformation: Insights into the Composition and Structure of Deep Crust in Southern Tibet',
+    journal: 'GSA Bulletin',
+    type: 'Journal article',
+    status: 'Accepted',
+  },
   {
     year: 2024,
     authors: 'Liu, T., Wang, X., Pu, C. & Jing, Z.C.',
@@ -96,11 +113,19 @@ export const publications: Publication[] = [
 
 export const projects: Project[] = [
   {
+    funder: 'National Natural Science Foundation of China · General Program',
+    grant: '',
+    title: 'Experimental constraints on pargasite–phlogopite metasomatism, low seismic velocities and weakening at the cratonic mid-lithospheric discontinuity',
+    role: 'Principal investigator',
+    period: 'Jan 2027 — Dec 2030',
+    status: 'Upcoming · starts January 2027',
+  },
+  {
     funder: 'China Postdoctoral Science Foundation',
     grant: '2024M753023',
     title: 'Rheological properties of plagioclase at high temperature and high pressure',
     role: 'Principal investigator',
-    period: 'Jun 2024 — present',
+    period: 'Jul 2024 — Jan 2026',
   },
   {
     funder: 'National Natural Science Foundation of China',
@@ -114,7 +139,7 @@ export const projects: Project[] = [
     grant: '2021M701563',
     title: 'Calcic-amphibole-rich deep crust beneath southern Tibet',
     role: 'Principal investigator',
-    period: 'Oct 2021 — Aug 2022',
+    period: 'Nov 2021 — Aug 2022',
     status: 'Completed',
   },
 ];

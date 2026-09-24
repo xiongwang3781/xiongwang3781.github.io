@@ -1,34 +1,32 @@
-# Xiong Wang Academic Site — Brand Specification
+# Xiong Wang — Academic homepage
 
-## Positioning
+## Brief and direction
 
-An editorial research portfolio for international geoscience peers and potential collaborators. The visual language combines Pentagram-like typographic confidence with Tufte-like information discipline: strong hierarchy, quiet rules, evidence before decoration.
+September 2026 redesign: a concise English academic homepage for international peers, inspired by Apple's typographic hierarchy, generous space, restrained surfaces and clear actions. Mode: visual overhaul, preserving existing section anchors and research links. Not an Apple replica. Latest supplied CV is the biographical baseline.
 
-## Design tokens
+## Design system
 
-- Paper: `#FBFAF6`
-- Ink: `#1B1B1A`
-- Cobalt: `#1E3FFF`
-- Data rust: `#A6300E`
-- Rule: `#D8D2C2`
-- Display: Archivo, self-hosted
-- Reading: Source Serif 4, self-hosted
-- Grid: 12 columns desktop, 6 tablet, 4 mobile
-- Spacing: 8px baseline
+- White #ffffff; section surface #f5f5f7; ink #1d1d1f; secondary #626267; links #0066cc.
+- Self-hosted Archivo with system sans fallback. Large centered hero, left-aligned research content.
+- 1120px maximum width; 960px reading sections; 24–64px responsive side spacing.
+- 8px spacing rhythm; 18–28px photographic/panel corners; no shadows or gradients.
+- Quiet compact navigation, one primary email CTA. Real field photograph and supplied portrait.
+- Low visual density, minimal ornament, no decorative looping animation. Existing Remotion sources remain available but are not imported into the page.
 
-## Rules
+## Content and safeguards
 
-- Square corners, no drop shadows, no decorative gradients.
-- Use cobalt for navigation, actions, and structural emphasis.
-- Use rust only for data labels, dates, and research notation.
-- Keep scientific prose in a narrow serif measure.
-- External links carry a visible north-east arrow.
-- Motion is optional, silent, and subordinate to semantic HTML.
+- Current appointment: Assistant Researcher, School of Geophysics and Geomatics, CUG (Wuhan).
+- First-author papers visible; collaborative papers and open outputs expandable.
+- Accepted GSA Bulletin paper explicitly labelled; no DOI invented. 2027 grant explicitly upcoming.
+- Display project dates rather than carrying over inconsistent in-progress labels.
+- No birthday, phone number, citation statistics or unsupported metrics.
+- Request-CV email replaces the stale public download link; supplied private DOCX is not copied to public assets. Older PDF asset retained as historical material, not linked as current.
+- Existing MATLAB/Python research files remain untouched.
 
-## Motion system
+## Accessibility and responsive behavior
 
-- One silent 8-second, 240-frame loop at 30fps.
-- Slow photographic scale drift; measured rule reveals; one restrained spring for labels.
-- Motion vocabulary: mask, baseline, scale, and opacity. No bounce, glow, or decorative spectacle.
-- Static poster is the first paint. The Player is requested during browser idle time.
-- Reduced-motion, Save-Data, and low-resource devices retain the static poster and do not load the Player.
+Native anchors and details, skip link, visible keyboard focus, labelled mobile menu, image alternatives, reduced-motion-aware scrolling. Four research columns become two; publication rows and profile stack on mobile. Hero image has reserved space to avoid layout shift.
+
+## Verification scope
+
+Run ESLint and production TypeScript/Vite build. Local preview only for this redesign; deployment is a separate action. No claim of new independent bibliographic verification: publication additions and appointment details follow the supplied CV.

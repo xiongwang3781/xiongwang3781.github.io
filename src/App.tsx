@@ -1,182 +1,93 @@
 import {ExternalLink} from './components/ExternalLink';
-import {HeroVisual} from './components/HeroVisual';
 import {SiteHeader} from './components/SiteHeader';
 import {profile, projects, publications, researchAreas, researchOutputs} from './content/siteContent';
+import type {Publication} from './content/types';
 
-const doiHref = (doi: string) => `https://doi.org/${doi}`;
+const PublicationRow = ({item}: {item: Publication}) => (
+  <li className="publication-row">
+    <div className="publication-year">{item.year}{item.status && <span className="status">{item.status}</span>}</div>
+    <div>
+      <p className="publication-journal">{item.journal}</p>
+      <h3>{item.doi ? <ExternalLink href={`https://doi.org/${item.doi}`}>{item.title}</ExternalLink> : item.title}</h3>
+      <p className="publication-authors">{item.authors}</p>
+    </div>
+  </li>
+);
 
 export const App = () => {
-  const featured = publications.find((publication) => publication.featured)!;
-  const remainingPublications = publications.filter((publication) => !publication.featured);
-
+  const selected = publications.filter((item) => item.authors.startsWith('Wang'));
+  const collaborative = publications.filter((item) => !item.authors.startsWith('Wang'));
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to content</a>
       <SiteHeader />
       <main id="main-content">
         <section className="hero section-shell" id="top" aria-labelledby="hero-title">
-          <div className="hero-copy">
-            <p className="kicker">Experimental rock physics / Wuhan, China</p>
-            <h1 id="hero-title">How rocks carry the memory of force.</h1>
-            <p className="hero-deck">{profile.introduction}</p>
-            <div className="hero-actions">
-              <a className="action action-primary" href={`mailto:${profile.email}`}>Start a conversation</a>
-              <a className="action action-secondary" href="#research">Explore research</a>
-            </div>
+          <p className="eyebrow">Rock rheology. Experimental petrology. Mineral physics.</p>
+          <h1 id="hero-title">Xiong Wang.</h1>
+          <p className="hero-tagline">Small-scale experiments.<br />Deep-Earth questions.</p>
+          <p className="hero-intro">I explore how rocks deform—and what that tells us<br className="desktop-break" /> about the strength and structure of the lithosphere.</p>
+          <p className="hero-affiliation">Assistant Researcher · {profile.institution}</p>
+          <div className="hero-actions">
+            <a className="button" href={`mailto:${profile.email}`}>Get in touch</a>
+            <a className="text-link" href="#publications">Explore my work <span aria-hidden="true">↗</span></a>
           </div>
-          <HeroVisual />
-          <aside className="hero-note" aria-label="Research approach">
-            <span className="note-index">01—04</span>
-            <p>Experiments, microstructures, crystallography, and computation across scales.</p>
-          </aside>
+          <figure className="landscape">
+            <picture>
+              <source media="(max-width: 600px)" srcSet="/assets/xiong-wang/field-mobile-1200.avif" type="image/avif" />
+              <source srcSet="/assets/xiong-wang/field-2400.avif" type="image/avif" />
+              <img src="/assets/xiong-wang/field-2400.webp" alt="Coastal cliffs, exposed rock and the ocean in a field photograph" width="2400" height="1350" fetchPriority="high" />
+            </picture>
+            <figcaption>From the natural world to the laboratory.</figcaption>
+          </figure>
         </section>
 
         <section className="section section-shell" id="research" aria-labelledby="research-title">
-          <header className="section-heading">
-            <p className="kicker">Research</p>
-            <h2 id="research-title">From lattice orientation to lithosphere mechanics.</h2>
-            <p>Four connected lines of inquiry organize the work—not as isolated topics, but as measurements at different scales.</p>
-          </header>
-          <div className="research-grid">
-            {researchAreas.map((area) => (
-              <article className="research-area" key={area.index}>
-                <span className="area-index">{area.index}</span>
-                <h3>{area.title}</h3>
-                <p>{area.summary}</p>
-                <ul className="keyword-list" aria-label={`${area.title} keywords`}>
-                  {area.keywords.map((keyword) => <li key={keyword}>{keyword}</li>)}
-                </ul>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="section publication-section" id="publications" aria-labelledby="publications-title">
-          <div className="section-shell">
-            <header className="section-heading split-heading">
-              <div>
-                <p className="kicker">Selected publications</p>
-                <h2 id="publications-title">Evidence, tested under pressure.</h2>
-              </div>
-              <ExternalLink href={profile.links[0].href}>Complete record on Google Scholar</ExternalLink>
-            </header>
-            <article className="featured-publication">
-              <div className="featured-label">Featured / {featured.year}</div>
-              <div>
-                <h3>{featured.title}</h3>
-                <p className="publication-authors">{featured.authors}</p>
-                <p className="publication-journal">{featured.journal}</p>
-                <ExternalLink href={doiHref(featured.doi)}>DOI {featured.doi}</ExternalLink>
-              </div>
+          <header className="section-heading"><p className="eyebrow">Research</p><h2 id="research-title">Understanding Earth.<br /><span>One grain at a time.</span></h2>
+            <p>{profile.introduction}</p></header>
+          <div className="research-grid">{researchAreas.map((area) => (
+            <article className="research-area" key={area.index}>
+              <span className="area-index">{area.index}</span><h3>{area.title}</h3><p>{area.summary}</p>
             </article>
-            <ol className="publication-list">
-              {remainingPublications.map((publication) => (
-                <li key={publication.doi}>
-                  <time>{publication.year}</time>
-                  <div>
-                    <h3><ExternalLink href={doiHref(publication.doi)}>{publication.title}</ExternalLink></h3>
-                    <p className="publication-authors">{publication.authors}</p>
-                    <p className="publication-journal">{publication.journal}</p>
-                  </div>
-                  <span className="publication-type">Article</span>
-                </li>
-              ))}
-            </ol>
+          ))}</div>
+          <p className="methods-line"><span>Tools of inquiry</span> High-pressure experiments · Synchrotron ultrasound · EBSD / MTEX · Phase-equilibrium modelling</p>
+        </section>
+
+        <section className="section surface" id="publications" aria-labelledby="publications-title">
+          <div className="section-shell reading-shell">
+            <header className="section-heading"><p className="eyebrow">Selected publications</p><h2 id="publications-title">A closer look.</h2><p>Experimental insights into deformation, seismic anisotropy and the deep crust.</p></header>
+            <ol className="publication-list">{selected.map((item) => <PublicationRow item={item} key={item.title} />)}</ol>
+            <details className="disclosure"><summary>Collaborative publications <span>{collaborative.length}</span></summary><ol className="publication-list">{collaborative.map((item) => <PublicationRow item={item} key={item.title} />)}</ol></details>
+            <details className="disclosure"><summary>Open data & supporting materials <span>{researchOutputs.length}</span></summary>
+              <ul className="output-list">{researchOutputs.map((output) => <li key={output.doi}><span>{output.year} · {output.type}</span><ExternalLink href={`https://doi.org/${output.doi}`}>{output.title}</ExternalLink></li>)}</ul>
+              <p className="small-note">Datasets, supplementary materials and preprints are separate from journal articles.</p>
+            </details>
+            <div className="section-link"><ExternalLink href={profile.links[0].href}>View Google Scholar</ExternalLink></div>
           </div>
         </section>
 
-        <section className="section section-shell" id="projects" aria-labelledby="projects-title">
-          <header className="section-heading">
-            <p className="kicker">Funded projects</p>
-            <h2 id="projects-title">Questions with institutional support.</h2>
-          </header>
-          <div className="project-list">
-            {projects.map((project, index) => (
-              <article className="project" key={project.grant}>
-                <span className="project-index">P{String(index + 1).padStart(2, '0')}</span>
-                <div className="project-main">
-                  <p className="project-funder">{project.funder}</p>
-                  <h3>{project.title}</h3>
-                </div>
-                <dl className="project-meta">
-                  <div><dt>Grant</dt><dd>{project.grant}</dd></div>
-                  <div><dt>Role</dt><dd>{project.role}</dd></div>
-                  <div><dt>Period</dt><dd>{project.period}</dd></div>
-                  {project.status && <div><dt>Status</dt><dd>{project.status}</dd></div>}
-                </dl>
-              </article>
-            ))}
-          </div>
+        <section className="section section-shell reading-shell" id="projects" aria-labelledby="projects-title">
+          <header className="section-heading"><p className="eyebrow">Funded research</p><h2 id="projects-title">The next questions.</h2><p>Principal-investigator projects, from crustal strength to the architecture of cratons.</p></header>
+          <div className="project-list">{projects.map((project) => <article className="project" key={project.title}>
+            <p className="project-period">{project.period}</p><div><p className="project-funder">{project.funder}</p><h3>{project.title}</h3><p className="project-meta">{project.role}{project.grant && ` · ${project.grant}`}{project.status && ` · ${project.status}`}</p></div>
+          </article>)}</div>
         </section>
 
-        <section className="section code-section" id="code" aria-labelledby="code-title">
-          <div className="section-shell code-grid">
-            <header>
-              <p className="kicker kicker-light">AIMER / Research code</p>
-              <h2 id="code-title">Methods should travel with the result.</h2>
-            </header>
-            <div className="code-copy">
-              <p>AIMER is a developing research-code direction connecting domain knowledge, microstructure analysis, and AI-assisted programming. The current repository includes working MATLAB scripts rather than a packaged software product.</p>
-              <ul className="file-list">
-                <li><code>Deformation_mechanism_map_ol.m</code><span>Dry-olivine mechanism maps</span></li>
-                <li><code>Griggs_data_reduction_cug_v2.m</code><span>Experimental data reduction</span></li>
-                <li><code>Diffusion_time_fitting.m</code><span>Diffusion-time fitting</span></li>
-                <li><code>elastic_vein_model_rubin1995.m</code><span>Elastic vein model</span></li>
-              </ul>
-              <ExternalLink className="action action-on-dark" href="https://github.com/xiongwang3781/xiongwang3781.github.io/tree/main/AIMER">Inspect the MATLAB source</ExternalLink>
-            </div>
-          </div>
+        <section className="section-shell" id="code" aria-labelledby="code-title">
+          <div className="code-panel"><div><p className="eyebrow">AIMER / Research code</p><h2 id="code-title">Ideas into methods.<br /><span>Methods into code.</span></h2><p>Research scripts for deformation-mechanism maps, experimental data reduction and mineral physics. Built with MATLAB, Python and AI-assisted workflows.</p><ExternalLink className="text-link" href="https://github.com/xiongwang3781/xiongwang3781.github.io/tree/main/AIMER">Explore the repository</ExternalLink></div>
+          <div className="code-list"><p className="code-list-label">Inside the research toolkit</p><a href="https://github.com/xiongwang3781/xiongwang3781.github.io/blob/main/AIMER/Deformation_mechanism_map_ol.m" target="_blank" rel="noreferrer"><span>01</span> Olivine deformation maps ↗</a><a href="https://github.com/xiongwang3781/xiongwang3781.github.io/blob/main/AIMER/Griggs_data_reduction_cug_v2.m" target="_blank" rel="noreferrer"><span>02</span> Experimental data reduction ↗</a><a href="https://github.com/xiongwang3781/xiongwang3781.github.io/blob/main/AIMER/Diffusion_time_fitting.m" target="_blank" rel="noreferrer"><span>03</span> Diffusion-time fitting ↗</a><p className="small-note">Evolving research scripts, not a packaged software product.</p></div></div>
         </section>
 
-        <section className="section section-shell outputs-section" aria-labelledby="outputs-title">
-          <header className="section-heading split-heading">
-            <div>
-              <p className="kicker">Open research outputs</p>
-              <h2 id="outputs-title">Datasets and materials, counted separately.</h2>
-            </div>
-            <p>These records are intentionally not mixed with the peer-reviewed publication list.</p>
-          </header>
-          <ol className="output-list">
-            {researchOutputs.map((output) => (
-              <li key={output.doi}>
-                <time>{output.year}</time>
-                <span>{output.type}</span>
-                <ExternalLink href={doiHref(output.doi)}>{output.title}</ExternalLink>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section className="section profile-section" id="profile" aria-labelledby="profile-title">
-          <div className="section-shell profile-grid">
-            <figure className="portrait-frame">
-              <picture>
-                <source srcSet="/assets/xiong-wang/profile-640.avif" type="image/avif" />
-                <img src="/assets/xiong-wang/profile-640.webp" alt="Portrait of Xiong Wang" width="358" height="441" />
-              </picture>
-              <figcaption>Experimental rock physicist<br />Wuhan, China</figcaption>
-            </figure>
-            <div className="profile-copy">
-              <p className="kicker">Profile & contact</p>
-              <h2 id="profile-title">Xiong Wang</h2>
-              <p className="profile-role">{profile.role}<br />{profile.institution}</p>
-              <p>I welcome conversations about experimental rock mechanics, crystallographic analysis, reproducible research workflows, and collaborations that connect laboratory evidence with geodynamics.</p>
-              <div className="profile-actions">
-                <a className="action action-primary" href={`mailto:${profile.email}`}>{profile.email}</a>
-                <a className="action action-secondary" href={profile.cvHref} download>Download CV</a>
-              </div>
-              <div className="profile-links" aria-label="Academic profiles">
-                {profile.links.map((link) => <ExternalLink href={link.href} key={link.label}>{link.label}</ExternalLink>)}
-              </div>
-            </div>
-          </div>
+        <section className="section section-shell profile-grid" id="profile" aria-labelledby="profile-title">
+          <div className="profile-portrait"><picture><source srcSet="/assets/xiong-wang/profile-640.avif" type="image/avif" /><img src="/assets/xiong-wang/profile-640.webp" alt="Xiong Wang" width="358" height="441" loading="lazy" /></picture><p>Xiong Wang <span lang="zh">王雄</span></p></div>
+          <div className="profile-copy"><p className="eyebrow">About & contact</p><h2 id="profile-title">Let’s connect.</h2><p className="profile-role">{profile.role}<br />{profile.institution}</p><p>I investigate the physical properties of rocks through laboratory experiments, microstructural analysis and computational tools. I welcome collaborations that connect mineral-scale processes with the dynamics of the lithosphere.</p>
+          <div className="career"><p><span>2024 — present</span> Assistant Researcher, CUG (Wuhan)</p><p><span>2020 — 2023</span> Postdoctoral Researcher, then Senior Research Scholar, SUSTech</p><p><span>2015 — 2020</span> PhD in Geology, CUG (Wuhan)</p></div>
+          <p className="small-note">Research visits: ENS Paris · Montpellier · Macquarie · UC Riverside</p>
+          <div className="contact-actions"><a href={`mailto:${profile.email}`}>{profile.email}</a><a href={profile.cvHref}>Request my CV <span aria-hidden="true">↗</span></a></div>
+          <div className="profile-links">{profile.links.map((link) => <ExternalLink key={link.label} href={link.href}>{link.label}</ExternalLink>)}</div></div>
         </section>
       </main>
-      <footer className="site-footer section-shell">
-        <p>© 2026 Xiong Wang</p>
-        <p>Built as an open, static research record.</p>
-        <a href="#top">Back to top ↑</a>
-      </footer>
+      <footer className="site-footer section-shell"><p>© 2026 Xiong Wang</p><p>Experimental perspectives on a dynamic Earth.</p><a href="#top">Back to top ↑</a></footer>
     </>
   );
 };
