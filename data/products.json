@@ -117,10 +117,6 @@
         {
           "label": { "en": "Related: GSA Bulletin 2026", "zh": "关联论文：GSA Bulletin 2026" },
           "href": "https://doi.org/10.1130/B39238.1"
-        },
-        {
-          "label": { "en": "GitHub EBSD Repo", "zh": "GitHub EBSD 仓库" },
-          "href": "https://github.com/xiongwang3781/JGRSE2025_amphibole"
         }
       ]
     },
