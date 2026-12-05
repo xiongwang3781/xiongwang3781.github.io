@@ -1,0 +1,493 @@
+{
+  "meta": {
+    "siteTitle": {
+      "en": "Xiong Wang | Experimental Petrology, Rock Rheology & Mineral Physics",
+      "zh": "王雄 | 实验岩石学、岩石流变学与矿物物理"
+    },
+    "description": {
+      "en": "Academic homepage and interactive research showcase of Xiong Wang, Assistant Researcher at China University of Geosciences (Wuhan).",
+      "zh": "王雄（中国地质大学（武汉）助理研究员）个人学术主页与科研产品可视化平台。"
+    },
+    "defaultLang": "en",
+    "updated": "2026-12"
+  },
+  "identity": {
+    "name": {
+      "en": "Xiong Wang",
+      "zh": "王雄"
+    },
+    "nameSecondary": {
+      "en": "王雄",
+      "zh": "Xiong Wang"
+    },
+    "eyebrow": {
+      "en": "Experimental Petrology · Rock Rheology · Mineral Physics",
+      "zh": "实验岩石学 · 岩石流变学 · 矿物物理"
+    },
+    "role": {
+      "en": "Assistant Researcher",
+      "zh": "地质学博士 · 助理研究员"
+    },
+    "department": {
+      "en": "School of Geophysics and Geomatics",
+      "zh": "地球物理与空间信息学院"
+    },
+    "institution": {
+      "en": "China University of Geosciences (Wuhan)",
+      "zh": "中国地质大学（武汉）"
+    },
+    "location": {
+      "en": "Wuhan, China",
+      "zh": "中国 · 武汉"
+    },
+    "email": "xiong.wang3781@outlook.com",
+    "portrait": "assets/img/profile-640.webp",
+    "heroImage": "assets/img/field-2400.webp",
+    "heroImageMobile": "assets/img/field-mobile-1200.webp",
+    "summary": {
+      "en": "I investigate how crustal and mantle rocks deform at high pressure and high temperature—linking laboratory experiments, EBSD/MTEX microstructures, and polycrystal plasticity modeling to deep-crustal weakening, lithospheric rheology, and seismic anisotropy.",
+      "zh": "从事实验岩石学、岩石流变学与矿物物理研究，关注高温高压条件下大陆岩石圈岩石的变形机制、流变性质与地震波速各向异性。结合高温高压实验、显微构造分析与数值模拟，探索深部地壳弱化、岩石圈流变结构及其地球动力学意义。"
+    },
+    "keywords": {
+      "en": [
+        "Experimental Petrology",
+        "Rock Rheology",
+        "Mineral Physics",
+        "Deep-Crustal Weakening",
+        "Seismic Anisotropy",
+        "AI-Assisted Geoscience"
+      ],
+      "zh": [
+        "实验岩石学",
+        "岩石流变学",
+        "矿物物理",
+        "深部地壳弱化",
+        "地震各向异性",
+        "AI 与科研计算"
+      ]
+    },
+    "links": [
+      {
+        "id": "scholar",
+        "label": { "en": "Google Scholar", "zh": "Google Scholar" },
+        "href": "https://scholar.google.com/citations?hl=en&user=0ugogQ0AAAAJ&view_op=list_works&sortby=pubdate"
+      },
+      {
+        "id": "orcid",
+        "label": { "en": "ORCID", "zh": "ORCID" },
+        "href": "https://orcid.org/0000-0003-3866-880X"
+      },
+      {
+        "id": "researchgate",
+        "label": { "en": "ResearchGate", "zh": "ResearchGate" },
+        "href": "https://www.researchgate.net/profile/Xiong-Wang-4"
+      },
+      {
+        "id": "github",
+        "label": { "en": "GitHub", "zh": "GitHub" },
+        "href": "https://github.com/xiongwang3781"
+      }
+    ],
+    "cv": {
+      "publicUrl": "cv.html",
+      "requestMailto": "mailto:xiong.wang3781@outlook.com?subject=Request%20for%20Academic%20CV"
+    }
+  },
+  "highlights": [
+    {
+      "value": "4",
+      "unit": { "en": "PI Grants", "zh": "项主持项目" },
+      "detail": {
+        "en": "NSFC General · NSFC Youth · China Postdoc ×2",
+        "zh": "国自然面上 · 青年基金（C 类）· 博后面上 ×2"
+      }
+    },
+    {
+      "value": "5",
+      "unit": { "en": "First-Author Papers", "zh": "篇第一作者论文" },
+      "detail": {
+        "en": "Geology · GRL · JGRSE · GSA Bulletin · Tectonophysics",
+        "zh": "Geology · GRL · JGRSE · GSA Bulletin · Tectonophysics"
+      }
+    },
+    {
+      "value": "3+",
+      "unit": { "en": "Interactive Tools", "zh": "项交互可视化与模拟产品" },
+      "detail": {
+        "en": "HTHP 3D Assemblies · VPSC8 Fabric Animations · AIMER Scripts",
+        "zh": "高温高压 3D 装置套件 · VPSC8 组构模拟 · AIMER 脚本"
+      }
+    }
+  ],
+  "researchAreas": [
+    {
+      "index": "01",
+      "title": {
+        "en": "High-P/T Rock Rheology",
+        "zh": "高温高压岩石流变实验"
+      },
+      "summary": {
+        "en": "Deformation and phase-equilibrium experiments using Griggs, piston-cylinder, and multi-anvil apparatuses, combined with synchrotron in-situ ultrasonic measurements to constrain rock strength and elastic wave velocities.",
+        "zh": "基于 Griggs 流变仪、活塞圆筒与大压机开展高温高压变形与相平衡实验，结合同步辐射原位超声实验，定量约束岩石强度、矿物组合与地震波速性质。"
+      },
+      "tags": ["Griggs 5 GPa", "Piston-Cylinder", "Multi-Anvil", "Synchrotron Ultrasonic"]
+    },
+    {
+      "index": "02",
+      "title": {
+        "en": "Microstructures & EBSD/MTEX",
+        "zh": "显微构造与晶体组构分析"
+      },
+      "summary": {
+        "en": "Quantitative crystallographic preferred orientation (CPO), recrystallization mechanics, and seismic anisotropy calculation via EBSD, MATLAB/MTEX, and VPSC polycrystal plasticity modeling.",
+        "zh": "开展 EBSD 晶体学取向（CPO）、动态重结晶机制与地震波速各向异性定量计算，融合 MATLAB/MTEX 与 VPSC 多晶塑性模拟反演深部流变历史。"
+      },
+      "tags": ["EBSD", "MTEX", "VPSC8", "CPO & Anisotropy"]
+    },
+    {
+      "index": "03",
+      "title": {
+        "en": "Deep-Crust & Lithosphere Mechanics",
+        "zh": "深部地壳弱化与岩石圈动力学"
+      },
+      "summary": {
+        "en": "Connecting experimental flow laws and natural amphibolite/granulite suites to mid-to-lower crustal weakening beneath Tibet and metasomatic weakening at the cratonic mid-lithospheric discontinuity (MLD).",
+        "zh": "将实验流变律与天然深部岩石样品结合，揭示青藏高原中下地壳富角闪石弱化机制及克拉通岩石圈中部不连续面（MLD）交代弱化与低速成因。"
+      },
+      "tags": ["Southern Tibet", "Amphibole", "Cratonic MLD", "Geodynamics"]
+    },
+    {
+      "index": "04",
+      "title": {
+        "en": "AI-Assisted Scientific Computing",
+        "zh": "AI 赋能科研与自动化可视化"
+      },
+      "summary": {
+        "en": "Leveraging AI agents alongside Python and MATLAB for automated Perple_X phase-equilibrium modeling, PyMTEX fabric analysis, PyGMT cartography, and interactive 3D experimental apparatus visualization.",
+        "zh": "结合 AI 智能体与 Python/MATLAB，构建 Perple_X 相平衡计算、PyMTEX 显微组构分析、PyGMT 科研绘图与高温高压装置 3D 交互可视化的自动化科研工作流。"
+      },
+      "tags": ["Perple_X", "PyMTEX", "PyGMT", "3D WebGL", "AI Agents"]
+    }
+  ],
+  "grants": [
+    {
+      "roleType": "pi",
+      "funder": {
+        "en": "National Natural Science Foundation of China · General Program",
+        "zh": "国家自然科学基金委员会 · 面上项目"
+      },
+      "grantId": "42672294",
+      "title": {
+        "en": "Experimental constraints on pargasite–phlogopite metasomatism, low seismic velocities, and weakening at the cratonic mid-lithospheric discontinuity (MLD)",
+        "zh": "韭闪石-金云母交代作用对克拉通 MLD 低速及弱化效应的实验约束"
+      },
+      "period": "2027.01 — 2030.12",
+      "status": "upcoming",
+      "statusLabel": { "en": "Upcoming", "zh": "待启动" },
+      "role": { "en": "Principal Investigator", "zh": "主持" }
+    },
+    {
+      "roleType": "pi",
+      "funder": {
+        "en": "National Natural Science Foundation of China · Young Scientists Fund (C)",
+        "zh": "国家自然科学基金委员会 · 青年科学基金项目（C 类）"
+      },
+      "grantId": "42302242",
+      "title": {
+        "en": "High-temperature, high-pressure experimental study on the rheological properties of calcic amphibole",
+        "zh": "钙质角闪石流变学性质的高温高压实验研究"
+      },
+      "period": "2024.01 — 2026.12",
+      "status": "active",
+      "statusLabel": { "en": "Active", "zh": "在研" },
+      "role": { "en": "Principal Investigator", "zh": "主持" }
+    },
+    {
+      "roleType": "pi",
+      "funder": {
+        "en": "China Postdoctoral Science Foundation · General Grant",
+        "zh": "中国博士后科学基金 · 面上资助"
+      },
+      "grantId": "2024M753023",
+      "title": {
+        "en": "Experimental deformation study on the rheological properties of lower-crustal mafic plagioclase",
+        "zh": "下地壳基性斜长石流变性质的变形实验研究"
+      },
+      "period": "2024.07 — 2026.01",
+      "status": "completed",
+      "statusLabel": { "en": "Completed", "zh": "结题" },
+      "role": { "en": "Principal Investigator", "zh": "主持" }
+    },
+    {
+      "roleType": "pi",
+      "funder": {
+        "en": "China Postdoctoral Science Foundation · General Grant",
+        "zh": "中国博士后科学基金 · 面上资助"
+      },
+      "grantId": "2021M701563",
+      "title": {
+        "en": "Experimental study on the rheology of calcic amphibole in the deep crust of the Tibetan Plateau",
+        "zh": "青藏高原深部地壳钙质角闪石流变性质的实验研究"
+      },
+      "period": "2021.11 — 2022.08",
+      "status": "completed",
+      "statusLabel": { "en": "Completed", "zh": "结题" },
+      "role": { "en": "Principal Investigator", "zh": "主持" }
+    },
+    {
+      "roleType": "co",
+      "funder": {
+        "en": "National Natural Science Foundation of China · General Program",
+        "zh": "国家自然科学基金委员会 · 面上项目"
+      },
+      "grantId": "42573048",
+      "title": {
+        "en": "Experimental petrological study on halogen geochemical behavior in cratonic mantle roots",
+        "zh": "克拉通地幔根卤素地球化学行为的实验岩石学研究"
+      },
+      "period": "2026.01 — 2029.12",
+      "status": "active",
+      "statusLabel": { "en": "Active", "zh": "在研" },
+      "role": { "en": "Co-Investigator", "zh": "参与" }
+    },
+    {
+      "roleType": "co",
+      "funder": {
+        "en": "National Natural Science Foundation of China · General Program",
+        "zh": "国家自然科学基金委员会 · 面上项目"
+      },
+      "grantId": "42472277",
+      "title": {
+        "en": "Microstructures and seismic velocities during antigorite dehydration in subduction zones",
+        "zh": "俯冲带叶蛇纹石脱水显微结构及波速研究"
+      },
+      "period": "2025.01 — 2028.12",
+      "status": "active",
+      "statusLabel": { "en": "Active", "zh": "在研" },
+      "role": { "en": "Co-Investigator", "zh": "参与" }
+    },
+    {
+      "roleType": "co",
+      "funder": {
+        "en": "National Natural Science Foundation of China · General Program",
+        "zh": "国家自然科学基金委员会 · 面上项目"
+      },
+      "grantId": "42072253",
+      "title": {
+        "en": "High-P/T deformation experiments on the genesis of intermediate-depth subduction earthquakes",
+        "zh": "俯冲带中源地震成因机制的高温高压变形实验研究"
+      },
+      "period": "2021.01 — 2024.12",
+      "status": "completed",
+      "statusLabel": { "en": "Completed", "zh": "结题" },
+      "role": { "en": "Co-Investigator", "zh": "参与" }
+    },
+    {
+      "roleType": "co",
+      "funder": {
+        "en": "Shenzhen Natural Science Foundation · General Program",
+        "zh": "深圳市自然科学基金 · 面上项目"
+      },
+      "grantId": "",
+      "title": {
+        "en": "Seismic velocities and velocity anisotropy of partially molten amphibolite",
+        "zh": "部分熔融角闪岩波速和波速各向异性的实验研究"
+      },
+      "period": "2022.09 — 2024.09",
+      "status": "completed",
+      "statusLabel": { "en": "Completed", "zh": "结题" },
+      "role": { "en": "Co-Investigator", "zh": "参与" }
+    }
+  ],
+  "appointments": [
+    {
+      "period": "2024.01 — Present",
+      "periodZh": "2024.01 — 至今",
+      "title": {
+        "en": "Assistant Researcher",
+        "zh": "助理研究员"
+      },
+      "org": {
+        "en": "School of Geophysics and Geomatics, China University of Geosciences (Wuhan)",
+        "zh": "中国地质大学（武汉）地球物理与空间信息学院"
+      }
+    },
+    {
+      "period": "2022.09 — 2023.12",
+      "periodZh": "2022.09 — 2023.12",
+      "title": {
+        "en": "Senior Research Scholar",
+        "zh": "高级研究学者"
+      },
+      "org": {
+        "en": "Department of Earth and Space Sciences, Southern University of Science and Technology",
+        "zh": "南方科技大学地球与空间科学系"
+      }
+    },
+    {
+      "period": "2020.09 — 2022.08",
+      "periodZh": "2020.09 — 2022.08",
+      "title": {
+        "en": "Postdoctoral Fellow",
+        "zh": "博士后"
+      },
+      "org": {
+        "en": "Department of Earth and Space Sciences, Southern University of Science and Technology",
+        "zh": "南方科技大学地球与空间科学系"
+      }
+    },
+    {
+      "period": "2015.09 — 2020.08",
+      "periodZh": "2015.09 — 2020.08",
+      "title": {
+        "en": "Research Assistant",
+        "zh": "科研助理"
+      },
+      "org": {
+        "en": "High-Pressure & High-Temperature Deep Earth Laboratory, CUG (Wuhan)",
+        "zh": "中国地质大学（武汉）高温高压深部实验室"
+      }
+    }
+  ],
+  "education": [
+    {
+      "period": "2015.09 — 2020.08",
+      "title": {
+        "en": "Ph.D. in Geology",
+        "zh": "地质学博士"
+      },
+      "org": {
+        "en": "School of Earth Sciences, China University of Geosciences (Wuhan) · Advisor: Prof. Junfeng Zhang",
+        "zh": "中国地质大学（武汉）地球科学学院 · 导师：章军锋"
+      }
+    },
+    {
+      "period": "2012.03 — 2015.07",
+      "title": {
+        "en": "B.S. in Geology (Honors Base Class)",
+        "zh": "地质学（基地班）理学学士"
+      },
+      "org": {
+        "en": "School of Earth Sciences, China University of Geosciences (Wuhan)",
+        "zh": "中国地质大学（武汉）地球科学学院"
+      }
+    },
+    {
+      "period": "2011.09 — 2012.02",
+      "title": {
+        "en": "Resource Exploration Engineering",
+        "zh": "资源勘查工程"
+      },
+      "org": {
+        "en": "School of Earth Resources, China University of Geosciences (Wuhan)",
+        "zh": "中国地质大学（武汉）资源学院"
+      }
+    }
+  ],
+  "international": [
+    {
+      "period": "2024.10 — 2024.12",
+      "place": { "en": "École Normale Supérieure (ENS), Paris, France", "zh": "法国巴黎高等师范学院" },
+      "role": { "en": "Visiting Scholar", "zh": "访问学者" }
+    },
+    {
+      "period": "2019.08 — 2020.03",
+      "place": { "en": "Université de Montpellier, France", "zh": "法国蒙彼利埃大学" },
+      "role": { "en": "Joint Ph.D. Researcher", "zh": "博士联合培养" }
+    },
+    {
+      "period": "2017.03 — 2018.03",
+      "place": { "en": "Macquarie University, Sydney, Australia", "zh": "澳大利亚麦考瑞大学" },
+      "role": { "en": "Joint Ph.D. Researcher (CSC Scholarship)", "zh": "博士联合培养（CSC 公派）" }
+    },
+    {
+      "period": "2015.06 — 2015.08",
+      "place": { "en": "University of California, Riverside, USA", "zh": "美国加州大学河滨分校" },
+      "role": { "en": "Visiting Scholar", "zh": "访问学者" }
+    }
+  ],
+  "presentations": [
+    {
+      "year": "2025",
+      "type": "Talk",
+      "text": "Wang, X., Jing, Z.C., Zhang, J.F., Zhou, C.Y. & Luo, Y.H. Thermoelastic Properties of Amphibole in the Deep Continental Crust. From Atom to Earth, Beijing, China."
+    },
+    {
+      "year": "2024",
+      "type": "Talk",
+      "text": "王雄, 章军锋, 罗银河. 富角闪石岩石的流变性质：对青藏高原深部地壳成分和结构的指示. 第 18 届青藏高原地球科学学术年会, 北京."
+    },
+    {
+      "year": "2019",
+      "type": "Talk",
+      "text": "Wang, X., Zhang, J. & Tommasi, A. Strength of amphibole-rich rocks at deep crustal condition. Seminar Geosciences Montpellier, France."
+    },
+    {
+      "year": "2019",
+      "type": "Poster",
+      "text": "Wang, X., Zhang, J., Rushmer, T., Adam, J., Turner, S. & Xu, W. Adakite-Like Potassic Magmatism and Crust–Mantle Interaction in a Postcollisional Setting. Goldschmidt Conference, Barcelona, Spain."
+    },
+    {
+      "year": "2018",
+      "type": "Poster",
+      "text": "Wang, X., Zhang, J., Liu, W.L. & Shi, F. Dissolution-Precipitation Induced Strong CPO of Jadeite in UHP Jadeite Quartzite from Shuanghe, Dabie Mountains, China. AGU Fall Meeting, Washington, D.C., USA."
+    },
+    {
+      "year": "2017",
+      "type": "Poster & Talk",
+      "text": "Wang, X., Zhang, J. & Rushmer, T. Experimental investigation on the rheology and deformation fabrics of garnet amphibolite at high temperature and pressure. SGGMP Meeting, Victoria, Australia."
+    }
+  ],
+  "honors": [
+    {
+      "year": "2020",
+      "text": {
+        "en": "Outstanding Doctoral Dissertation Award, China University of Geosciences (Wuhan)",
+        "zh": "中国地质大学（武汉）优秀博士学位论文"
+      }
+    },
+    {
+      "year": "2018",
+      "text": {
+        "en": "Outstanding Graduate Student, School of Earth Sciences, CUG (Wuhan)",
+        "zh": "中国地质大学（武汉）地球科学学院优秀研究生"
+      }
+    },
+    {
+      "year": "2017",
+      "text": {
+        "en": "China Scholarship Council (CSC) Full Joint-Ph.D. Fellowship",
+        "zh": "国家留学基金委（CSC）全额资助博士联合培养奖学金"
+      }
+    },
+    {
+      "year": "2012",
+      "text": {
+        "en": "National Endeavor Scholarship",
+        "zh": "国家励志奖学金"
+      }
+    }
+  ],
+  "service": {
+    "reviewJournals": [
+      "Tectonophysics",
+      "Journal of Geophysical Research: Solid Earth",
+      "Geological Society Special Publications",
+      "Journal of Earth Science"
+    ],
+    "teaching": [
+      {
+        "course": { "en": "Structural Geology (Teaching Assistant)", "zh": "构造地质学 · 助教" },
+        "detail": { "en": "CUG (Wuhan) · 2018–2019 (96 hrs) & 2016–2017 (64 hrs)", "zh": "中国地质大学（武汉）· 2018–2019（96 学时）与 2016–2017（64 学时）" }
+      },
+      {
+        "course": { "en": "Rock and Mineral Physics (Teaching Assistant)", "zh": "岩石矿物物理学 · 助教" },
+        "detail": { "en": "CUG (Wuhan) · 2016 (64 hrs)", "zh": "中国地质大学（武汉）· 2016（64 学时）" }
+      }
+    ],
+    "fieldworkHighlight": {
+      "en": "Over 10 field campaigns across Zhangjiakou lower-crustal xenoliths, Weihai & Dabie UHP metamorphic belts, NE China mantle xenoliths, French Alps, Eastern Himalayan Syntaxis (Nyingchi, Tibet), Danjiangkou active faults, Zhoukoudian, and Beidaihe.",
+      "zh": "累计 10 余次野外地质考察与填图，涵盖河北张家口下地壳包体、山东威海与大别山超高压变质带、东北地幔橄榄岩包体、法国阿尔卑斯山、西藏林芝东构造结、湖北丹江口断层调查、周口店及北戴河地质实习。"
+    }
+  }
+}

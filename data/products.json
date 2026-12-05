@@ -1,0 +1,258 @@
+{
+  "categories": [
+    { "id": "all", "label": { "en": "All Products", "zh": "全部产品" } },
+    { "id": "3d-apparatus", "label": { "en": "3D Apparatus", "zh": "3D 实验装置" } },
+    { "id": "modeling", "label": { "en": "Polycrystal Modeling", "zh": "多晶塑性模拟" } },
+    { "id": "mechanics", "label": { "en": "Deformation Mechanics", "zh": "变形力学演示" } },
+    { "id": "open-code", "label": { "en": "Open Scripts", "zh": "开源脚本" } }
+  ],
+  "items": [
+    {
+      "id": "hthp-3d-suite",
+      "category": "3d-apparatus",
+      "type": "interactive",
+      "featured": true,
+      "badge": { "en": "Interactive WebGL 3D Suite", "zh": "交互式 3D WebGL 套件" },
+      "year": "2026",
+      "title": {
+        "en": "High-P/T Experimental Apparatus 3D Visualization Suite",
+        "zh": "高温高压实验装置 3D 学术与教学可视化套件"
+      },
+      "summary": {
+        "en": "Interactive 3D cutaway, exploded-view, and guided-teaching models of three core experimental petrology & rock rheology assemblies: CUGW 5 GPa Griggs apparatus, 13 mm Piston-Cylinder, and 18/12 Multi-Anvil octahedron. Supports axial/shear toggle, stress/thermal overlays, bilingual callouts, and 3× publication-grade PNG export.",
+        "zh": "面向实验岩石学与岩石流变学教学与出图的交互式 3D 可视化套件，集成 CUGW 5 GPa Griggs 流变仪、13 mm 活塞圆筒与 18/12 大压机八面体三套核心组装件。支持 1/4 与 1/2 剖切、爆炸拆解、教学导览、热场/应力场叠加及 3× 出版级高清 PNG 导出。"
+      },
+      "tags": ["Three.js", "Griggs 5 GPa", "Piston-Cylinder", "Multi-Anvil 18/12", "Teaching & Publication"],
+      "preview": "products/hthp-3d-suite/griggs_axial_compression.gif",
+      "previewFit": "contain",
+      "appUrl": "products/hthp-3d-suite/index.html",
+      "subApps": [
+        {
+          "label": { "en": "All-in-One 3D Suite", "zh": "三合一完整套件" },
+          "url": "products/hthp-3d-suite/index.html"
+        },
+        {
+          "label": { "en": "Griggs 5 GPa", "zh": "Griggs 流变仪 (5 GPa)" },
+          "url": "products/hthp-3d-suite/cugw_5_gpa_griggs_3d.html"
+        },
+        {
+          "label": { "en": "Piston-Cylinder 13 mm", "zh": "活塞圆筒 (13 mm)" },
+          "url": "products/hthp-3d-suite/piston_cylinder_3d.html"
+        },
+        {
+          "label": { "en": "Multi-Anvil 18/12", "zh": "大压机八面体 (18/12)" },
+          "url": "products/hthp-3d-suite/18_12_multi_anvil_18_12_3d_1.html"
+        }
+      ],
+      "highlights": {
+        "en": [
+          "17-component CAD-accurate CUGW 5 GPa Griggs assembly with axial compression & 45° shear toggle",
+          "Interactive cutaway (1/4, 1/2, full, X-Ray), animated exploded view, and 5-step classroom tour",
+          "One-click white-paper or transparent-background 3× PNG export for manuscripts and slides"
+        ],
+        "zh": [
+          "17 个部件精准还原 CUGW 5 GPa Griggs 组装件，一键切换轴向压缩与 45° 简单剪切构型",
+          "支持 1/4 剖切、半剖、X-Ray 透视、爆炸拆解动画与 5 步物理子系统课堂导览",
+          "一键导出论文白底或 PPT 透明底 3× 超清 PNG，可直接用于 SCI 配图与学术汇报"
+        ]
+      }
+    },
+    {
+      "id": "vpsc-amphibole",
+      "category": "modeling",
+      "type": "gallery",
+      "featured": true,
+      "badge": { "en": "VPSC8 Polycrystal Simulation", "zh": "VPSC8 多晶塑性演化动图" },
+      "year": "2026",
+      "title": {
+        "en": "VPSC-Amphibole: Strain-Geometry Control of Hornblende Fabrics",
+        "zh": "VPSC-Amphibole：角闪石位错蠕变组构与显微结构动态演化"
+      },
+      "summary": {
+        "en": "Synthetic Voronoi/Laguerre microstructure animations from 76 monoclinic (C2/m) hornblende VPSC8 dislocation-creep simulations. Demonstrates how macroscopic strain geometry drives the continuous S–SL–L fabric spectrum, bimodal dynamic recrystallization (DRX) grain refinement, and two-stage strain-path overprinting (AC → SS).",
+        "zh": "基于 76 组单斜晶系（C2/m）普通角闪石 VPSC8 位错蠕变模拟生成的合成显微构造动态可视化，直观呈现五种宏观应变几何下的 S–SL–L 连续组构演化、双峰动态重结晶（DRX）细粒化过程及两阶段应变叠加（AC → SS）重写机制。"
+      },
+      "tags": ["VPSC8", "Hornblende (C2/m)", "Bimodal DRX", "IPF-X Microstructure", "Seismic Anisotropy"],
+      "preview": "products/vpsc-amphibole/FiveModes_evolution_PPT.gif",
+      "poster": "products/vpsc-amphibole/FiveModes_Microstructure_Matrix.png",
+      "previewFit": "contain",
+      "mediaItems": [
+        {
+          "id": "five-modes",
+          "label": { "en": "Five Deformation Regimes (AC/PS/GS/SS/AE)", "zh": "五种应变几何对比（AC/PS/GS/SS/AE）" },
+          "src": "products/vpsc-amphibole/FiveModes_evolution_PPT.gif",
+          "caption": {
+            "en": "Evolution of hornblende IPF-X crystal orientation and grain aspect ratio across axial compression (AC), pure shear (PS), general shear (GS), simple shear (SS), and axial extension (AE).",
+            "zh": "轴向压缩（AC）、纯剪切（PS）、一般剪切（GS）、简单剪切（SS）与轴向拉伸（AE）五种变形体制下角闪石 IPF-X 取向与晶粒长宽比的动态演化。"
+          }
+        },
+        {
+          "id": "bimodal-drx",
+          "label": { "en": "Bimodal DRX & Grain Refinement", "zh": "双峰动态重结晶与细粒化" },
+          "src": "products/vpsc-amphibole/BimodalDRX_GrainRefinement_evolution_PPT.gif",
+          "caption": {
+            "en": "Coarse porphyroclast to fine neoblast grain refinement during simple shear (γ = 0 → 4.0), illustrating transient CPO weakening followed by strong SL mylonitic alignment.",
+            "zh": "简单剪切（γ = 0 → 4.0）过程中粗粒残斑向细粒新生晶粒的动态重结晶细粒化过程，展示组构先瞬态弱化后向强 SL 糜棱岩取向恢复的规律。"
+          }
+        },
+        {
+          "id": "overprint",
+          "label": { "en": "AC → SS Strain-Path Overprinting", "zh": "AC → SS 两阶段应变叠加重写" },
+          "src": "products/vpsc-amphibole/BimodalDRX_AC70_to_SS_Overprint_PPT.gif",
+          "caption": {
+            "en": "Two-stage overprinting from pre-existing axial compression (AC 70%) into simple shear (SS) with bimodal DRX, lowering the critical overprint shear strain to γc ≈ 1.5–1.8.",
+            "zh": "先存轴向压缩（AC 70%）叠加简单剪切（SS）并伴随双峰动态重结晶的组构重写演化，临界重写剪应变降低至 γc ≈ 1.5–1.8。"
+          }
+        },
+        {
+          "id": "ss-voronoi",
+          "label": { "en": "Simple Shear Voronoi Evolution", "zh": "简单剪切 Voronoi 晶粒演化" },
+          "src": "products/vpsc-amphibole/SS_Elyaszadeh_prism3_evolution_PPT.gif",
+          "caption": {
+            "en": "Voronoi/Laguerre grain-scale evolution of monoclinic hornblende during progressive simple shear.",
+            "zh": "单斜角闪石在递进简单剪切变形中的 Voronoi 晶粒尺度显微结构与取向演化。"
+          }
+        }
+      ],
+      "links": [
+        {
+          "label": { "en": "Related: GSA Bulletin 2026", "zh": "关联论文：GSA Bulletin 2026" },
+          "href": "https://doi.org/10.1130/B39238.1"
+        },
+        {
+          "label": { "en": "GitHub EBSD Repo", "zh": "GitHub EBSD 仓库" },
+          "href": "https://github.com/xiongwang3781/JGRSE2025_amphibole"
+        }
+      ]
+    },
+    {
+      "id": "postdoc-tibet-viz",
+      "category": "mechanics",
+      "type": "gallery",
+      "featured": true,
+      "darkStage": true,
+      "badge": { "en": "Postdoctoral Research Motion Graphics", "zh": "博士后出站项目动态可视化" },
+      "year": "2026",
+      "title": {
+        "en": "Southern Tibet Mid-Lower Crust & Relativistic Black Hole Visuals",
+        "zh": "藏南中下地壳地震各向异性与黑洞引力透镜动态可视化"
+      },
+      "summary": {
+        "en": "Custom Python-rendered scientific motion visuals developed for my postdoctoral research defense on the mineralogy, seismic anisotropy, and rheology of the Southern Tibet mid-to-lower crust (30–60 km), paired with a gravitational-lensing black hole accretion disk animation.",
+        "zh": "为博士后出站研究报告《藏南中下地壳矿物组成、地震各向异性与流变性质》自主渲染的高清动态可视化作品，包含藏南 30–60 km 深部地壳横波分裂（快/慢波偏振）动态地球模型及纯黑背景黑洞吸积盘引力透镜动画。"
+      },
+      "tags": ["Southern Tibet (30–60 km)", "S-Wave Splitting", "Black Hole Accretion Disk", "Postdoc Defense"],
+      "preview": "products/postdoc-tibet-viz/cosmic_earth_tibet_bg.mp4",
+      "poster": "products/postdoc-tibet-viz/cosmic_earth_tibet_poster.png",
+      "mediaItems": [
+        {
+          "id": "cosmic-tibet",
+          "label": { "en": "Southern Tibet · S-Wave Splitting (30–60 km)", "zh": "藏南中下地壳 · 横波分裂动态地球" },
+          "src": "products/postdoc-tibet-viz/cosmic_earth_tibet_bg.mp4",
+          "poster": "products/postdoc-tibet-viz/cosmic_earth_tibet_poster.png",
+          "darkStage": true,
+          "caption": {
+            "en": "3D Earth visualization highlighting Southern Tibet (29.3°N, 89.2°E; 30–60 km mid-lower crust) with concentric seismic wavefronts and S-wave fast/slow polarization splitting.",
+            "zh": "聚焦青藏高原南部（29.3°N, 89.2°E，中下地壳 30–60 km）的三维地球动态可视化，同步呈现地震波前传播与横波快/慢波偏振分裂过程。"
+          }
+        },
+        {
+          "id": "blackhole-lensing",
+          "label": { "en": "Black Hole · Accretion Disk & Gravitational Lensing", "zh": "黑洞吸积盘与引力透镜动态演示" },
+          "src": "products/postdoc-tibet-viz/blackhole_ending_bg.mp4",
+          "poster": "products/postdoc-tibet-viz/blackhole_ending_poster.jpg",
+          "darkStage": true,
+          "caption": {
+            "en": "Gravitational-lensing black hole and luminous accretion disk animation rendered against a pure-black backdrop for the postdoctoral defense closing visual.",
+            "zh": "纯黑背景下渲染的黑洞吸积盘与引力透镜光环动态可视化（博士后出站答辩收尾动画）。"
+          }
+        }
+      ],
+      "links": [
+        {
+          "label": { "en": "Related: Geology 2026", "zh": "关联论文：Geology 2026" },
+          "href": "https://doi.org/10.1130/G54469.1"
+        },
+        {
+          "label": { "en": "Related: GSA Bulletin 2026", "zh": "关联论文：GSA Bulletin 2026" },
+          "href": "https://doi.org/10.1130/B39238.1"
+        }
+      ]
+    },
+    {
+      "id": "griggs-axial-compression",
+      "category": "mechanics",
+      "type": "media",
+      "featured": false,
+      "badge": { "en": "Experimental Mechanics Animation", "zh": "实验变形力学动图" },
+      "year": "2026",
+      "title": {
+        "en": "Griggs Apparatus Axial Compression Mechanics",
+        "zh": "Griggs 高温高压流变仪轴向压缩变形演示"
+      },
+      "summary": {
+        "en": "Cutaway animation illustrating principal stress transmission (σ₁ axial loading vs. σ₃ confining pressure) and coaxial specimen shortening inside the CUGW 5 GPa solid-medium Griggs deformation assembly.",
+        "zh": "3D 剖视动态演示 CUGW 5 GPa 固体介质 Griggs 流变仪内部最大主应力（σ₁）轴向加载、围压（σ₃）传递及中心岩石样品的轴向压缩变形过程。"
+      },
+      "tags": ["Griggs Assembly", "Differential Stress (σ₁ − σ₃)", "Axial Compression"],
+      "preview": "products/hthp-3d-suite/griggs_axial_compression.gif",
+      "previewFit": "contain",
+      "appUrl": "products/hthp-3d-suite/cugw_5_gpa_griggs_3d.html",
+      "links": [
+        {
+          "label": { "en": "Explore 3D Griggs Model", "zh": "打开 Griggs 3D 模型" },
+          "href": "products/hthp-3d-suite/cugw_5_gpa_griggs_3d.html"
+        },
+        {
+          "label": { "en": "Related: Geology 2026", "zh": "关联论文：Geology 2026" },
+          "href": "https://doi.org/10.1130/G54469.1"
+        }
+      ]
+    },
+    {
+      "id": "aimer-scripts",
+      "category": "open-code",
+      "type": "code",
+      "featured": false,
+      "badge": { "en": "Open MATLAB / Geodynamics Code", "zh": "开源 MATLAB 计算脚本" },
+      "year": "2024–2026",
+      "title": {
+        "en": "AIMER Experimental & Geodynamic Computing Scripts",
+        "zh": "AIMER 高温高压实验数据处理与流变计算脚本库"
+      },
+      "summary": {
+        "en": "Open-source MATLAB scripts for CUG Griggs mechanical data reduction, olivine deformation mechanism mapping, diffusion timescale fitting, and elastic magma-vein modeling (Rubin 1995), hosted directly alongside this site.",
+        "zh": "面向高温高压变形实验与地球动力学教学/科研的开源 MATLAB 脚本集合，涵盖 CUG Griggs 力学数据校正处理、橄榄石变形机制图、扩散时间尺度拟合及弹性脉体力学模型。"
+      },
+      "tags": ["MATLAB", "Griggs Data Reduction", "Deformation Map", "Diffusion Fitting"],
+      "codeItems": [
+        {
+          "name": "Griggs_data_reduction_cug_v2.m",
+          "desc": { "en": "CUG Griggs apparatus stress–strain reduction workflow", "zh": "CUG Griggs 流变仪应力-应变数据校正脚本" },
+          "href": "https://github.com/xiongwang3781/xiongwang3781.github.io/blob/main/AIMER/Griggs_data_reduction_cug_v2.m"
+        },
+        {
+          "name": "Deformation_mechanism_map_ol.m",
+          "desc": { "en": "Olivine deformation mechanism map generator", "zh": "橄榄石变形机制图计算与绘制" },
+          "href": "https://github.com/xiongwang3781/xiongwang3781.github.io/blob/main/AIMER/Deformation_mechanism_map_ol.m"
+        },
+        {
+          "name": "Diffusion_time_fitting.m",
+          "desc": { "en": "Elemental diffusion profile & timescale fitting", "zh": "元素扩散剖面与时间尺度拟合" },
+          "href": "https://github.com/xiongwang3781/xiongwang3781.github.io/blob/main/AIMER/Diffusion_time_fitting.m"
+        },
+        {
+          "name": "elastic_vein_model_rubin1995.m",
+          "desc": { "en": "Elastic dike / vein propagation model (Rubin, 1995)", "zh": "弹性岩脉扩展力学模型（Rubin, 1995）" },
+          "href": "https://github.com/xiongwang3781/xiongwang3781.github.io/blob/main/AIMER/elastic_vein_model_rubin1995.m"
+        }
+      ],
+      "links": [
+        {
+          "label": { "en": "Browse AIMER on GitHub", "zh": "在 GitHub 查看 AIMER" },
+          "href": "https://github.com/xiongwang3781/xiongwang3781.github.io/tree/main/AIMER"
+        }
+      ]
+    }
+  ]
+}

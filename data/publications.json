@@ -1,0 +1,147 @@
+{
+  "papers": [
+    {
+      "year": 2026,
+      "role": "first",
+      "featured": true,
+      "authors": "Wang, X., Zhang, J.F., Jing, Z.C. & Luo, Y.H.",
+      "title": "Amphibole Enrichment Weakens the Mid-to-Lower Crust of Southern Tibet",
+      "journal": "Geology",
+      "volume": "",
+      "doi": "10.1130/G54469.1",
+      "tier": "T1 / NI",
+      "tags": ["Rheology", "Amphibole", "Southern Tibet"]
+    },
+    {
+      "year": 2026,
+      "role": "first",
+      "featured": true,
+      "authors": "Wang, X., Zhang, J.F. & Luo, Y.H.",
+      "title": "Amphibole Fabric and Seismic Anisotropy under Plastic Deformation: Insights into the Composition and Structure of Deep Crust in Southern Tibet",
+      "journal": "GSA Bulletin",
+      "volume": "",
+      "doi": "10.1130/B39238.1",
+      "tier": "T1",
+      "tags": ["CPO", "Seismic Anisotropy", "Southern Tibet"]
+    },
+    {
+      "year": 2024,
+      "role": "coauthor",
+      "featured": false,
+      "authors": "Liu, T., Wang, X., Pu, C. & Jing, Z.C.",
+      "title": "Thermoelastic Properties of Seifertite at High Pressures and Temperatures: Implications for Negative Velocity Discontinuities in the D″ Layer",
+      "journal": "Geophysical Research Letters",
+      "volume": "51",
+      "doi": "10.1029/2024GL112270",
+      "tier": "T1 / NI",
+      "tags": ["Mineral Physics", "D″ Layer", "Thermoelasticity"]
+    },
+    {
+      "year": 2024,
+      "role": "coauthor",
+      "featured": false,
+      "authors": "Liu, Y., Yang, T., Wang, K., Wang, X. & Li, Y.",
+      "title": "Influence of Grain Size Evolution on Mantle Plume and LLSVP Dynamics",
+      "journal": "Geochemistry, Geophysics, Geosystems",
+      "volume": "25",
+      "doi": "10.1029/2024GC011807",
+      "tier": "T2",
+      "tags": ["Grain Size", "Mantle Plume", "LLSVP"]
+    },
+    {
+      "year": 2023,
+      "role": "first",
+      "featured": true,
+      "authors": "Wang, X., Zhang, J.F., Tommasi, A., Lopez-Sanchez, M., Jing, Z.C., Shi, F., Liu, W.L. & Barou, F.",
+      "title": "Experimental Evidence for a Weak Calcic-Amphibole-Rich Deep Crust in Orogens",
+      "journal": "Geophysical Research Letters",
+      "volume": "50, e2022GL102320",
+      "doi": "10.1029/2022GL102320",
+      "tier": "T1 / NI",
+      "tags": ["Griggs Experiments", "Rheology", "Orogens"]
+    },
+    {
+      "year": 2021,
+      "role": "first",
+      "featured": false,
+      "authors": "Wang, X., Zhang, J.F., Tommasi, A., Jing, Z.C. & Yuan, M.S.",
+      "title": "Microstructure and Seismic Properties of Amphibole-rich Rocks from the Deep Crust in Southern Tibet",
+      "journal": "Tectonophysics",
+      "volume": "811, 228869",
+      "doi": "10.1016/j.tecto.2021.228869",
+      "tier": "T2",
+      "tags": ["EBSD", "Seismic Properties", "Tibet"]
+    },
+    {
+      "year": 2020,
+      "role": "coauthor",
+      "featured": false,
+      "authors": "Li, W.J., Zhang, J.F., Wang, X., Wang, Y., Wu, X. & Hu, Z.C.",
+      "title": "Petrofabrics and Seismic Properties of Himalayan Amphibolites: Implications for a Thick Anisotropic Deep Crust Beneath the Tibetan Plateau",
+      "journal": "Journal of Geophysical Research: Solid Earth",
+      "volume": "125",
+      "doi": "10.1029/2019JB018700",
+      "tier": "T1 / NI",
+      "tags": ["Amphibolite", "Petrofabrics", "Himalaya"]
+    },
+    {
+      "year": 2019,
+      "role": "first",
+      "featured": false,
+      "authors": "Wang, X., Zhang, J.F., Rushmer, T., Adam, J., Turner, S. & Xu, W.",
+      "title": "Adakite-Like Potassic Magmatism and Crust–Mantle Interaction in a Postcollisional Setting: An Experimental Study of Melting Beneath the Tibetan Plateau",
+      "journal": "Journal of Geophysical Research: Solid Earth",
+      "volume": "124, 12782–12798",
+      "doi": "10.1029/2019JB018392",
+      "tier": "T1 / NI",
+      "tags": ["Phase Equilibrium", "Partial Melting", "Tibet"]
+    }
+  ],
+  "openOutputs": [
+    {
+      "year": 2026,
+      "type": { "en": "Supplementary Material", "zh": "论文补充材料" },
+      "title": {
+        "en": "Supplementary material for Geology (Amphibole Enrichment Weakens the Mid-to-Lower Crust of Southern Tibet)",
+        "zh": "Geology 论文补充材料（青藏高原南部中下地壳富角闪石弱化研究）"
+      },
+      "doi": "10.1130/GEOL.S.33006923.v1"
+    },
+    {
+      "year": 2025,
+      "type": { "en": "Dataset", "zh": "开放数据集" },
+      "title": {
+        "en": "Open research dataset (Figshare)",
+        "zh": "高温高压实验与显微构造开放数据集（Figshare）"
+      },
+      "doi": "10.6084/m9.figshare.29299376"
+    },
+    {
+      "year": 2025,
+      "type": { "en": "Dataset", "zh": "开放数据集" },
+      "title": {
+        "en": "Open research dataset (Figshare)",
+        "zh": "高温高压实验与显微构造开放数据集（Figshare）"
+      },
+      "doi": "10.6084/m9.figshare.28120049"
+    },
+    {
+      "year": 2022,
+      "type": { "en": "Preprint", "zh": "预印本" },
+      "title": {
+        "en": "Earth and Space Science Open Archive (ESSOAr) Preprint",
+        "zh": "Earth and Space Science Open Archive (ESSOAr) 预印本"
+      },
+      "doi": "10.1002/essoar.10510645.1"
+    },
+    {
+      "year": 2022,
+      "type": { "en": "Dataset", "zh": "开放数据集" },
+      "title": {
+        "en": "Open research dataset (Figshare)",
+        "zh": "高温高压变形实验开放数据集（Figshare）"
+      },
+      "doi": "10.6084/m9.figshare.20227329"
+    }
+  ]
+}

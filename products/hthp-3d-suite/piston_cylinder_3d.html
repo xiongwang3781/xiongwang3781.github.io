@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>活塞圆筒高温高压装置 (Piston-Cylinder) · 3D 学术与教学可视化</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.65); }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #2563eb;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.28);
+    }
+
+    #viewport-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+    #viewport-container:active { cursor: grabbing; }
+
+    #label-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .legend-item.active {
+      background: rgba(37, 99, 235, 0.12);
+      border-color: rgba(37, 99, 235, 0.45);
+    }
+    .toast {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex flex-col h-screen w-screen overflow-hidden">
+
+  <!-- Top Header Bar -->
+  <header id="app-header" class="h-12 px-3 sm:px-4 border-b border-slate-200 bg-white flex items-center justify-between gap-2 shrink-0 z-20">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+        <i data-lucide="box" class="w-4 h-4"></i>
+      </div>
+      <div class="truncate">
+        <h1 id="hdr-title" class="text-sm font-semibold text-slate-900 truncate leading-tight">活塞圆筒高温高压装置 · 3D 学术与教学可视化</h1>
+        <p id="hdr-sub" class="text-[11px] text-slate-500 truncate leading-tight hidden sm:block">Φ13.00 × 39.00 mm 样品组装件 · 论文插图 / 会议 PPT / 课堂教学</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <!-- Teaching Guided Tour Toggle -->
+      <button id="btn-teach" class="px-2.5 py-1.5 rounded-md text-xs font-semibold border border-emerald-600/30 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition flex items-center gap-1" title="开启分步教学导览">
+        <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+        <span id="lbl-teach">教学导览</span>
+      </button>
+
+      <!-- Language Toggle -->
+      <button id="btn-lang" class="px-2.5 py-1.5 rounded-md text-xs font-medium border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition flex items-center gap-1" title="切换中/英文标注">
+        <i data-lucide="languages" class="w-3.5 h-3.5"></i>
+        <span id="lbl-lang">EN / 中</span>
+      </button>
+
+      <!-- Theme Toggle (Paper White vs PPT Dark) -->
+      <button id="btn-theme" class="px-2.5 py-1.5 rounded-md text-xs font-medium border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition flex items-center gap-1" title="切换论文白底 / PPT深底">
+        <i data-lucide="sun" id="icon-theme" class="w-3.5 h-3.5"></i>
+        <span id="lbl-theme" class="hidden md:inline">论文白底</span>
+      </button>
+
+      <!-- Export Menu Trigger -->
+      <div class="relative">
+        <button id="btn-export-toggle" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition flex items-center gap-1.5">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span id="lbl-export">导出高清图</span>
+        </button>
+        <div id="export-menu" class="hidden absolute right-0 mt-1.5 w-60 rounded-lg bg-white border border-slate-200 shadow-xl p-2 z-50 text-slate-700">
+          <div id="exp-menu-title" class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-2 py-1">出版级 PNG 导出 (3× 超清)</div>
+          <button id="btn-exp-paper" class="w-full text-left px-2.5 py-2 rounded-md hover:bg-slate-100 text-xs flex items-center gap-2">
+            <i data-lucide="file-image" class="w-4 h-4 text-blue-600 shrink-0"></i>
+            <div>
+              <div id="exp-paper-t" class="font-medium text-slate-800">论文白底 PNG (含标注)</div>
+              <div id="exp-paper-s" class="text-[10px] text-slate-500">纯白背景，适合 SCI 期刊排版</div>
+            </div>
+          </button>
+          <button id="btn-exp-ppt" class="w-full text-left px-2.5 py-2 rounded-md hover:bg-slate-100 text-xs flex items-center gap-2">
+            <i data-lucide="presentation" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+            <div>
+              <div id="exp-ppt-t" class="font-medium text-slate-800">PPT 透明背景 PNG</div>
+              <div id="exp-ppt-s" class="text-[10px] text-slate-500">无背景抠图，直接拖入幻灯片</div>
+            </div>
+          </button>
+          <button id="btn-exp-clean" class="w-full text-left px-2.5 py-2 rounded-md hover:bg-slate-100 text-xs flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4 text-purple-600 shrink-0"></i>
+            <div>
+              <div id="exp-clean-t" class="font-medium text-slate-800">纯净 3D 模型 PNG (无标注)</div>
+              <div id="exp-clean-s" class="text-[10px] text-slate-500">透明背景，方便在 AI/CDR 中二次标注</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Drawer Toggle -->
+      <button id="btn-drawer" class="lg:hidden p-1.5 rounded-md border border-slate-200 bg-slate-50 text-slate-700" title="展开/收起控制面板">
+        <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex min-h-0 relative overflow-hidden">
+
+    <!-- Left Controls Sidebar -->
+    <aside id="left-panel" class="w-64 xl:w-72 border-r border-slate-200 bg-white flex flex-col shrink-0 z-10 overflow-y-auto custom-scroll absolute lg:static inset-y-0 left-0 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shadow-lg lg:shadow-none">
+      <div class="p-3.5 space-y-4">
+
+        <!-- 1. View / Cutaway Mode -->
+        <section>
+          <div class="flex items-center justify-between mb-1.5">
+            <span id="sec-view" class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">呈现方式 · 剖切模式</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button data-cut="quarter" class="cut-btn px-2.5 py-2 rounded-md text-xs font-medium border border-blue-600 bg-blue-50 text-blue-700 transition text-left">
+              <div id="cut-q-t" class="font-semibold">1/4 剖切</div>
+              <div id="cut-q-s" class="text-[10px] opacity-75">论文推荐视角</div>
+            </button>
+            <button data-cut="half" class="cut-btn px-2.5 py-2 rounded-md text-xs font-medium border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition text-left">
+              <div id="cut-h-t" class="font-semibold">1/2 半剖</div>
+              <div id="cut-h-s" class="text-[10px] opacity-75">对照二维图纸</div>
+            </button>
+            <button data-cut="full" class="cut-btn px-2.5 py-2 rounded-md text-xs font-medium border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition text-left">
+              <div id="cut-f-t" class="font-semibold">完整装配</div>
+              <div id="cut-f-s" class="text-[10px] opacity-75">全封闭圆柱</div>
+            </button>
+            <button data-cut="xray" class="cut-btn px-2.5 py-2 rounded-md text-xs font-medium border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition text-left">
+              <div id="cut-x-t" class="font-semibold">透视 X-Ray</div>
+              <div id="cut-x-s" class="text-[10px] opacity-75">凸显样品与热电偶</div>
+            </button>
+          </div>
+        </section>
+
+        <!-- 1.5 Capsule Material Selector (Graphite / Pt / AuPd) -->
+        <section>
+          <span id="sec-capsule" class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block mb-1.5">样品仓材质 (Capsule)</span>
+          <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-lg">
+            <button data-cap="graphite" class="cap-btn py-1.5 px-1.5 rounded-md text-xs font-semibold bg-white text-blue-700 shadow-sm transition">
+              <span id="cap-graphite">石墨</span>
+            </button>
+            <button data-cap="pt" class="cap-btn py-1.5 px-1.5 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition">
+              <span id="cap-pt">铂金 Pt</span>
+            </button>
+            <button data-cap="aupd" class="cap-btn py-1.5 px-1.5 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition">
+              <span id="cap-aupd">金钯 AuPd</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 2. Exploded View Slider -->
+        <section>
+          <div class="flex items-center justify-between mb-1">
+            <span id="sec-explode" class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">爆炸拆解 (Explode)</span>
+            <span id="val-explode" class="text-xs font-mono font-semibold text-blue-600">0%</span>
+          </div>
+          <input id="slider-explode" type="range" min="0" max="100" value="0" class="w-full" />
+          <div class="flex items-center gap-1.5 mt-2">
+            <button id="btn-anim-explode" class="flex-1 py-1.5 px-2 rounded-md text-xs font-medium border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition flex items-center justify-center gap-1">
+              <i data-lucide="play" class="w-3 h-3"></i>
+              <span id="lbl-anim-exp">拆解动画</span>
+            </button>
+            <button id="btn-turntable" class="flex-1 py-1.5 px-2 rounded-md text-xs font-medium border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition flex items-center justify-center gap-1">
+              <i data-lucide="rotate-cw" class="w-3 h-3"></i>
+              <span id="lbl-turntable">自动旋转</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 3. Visual & Teaching Overlays -->
+        <section>
+          <span id="sec-overlays" class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block mb-1.5">学术与教学要素</span>
+          <div class="space-y-2 text-xs">
+            <label class="flex items-center justify-between cursor-pointer select-none">
+              <span id="opt-labels" class="text-slate-700">引线标注 (课堂可关闭自测)</span>
+              <input id="chk-labels" type="checkbox" checked class="w-4 h-4 accent-blue-600 rounded" />
+            </label>
+            <label class="flex items-center justify-between cursor-pointer select-none">
+              <span id="opt-stress" class="text-slate-700">轴向加压箭头 (P)</span>
+              <input id="chk-stress" type="checkbox" checked class="w-4 h-4 accent-blue-600 rounded" />
+            </label>
+            <label class="flex items-center justify-between cursor-pointer select-none">
+              <span id="opt-thermal" class="text-slate-700">石墨炉加热热场示意</span>
+              <input id="chk-thermal" type="checkbox" class="w-4 h-4 accent-orange-500 rounded" />
+            </label>
+            <label class="flex items-center justify-between cursor-pointer select-none">
+              <span id="opt-edges" class="text-slate-700">CAD 轮廓线</span>
+              <input id="chk-edges" type="checkbox" checked class="w-4 h-4 accent-blue-600 rounded" />
+            </label>
+            <label class="flex items-center justify-between cursor-pointer select-none">
+              <span id="opt-scale" class="text-slate-700">尺寸标尺信息栏</span>
+              <input id="chk-scale" type="checkbox" checked class="w-4 h-4 accent-blue-600 rounded" />
+            </label>
+          </div>
+        </section>
+
+        <!-- 4. Camera Presets -->
+        <section>
+          <span id="sec-camera" class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block mb-1.5">快捷视角预设</span>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button data-cam="iso" class="cam-btn py-1.5 px-2 rounded-md text-xs font-medium border border-slate-200 hover:bg-slate-100 text-slate-700 transition">
+              <span id="cam-iso">标准轴测</span>
+            </button>
+            <button data-cam="front" class="cam-btn py-1.5 px-2 rounded-md text-xs font-medium border border-slate-200 hover:bg-slate-100 text-slate-700 transition">
+              <span id="cam-front">正视剖面</span>
+            </button>
+            <button data-cam="sample" class="cam-btn py-1.5 px-2 rounded-md text-xs font-medium border border-slate-200 hover:bg-slate-100 text-slate-700 transition">
+              <span id="cam-sample">样品区特写</span>
+            </button>
+            <button data-cam="top" class="cam-btn py-1.5 px-2 rounded-md text-xs font-medium border border-slate-200 hover:bg-slate-100 text-slate-700 transition">
+              <span id="cam-top">俯视同心圆</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 5. Quick Usage Tip -->
+        <div id="tip-box" class="rounded-lg bg-slate-50 border border-slate-200 p-2.5 text-[11px] text-slate-500 leading-relaxed">
+          <div id="tip-title" class="font-semibold text-slate-700 mb-0.5">课堂与出图提示</div>
+          <div id="tip-body">点击顶部「教学导览」可按 4 大功能子系统分步讲解；拖动「爆炸拆解」可直观演示同心套管嵌套结构。</div>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- Center 3D Viewport -->
+    <main class="flex-1 relative min-w-0 h-full overflow-hidden">
+      <div id="viewport-container">
+        <canvas id="gl-canvas" class="w-full h-full block"></canvas>
+        <!-- Dynamic 2D SVG Callout Overlay -->
+        <svg id="label-overlay" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+
+      <!-- Guided Teaching Walkthrough Card -->
+      <div id="teach-card" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 w-[92%] max-w-lg rounded-xl bg-white/95 backdrop-blur border border-emerald-200 shadow-xl p-3.5 z-20">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="teach-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white shrink-0">1 / 4</span>
+            <h3 id="teach-title" class="text-xs sm:text-sm font-bold text-slate-900 truncate"></h3>
+          </div>
+          <button id="btn-teach-close" class="text-slate-400 hover:text-slate-700 p-0.5" title="退出教学导览">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <p id="teach-desc" class="text-xs text-slate-600 leading-relaxed"></p>
+        <div class="mt-2.5 flex items-center justify-between gap-2">
+          <div id="teach-dots" class="flex items-center gap-1.5"></div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-teach-prev" class="px-2.5 py-1 rounded-md text-xs font-medium border border-slate-200 hover:bg-slate-100 text-slate-700 transition">上一步</button>
+            <button id="btn-teach-next" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">下一步</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom-left Scale Bar / Dimension Badge -->
+      <div id="scale-badge" class="absolute bottom-3 left-3 pointer-events-none px-3 py-2 rounded-lg bg-white/90 backdrop-blur border border-slate-200 shadow-sm text-[11px] text-slate-700">
+        <div class="flex items-center gap-3 font-mono">
+          <div><span class="text-slate-400">OD:</span> <strong>13.00 mm</strong></div>
+          <div><span class="text-slate-400">H:</span> <strong>39.00 mm</strong></div>
+          <div><span class="text-slate-400" id="lbl-asm-type">样品:</span> <strong>Φ3.0 × 3.0 mm</strong></div>
+        </div>
+      </div>
+
+      <!-- Selected Component Floating Inspector Card -->
+      <div id="inspector-card" class="hidden absolute bottom-3 right-3 max-w-xs w-72 rounded-xl bg-white/95 backdrop-blur border border-slate-200 shadow-lg p-3 z-10">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="insp-swatch" class="w-3.5 h-3.5 rounded-sm border border-black/15 shrink-0"></span>
+            <h3 id="insp-name" class="text-xs font-bold text-slate-900 truncate"></h3>
+          </div>
+          <button id="btn-close-insp" class="text-slate-400 hover:text-slate-700 p-0.5">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+        <div id="insp-dims" class="mt-1.5 text-[11px] font-mono text-blue-700 bg-blue-50 px-2 py-1 rounded"></div>
+        <p id="insp-desc" class="mt-1.5 text-[11px] text-slate-600 leading-relaxed"></p>
+      </div>
+
+      <!-- Toast Notification -->
+      <div id="toast" class="toast opacity-0 pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-2 rounded-full bg-slate-900 text-white text-xs font-medium shadow-lg z-30"></div>
+    </main>
+
+    <!-- Right Component Legend Panel -->
+    <aside id="right-panel" class="hidden md:flex w-56 xl:w-64 border-l border-slate-200 bg-white flex-col shrink-0 z-10">
+      <div class="px-3 py-2.5 border-b border-slate-200 flex items-center justify-between">
+        <span id="sec-legend" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">组件图例 (9 项)</span>
+        <button id="btn-reset-sel" class="text-[11px] text-blue-600 hover:underline hidden">重置高亮</button>
+      </div>
+      <div id="legend-list" class="flex-1 overflow-y-auto custom-scroll p-2 space-y-1"></div>
+    </aside>
+
+  </div>
+
+<script>
+(function() {
+  'use strict';
+
+  // =========================================================================
+  // 1. COMPONENT CATALOG (Strictly matching Fig. 1, OD = 13.00 mm, Griggs palette)
+  // =========================================================================
+  const COMPONENTS = [
+    {
+      id: 'nacl_tube',
+      cn: 'NaCl 管',
+      en: 'NaCl sleeve',
+      color: 0xf7f2c8,
+      hex: '#f7f2c8',
+      dims: 'Φ₁ 13.00 / Φ₂ 9.40 × h 39.0 mm',
+      descCn: '最外层低摩擦力氯化钠传压套管，在高压下发生塑性流动，将活塞载荷均匀转化为准静水压力。',
+      descEn: 'Outermost low-friction NaCl pressure medium that flows plastically to generate quasi-hydrostatic pressure.',
+      anchor: [5.6, 33.0, 0],
+      explode: { y: 0, r: 9.2 }
+    },
+    {
+      id: 'pyrex_tube',
+      cn: 'Pyrex 耐热玻璃管',
+      en: 'Pyrex glass sleeve',
+      color: 0xdbe9f0,
+      hex: '#dbe9f0',
+      dims: 'Φ₁ 9.40 / Φ₂ 6.00 × h 39.0 mm',
+      descCn: '位于 NaCl 管与石墨炉之间的硼硅酸盐耐热玻璃套管，兼具高温隔热、电绝缘及阻隔盐分渗入作用。',
+      descEn: 'Borosilicate Pyrex sleeve providing thermal/electrical insulation and preventing salt infiltration into the furnace.',
+      anchor: [3.9, 28.5, 0],
+      explode: { y: 0, r: 6.4 }
+    },
+    {
+      id: 'graphite_furnace',
+      cn: '石墨加热炉',
+      en: 'Graphite furnace',
+      color: 0x22252a,
+      hex: '#22252a',
+      dims: 'Φ₁ 6.00 / Φ₂ 4.10 × h 39.0 mm (含顶盖)',
+      descCn: '管状高纯石墨电阻加热炉及顶部导电石墨盖，通低电压大电流为样品舱提供稳定高温场。',
+      descEn: 'Tubular graphite resistance heater with top conductive cap generating stable high temperatures in the sample zone.',
+      anchor: [2.55, 23.5, 0],
+      explode: { y: 0, r: 3.8 }
+    },
+    {
+      id: 'mgo_filler',
+      cn: '氧化镁 (MgO)',
+      en: 'MgO spacer & sleeve',
+      color: 0xf2cfb6,
+      hex: '#f2cfb6',
+      dims: 'Φ₁ 4.10 mm (上柱 + 中套 + 下套)',
+      descCn: '石墨炉内部三段式氧化镁陶瓷填充件（上实心柱、样品环套、下热电偶护套），支撑样品并稳固热场。',
+      descEn: 'Three-part internal MgO ceramic assembly (upper rod, sample ring, lower sleeve) supporting the sample and homogenizing heat.',
+      anchor: [-1.4, 28.5, 0],
+      explode: { y: 4.5, r: 1.8 }
+    },
+    {
+      id: 'sample_capsule',
+      cn: '石墨样品仓 (Graphite)',
+      en: 'Graphite Capsule',
+      color: 0x181a1f,
+      hex: '#181a1f',
+      dims: 'Φ₁ 3.00 / Φ₂ 2.40 × h 3.00 mm',
+      descCn: '封装实验样品的圆柱形样品仓，支持在石墨、铂金 (Pt) 与金钯 (AuPd) 贵金属间一键切换。',
+      descEn: 'Cylindrical sample capsule enclosing the specimen (switchable between Graphite, Pt, and AuPd).',
+      anchor: [-1.48, 19.1, 0],
+      explode: { y: 0.8, r: 0.9 }
+    },
+    {
+      id: 'sample',
+      cn: '样品 (Sample)',
+      en: 'Sample',
+      color: 0x5ed4f0,
+      hex: '#5ed4f0',
+      dims: 'Φ 2.40 × h 2.40 mm (仓内)',
+      descCn: '密封在样品仓内腔中的实验样品，位于石墨加热炉轴向均温中心。',
+      descEn: 'Experimental specimen sealed inside the capsule cavity at the furnace thermal hot spot.',
+      anchor: [1.18, 18.0, 0],
+      explode: { y: 0, r: 0 }
+    },
+    {
+      id: 'al2o3_disk',
+      cn: '氧化铝垫片 (Al₂O₃)',
+      en: 'Al₂O₃ disk',
+      color: 0xf28c45,
+      hex: '#f28c45',
+      dims: 'Φ 3.00 × h 0.30 mm',
+      descCn: '置于样品底面与热电偶焊点之间的 0.3 mm 高纯氧化铝绝缘垫片，防止高温下热电偶与样品仓发生化学反应或短路。',
+      descEn: '0.3 mm alumina insulating disk placed between the sample capsule and thermocouple junction to prevent reaction or electrical shorting.',
+      anchor: [-1.45, 16.35, 0],
+      explode: { y: -1.8, r: 0 }
+    },
+    {
+      id: 'al2o3_4bore',
+      cn: '四孔氧化铝管',
+      en: '4-bore Al₂O₃ tube',
+      color: 0xe69f9c,
+      hex: '#e69f9c',
+      dims: 'Φ 1.60 × h 16.5 mm',
+      descCn: '穿入下氧化镁套中心的四孔高纯氧化铝绝缘管，隔离并固定热电偶正负极金属丝直至样品底面。',
+      descEn: 'Central 4-bore alumina ceramic tube electrically insulating and guiding the thermocouple wires to the sample base.',
+      anchor: [0.80, 8.2, 0],
+      explode: { y: -4.2, r: 0 }
+    },
+    {
+      id: 'thermocouple',
+      cn: '热电偶',
+      en: 'Thermocouple',
+      color: 0xb45309,
+      hex: '#b45309',
+      dims: '双丝测温偶 (直抵样品底面)',
+      descCn: '经四孔氧化铝管引至样品底面中心的高温热电偶，用于精确监测与反馈控制实验温度。',
+      descEn: 'Thermocouple wires routed through the 4-bore Al₂O₃ tube with junction seated directly against the sample base.',
+      anchor: [0.35, 3.0, 0],
+      explode: { y: -7.5, r: 0 }
+    }
+  ];
+
+  const CAPSULE_MATERIALS = {
+    graphite: {
+      cn: '石墨样品仓 (Graphite)',
+      en: 'Graphite Capsule',
+      color: 0x181a1f,
+      hex: '#181a1f',
+      roughness: 0.46,
+      metalness: 0.16,
+      descCn: '高纯石墨圆柱样品仓，导热均匀且高温化学性质稳定（可切换铂金/金钯贵金属仓）。',
+      descEn: 'High-purity cylindrical graphite capsule with uniform thermal conduction (switchable to Pt or AuPd).'
+    },
+    pt: {
+      cn: '铂金样品仓 (Pt)',
+      en: 'Pt Capsule',
+      color: 0xe8edf2,
+      hex: '#e8edf2',
+      roughness: 0.20,
+      metalness: 0.72,
+      descCn: '高熔点贵金属铂金 (Pt) 焊封样品仓，常用于含水或挥发分体系的活塞圆筒实验。',
+      descEn: 'High-melting-point platinum (Pt) welded capsule for hydrous or volatile-bearing piston-cylinder runs.'
+    },
+    aupd: {
+      cn: '金钯样品仓 (AuPd)',
+      en: 'AuPd Capsule',
+      color: 0xe2c374,
+      hex: '#e2c374',
+      roughness: 0.22,
+      metalness: 0.68,
+      descCn: '金钯合金 (AuPd) 贵金属焊封样品仓，兼顾高熔点与极低铁丢失（Fe-loss）特性。',
+      descEn: 'Gold-palladium (AuPd) alloy welded capsule combining high melting point with minimal iron loss.'
+    }
+  };
+
+  function syncCapsuleCatalog() {
+    const m = CAPSULE_MATERIALS[state.capsuleMat];
+    const comp = COMPONENTS.find(c => c.id === 'sample_capsule');
+    if (comp && m) {
+      comp.cn = m.cn;
+      comp.en = m.en;
+      comp.color = m.color;
+      comp.hex = m.hex;
+      comp.descCn = m.descCn;
+      comp.descEn = m.descEn;
+    }
+  }
+
+  // =========================================================================
+  // 2. GUIDED TEACHING STEPS (4 Functional Subsystems)
+  // =========================================================================
+  const TEACHING_STEPS = [
+    {
+      titleCn: '第一步 · 外层传压与隔热套管（NaCl + Pyrex）',
+      titleEn: 'Step 1 · Outer Pressure & Insulating Sleeves',
+      descCn: '外径 13 mm 的 NaCl 管在碳化钨压缸内具有极低摩擦系数，能高效传递准静水压力；内衬 Pyrex 耐热玻璃管在高温下软化密封，同时起隔热与电绝缘作用。',
+      descEn: 'The 13 mm OD NaCl sleeve minimizes friction inside the WC pressure vessel to transmit quasi-hydrostatic pressure, while the inner Pyrex glass sleeve insulates and seals the furnace.',
+      focusIds: ['nacl_tube', 'pyrex_tube'],
+      cam: { theta: 0.62, phi: 1.30, radius: 82, target: [0, 1.5, 0] },
+      thermal: false
+    },
+    {
+      titleCn: '第二步 · 石墨电阻加热炉与高温热场',
+      titleEn: 'Step 2 · Graphite Resistance Furnace & Hot Zone',
+      descCn: '薄壁石墨炉管与顶部石墨盖构成大电流低电压加热回路，热量集中于炉管中段，为样品提供可达 1500 °C 以上的高温环境。',
+      descEn: 'The thin-walled graphite tube and top cap carry low-voltage, high-current power to generate uniform temperatures exceeding 1500 °C in the central hot zone.',
+      focusIds: ['graphite_furnace'],
+      cam: { theta: 0.50, phi: 1.32, radius: 68, target: [0, 1.0, 0] },
+      thermal: true
+    },
+    {
+      titleCn: '第三步 · 氧化镁填充件与中心样品舱',
+      titleEn: 'Step 3 · MgO Internal Parts & Sample Zone',
+      descCn: '石墨炉内由上氧化镁柱、中氧化镁套与下氧化镁套精确定位，将样品稳固夹持在炉管轴向温度梯度最小的中心热区。',
+      descEn: 'Upper, middle, and lower MgO ceramic pieces position the sample precisely at the furnace thermal center where axial temperature gradients are minimal.',
+      focusIds: ['mgo_filler', 'sample_capsule', 'sample'],
+      cam: { theta: 0.56, phi: 1.38, radius: 42, target: [0, 0.2, 0] },
+      thermal: false
+    },
+    {
+      titleCn: '第四步 · 四孔氧化铝管与中心热电偶测温',
+      titleEn: 'Step 4 · 4-Bore Al₂O₃ Tube & Thermocouple',
+      descCn: '热电偶正负极金属丝穿行于下端四孔氧化铝绝缘管中，焊点紧贴样品底面中心，实现高精度实时控温。',
+      descEn: 'Thermocouple wires pass through the central 4-bore alumina insulator with the sensing junction seated directly beneath the sample for accurate temperature control.',
+      focusIds: ['al2o3_disk', 'al2o3_4bore', 'thermocouple', 'sample_capsule', 'sample'],
+      cam: { theta: 0.42, phi: 1.44, radius: 52, target: [0, -5.0, 0] },
+      thermal: true
+    }
+  ];
+
+  // =========================================================================
+  // 3. APPLICATION STATE
+  // =========================================================================
+  const state = {
+    lang: 'cn',
+    theme: 'light',
+    cutMode: 'quarter',
+    capsuleMat: 'graphite',
+    explode: 0,
+    showLabels: true,
+    showStress: true,
+    showThermal: false,
+    showEdges: true,
+    showScale: true,
+    selectedId: null,
+    focusIds: null,
+    teachActive: false,
+    teachStep: 0,
+    turntable: false,
+    animExplode: false,
+    animExplodeDir: 1
+  };
+
+  // =========================================================================
+  // 4. THREE.JS SCENE SETUP (Matching Griggs Studio Lighting & ACES Tone)
+  // =========================================================================
+  const container = document.getElementById('viewport-container');
+  const canvas = document.getElementById('gl-canvas');
+  const svgOverlay = document.getElementById('label-overlay');
+
+  const renderer = new THREE.WebGLRenderer({
+    canvas: canvas,
+    antialias: true,
+    alpha: true,
+    preserveDrawingBuffer: true
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = false;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.06;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xffffff);
+
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.5, 500);
+
+  const hemiLight = new THREE.HemisphereLight(0xffffff, 0xdbeafe, 0.72);
+  scene.add(hemiLight);
+
+  const keyLight = new THREE.DirectionalLight(0xfffaf0, 0.92);
+  keyLight.position.set(42, 65, 52);
+  keyLight.castShadow = false;
+  keyLight.shadow.mapSize.set(1024, 1024);
+  keyLight.shadow.camera.near = 10;
+  keyLight.shadow.camera.far = 180;
+  const sc = 30;
+  keyLight.shadow.camera.left = -sc;
+  keyLight.shadow.camera.right = sc;
+  keyLight.shadow.camera.top = sc;
+  keyLight.shadow.camera.bottom = -sc;
+  keyLight.shadow.bias = -0.0005;
+  scene.add(keyLight);
+
+  const fillLight = new THREE.DirectionalLight(0xe0ecff, 0.45);
+  fillLight.position.set(-48, 30, 35);
+  scene.add(fillLight);
+
+  const rimLight = new THREE.DirectionalLight(0xffffff, 0.35);
+  rimLight.position.set(-10, 45, -55);
+  scene.add(rimLight);
+
+  const thermalLight = new THREE.PointLight(0xff5500, 0, 22);
+  thermalLight.position.set(0, -0.6, 0);
+  scene.add(thermalLight);
+
+  const H_HALF = 19.5; // Total height 39.0 mm -> centered at y = 0
+  const groundMat = new THREE.ShadowMaterial({ opacity: 0.12 });
+  const groundPlane = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), groundMat);
+  groundPlane.rotation.x = -Math.PI / 2;
+  groundPlane.position.y = -H_HALF - 2.6;
+  groundPlane.visible = false;
+
+  const assemblyRoot = new THREE.Group();
+  assemblyRoot.position.y = -H_HALF;
+  scene.add(assemblyRoot);
+
+  const stressGroup = new THREE.Group();
+  stressGroup.position.y = -H_HALF;
+  scene.add(stressGroup);
+
+  const partGroups = {};
+  const clickableMeshes = [];
+
+  // =========================================================================
+  // 5. SOLID CAD GEOMETRY BUILDER (WITH SOLID CUT FACES)
+  // =========================================================================
+  function createMaterial(hex, opts = {}) {
+    return new THREE.MeshStandardMaterial({
+      color: hex,
+      roughness: opts.roughness !== undefined ? opts.roughness : 0.46,
+      metalness: opts.metalness !== undefined ? opts.metalness : 0.08,
+      transparent: opts.transparent || false,
+      opacity: opts.opacity !== undefined ? opts.opacity : 1.0,
+      side: THREE.FrontSide
+    });
+  }
+
+  function createCapMaterial(hex, opts = {}) {
+    return new THREE.MeshStandardMaterial({
+      color: hex,
+      roughness: opts.roughness !== undefined ? opts.roughness : 0.50,
+      metalness: opts.metalness !== undefined ? opts.metalness : 0.05,
+      transparent: opts.transparent || false,
+      opacity: opts.opacity !== undefined ? opts.opacity : 1.0,
+      side: THREE.DoubleSide
+    });
+  }
+
+  function buildRevolvedMesh(profile, mat, capMat, cutMode, segs = 64) {
+    const group = new THREE.Group();
+    let phiStart = 0;
+    let phiLength = Math.PI * 2;
+    let isCut = false;
+
+    if (cutMode === 'quarter') {
+      phiStart = Math.PI / 2;
+      phiLength = Math.PI * 1.5;
+      isCut = true;
+    } else if (cutMode === 'half') {
+      phiStart = Math.PI / 2;
+      phiLength = Math.PI;
+      isCut = true;
+    }
+
+    const pts = profile.map(p => new THREE.Vector2(Math.max(p[0], 0.0001), p[1]));
+    if (pts[0].distanceTo(pts[pts.length - 1]) > 1e-4) pts.push(pts[0].clone());
+
+    const latheGeo = new THREE.LatheGeometry(pts, segs, phiStart, phiLength);
+    latheGeo.computeVertexNormals();
+    const latheMesh = new THREE.Mesh(latheGeo, mat);
+    latheMesh.castShadow = true;
+    latheMesh.receiveShadow = true;
+    group.add(latheMesh);
+
+    function stripCenterAxisEdges(eGeo, isCapLocal) {
+      const pos = eGeo.attributes.position;
+      const kept = [];
+      for (let i = 0; i < pos.count; i += 2) {
+        const x1 = pos.getX(i), y1 = pos.getY(i), z1 = pos.getZ(i);
+        const x2 = pos.getX(i + 1), y2 = pos.getY(i + 1), z2 = pos.getZ(i + 1);
+        const onAxis1 = isCapLocal ? (Math.abs(x1) < 0.02) : (Math.hypot(x1, z1) < 0.02);
+        const onAxis2 = isCapLocal ? (Math.abs(x2) < 0.02) : (Math.hypot(x2, z2) < 0.02);
+        if (onAxis1 && onAxis2) continue;
+        kept.push(x1, y1, z1, x2, y2, z2);
+      }
+      const out = new THREE.BufferGeometry();
+      out.setAttribute('position', new THREE.Float32BufferAttribute(kept, 3));
+      eGeo.dispose();
+      return out;
+    }
+
+    const edges = [];
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.30 });
+    let latheEdgeGeo = new THREE.EdgesGeometry(latheGeo, 28);
+    if (cutMode === 'half') latheEdgeGeo = stripCenterAxisEdges(latheEdgeGeo, false);
+    const latheEdges = new THREE.LineSegments(latheEdgeGeo, edgeMat);
+    group.add(latheEdges);
+    edges.push(latheEdges);
+
+    if (isCut) {
+      const shape = new THREE.Shape();
+      shape.moveTo(profile[0][0], profile[0][1]);
+      for (let i = 1; i < profile.length; i++) shape.lineTo(profile[i][0], profile[i][1]);
+      shape.closePath();
+      const capGeo = new THREE.ShapeGeometry(shape);
+
+      const cap1 = new THREE.Mesh(capGeo, capMat);
+      cap1.rotation.y = phiStart - Math.PI / 2;
+      group.add(cap1);
+
+      let c1EdgeGeo = new THREE.EdgesGeometry(capGeo, 15);
+      if (cutMode === 'half') c1EdgeGeo = stripCenterAxisEdges(c1EdgeGeo, true);
+      const cap1Edge = new THREE.LineSegments(c1EdgeGeo, edgeMat);
+      cap1Edge.rotation.y = cap1.rotation.y;
+      group.add(cap1Edge);
+      edges.push(cap1Edge);
+
+      const cap2 = new THREE.Mesh(capGeo, capMat);
+      cap2.rotation.y = phiStart + phiLength - Math.PI / 2;
+      group.add(cap2);
+
+      let c2EdgeGeo = new THREE.EdgesGeometry(capGeo, 15);
+      if (cutMode === 'half') c2EdgeGeo = stripCenterAxisEdges(c2EdgeGeo, true);
+      const cap2Edge = new THREE.LineSegments(c2EdgeGeo, edgeMat);
+      cap2Edge.rotation.y = cap2.rotation.y;
+      group.add(cap2Edge);
+      edges.push(cap2Edge);
+    }
+
+    return { group, edges };
+  }
+
+  function rectProfile(rIn, rOut, yBot, yTop) {
+    return [[rIn, yBot], [rOut, yBot], [rOut, yTop], [rIn, yTop]];
+  }
+
+  function clearGroup(grp) {
+    while (grp.children.length > 0) {
+      const child = grp.children[0];
+      grp.remove(child);
+      child.traverse(obj => {
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) {
+          if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
+          else obj.material.dispose();
+        }
+      });
+    }
+  }
+
+  function registerPart(id, grp, edges, explodeCfg, isOuterLayer) {
+    if (!partGroups[id]) {
+      partGroups[id] = { groups: [], edges: [], explode: explodeCfg, isOuter: isOuterLayer };
+    }
+    partGroups[id].groups.push(grp);
+    partGroups[id].edges.push(...edges);
+    grp.traverse(obj => {
+      if (obj.isMesh) {
+        obj.userData.partId = id;
+        clickableMeshes.push(obj);
+      }
+    });
+    assemblyRoot.add(grp);
+  }
+
+  // =========================================================================
+  // 6. BUILD 13 mm PISTON-CYLINDER ASSEMBLY (Matching Fig. 1 Exactly)
+  // =========================================================================
+  function rebuildAssembly() {
+    clearGroup(assemblyRoot);
+    Object.keys(partGroups).forEach(k => delete partGroups[k]);
+    clickableMeshes.length = 0;
+
+    const cut = state.cutMode === 'xray' ? 'full' : state.cutMode;
+    const isXray = state.cutMode === 'xray';
+
+    function matPair(comp, extra = {}) {
+      const outerFade = isXray && extra.outer ? { transparent: true, opacity: extra.xrayOpacity || 0.16 } : {};
+      return [
+        createMaterial(comp.color, { ...extra, ...outerFade }),
+        createCapMaterial(comp.color, { ...extra, ...outerFade })
+      ];
+    }
+
+    const byId = {};
+    COMPONENTS.forEach(c => { byId[c.id] = c; });
+
+    // 1. NaCl Outer Tube (OD 13.00 -> r=6.50, ID 9.40 -> r=4.70, h=39.00)
+    {
+      const c = byId.nacl_tube;
+      const [m, cm] = matPair(c, { roughness: 0.36, outer: true, xrayOpacity: 0.13 });
+      const res = buildRevolvedMesh(rectProfile(4.72, 6.50, 0.0, 39.00), m, cm, cut);
+      registerPart('nacl_tube', res.group, res.edges, c.explode, true);
+    }
+
+    // 2. Pyrex Heat-Resistant Glass Tube (OD 9.40 -> r=4.70, ID 6.00 -> r=3.00, h=39.00)
+    {
+      const c = byId.pyrex_tube;
+      const glassOp = isXray ? 0.12 : 0.72;
+      const [m, cm] = matPair(c, { roughness: 0.14, metalness: 0.08, transparent: true, opacity: glassOp, outer: true, xrayOpacity: 0.12 });
+      const res = buildRevolvedMesh(rectProfile(3.02, 4.70, 0.0, 39.00), m, cm, cut);
+      registerPart('pyrex_tube', res.group, res.edges, c.explode, true);
+    }
+
+    // 3. Graphite Furnace Tube + Top Graphite Lid (OD 6.00 -> r=3.00, ID 4.10 -> r=2.05, h=39.00)
+    {
+      const c = byId.graphite_furnace;
+      const [m, cm] = matPair(c, { roughness: 0.52, metalness: 0.16, outer: true, xrayOpacity: 0.24 });
+      const res = buildRevolvedMesh(rectProfile(2.05, 3.00, 0.0, 39.00), m, cm, cut);
+      registerPart('graphite_furnace', res.group, res.edges, c.explode, true);
+
+      // Top Graphite Lid / Plug (y = 37.00 -> 39.00, r = 2.04)
+      const lidColor = 0x3b4049;
+      const lidFade = isXray ? { transparent: true, opacity: 0.26 } : {};
+      const mLid = createMaterial(lidColor, { roughness: 0.48, metalness: 0.18, ...lidFade });
+      const cmLid = createCapMaterial(lidColor, { roughness: 0.48, metalness: 0.18, ...lidFade });
+      const rLid = buildRevolvedMesh(rectProfile(0, 2.04, 37.00, 39.00), mLid, cmLid, cut);
+      rLid.group.userData.explodeDir = { x: 0, y: 11.5, z: 0 };
+      registerPart('graphite_furnace', rLid.group, rLid.edges, { y: 11.5, r: 0 }, true);
+    }
+
+    // 4. MgO Internal Filler Pieces (OD 4.10 -> r=2.04; Upper rod + Middle sample ring + Lower sleeve)
+    {
+      const c = byId.mgo_filler;
+      // Upper MgO solid cylinder: y = 19.52 -> 36.98, r = 2.04
+      const [m1, cm1] = matPair(c, { roughness: 0.42, outer: true, xrayOpacity: 0.20 });
+      const rTop = buildRevolvedMesh(rectProfile(0, 2.04, 19.52, 36.98), m1, cm1, cut);
+      rTop.group.userData.explodeDir = { x: 0, y: 6.5, z: 0 };
+      registerPart('mgo_filler', rTop.group, rTop.edges, { y: 6.5, r: 0 }, true);
+
+      // Middle MgO ring surrounding Φ3.0×3.0 mm sample + 0.30 mm Al2O3 disk: y = 16.20 -> 19.50, rIn = 1.52, rOut = 2.04
+      const [m2, cm2] = matPair(c, { roughness: 0.42, outer: true, xrayOpacity: 0.20 });
+      const rMid = buildRevolvedMesh(rectProfile(1.52, 2.04, 16.20, 19.50), m2, cm2, cut);
+      rMid.group.userData.explodeDir = { x: -1.8, y: 0, z: -1.8 };
+      registerPart('mgo_filler', rMid.group, rMid.edges, { y: 0, r: 2.5 }, true);
+
+      // Lower MgO sleeve surrounding 4-bore Al2O3 tube: y = 0.0 -> 16.18, rIn = 0.82, rOut = 2.04
+      const [m3, cm3] = matPair(c, { roughness: 0.42, outer: true, xrayOpacity: 0.20 });
+      const rBot = buildRevolvedMesh(rectProfile(0.82, 2.04, 0.0, 16.18), m3, cm3, cut);
+      rBot.group.userData.explodeDir = { x: 0, y: -3.2, z: 0 };
+      registerPart('mgo_filler', rBot.group, rBot.edges, { y: -3.2, r: 0 }, true);
+    }
+
+    // 5. Sample Capsule (OD 3.00 -> r=1.50, ID 2.40 -> r=1.20, h=3.00 -> y=16.50..19.50, lids 0.30 mm each)
+    {
+      syncCapsuleCatalog();
+      const c = byId.sample_capsule;
+      const matCfg = CAPSULE_MATERIALS[state.capsuleMat];
+      const [m, cm] = matPair(c, { roughness: matCfg.roughness, metalness: matCfg.metalness, outer: false });
+      const capProfile = [
+        [0, 16.50],
+        [1.50, 16.50],
+        [1.50, 19.50],
+        [0, 19.50],
+        [0, 19.20],
+        [1.20, 19.20],
+        [1.20, 16.80],
+        [0, 16.80]
+      ];
+      const capCut = isXray ? 'quarter' : cut;
+      const res = buildRevolvedMesh(capProfile, m, cm, capCut);
+      registerPart('sample_capsule', res.group, res.edges, c.explode, false);
+    }
+
+    // 5.2 Inner Sample (Φ2.40 × h 2.40 mm -> r=1.19, y=16.81..19.19; stays 1/4 cutaway in cutaway/xray!)
+    {
+      const c = byId.sample;
+      const [m, cm] = matPair(c, { roughness: 0.26, metalness: 0.06, outer: false });
+      const smpCut = isXray ? 'quarter' : cut;
+      const res = buildRevolvedMesh(rectProfile(0, 1.19, 16.81, 19.19), m, cm, smpCut);
+      registerPart('sample', res.group, res.edges, c.explode, false);
+    }
+
+    // 5.5 Al2O3 Insulating Disk (0.30 mm thick between thermocouple and sample: y = 16.20 -> 16.50, Φ3.00 mm)
+    {
+      const c = byId.al2o3_disk;
+      const [m, cm] = matPair(c, { roughness: 0.36, outer: false });
+      const res = buildRevolvedMesh(rectProfile(0, 1.50, 16.20, 16.50), m, cm, isXray ? 'quarter' : cut);
+      registerPart('al2o3_disk', res.group, res.edges, c.explode, false);
+    }
+
+    // 6. 4-Bore Al2O3 Ceramic Tube (Φ1.60 mm -> r=0.80, y = -1.80 -> 16.18, seated below 0.30 mm Al2O3 disk)
+    {
+      const c = byId.al2o3_4bore;
+      const [m, cm] = matPair(c, { roughness: 0.44, outer: false });
+      const res = buildRevolvedMesh(rectProfile(0.36, 0.80, -1.80, 16.18), m, cm, cut === 'full' && !isXray ? 'full' : cut);
+      registerPart('al2o3_4bore', res.group, res.edges, c.explode, false);
+    }
+
+    // 7. Thermocouple Wires & Junction (passing cleanly inside 4-bore Al2O3 tube up to 0.30 mm Al2O3 disk at y = 16.20)
+    {
+      const c = byId.thermocouple;
+      const tcGroup = new THREE.Group();
+      const edges = [];
+      const wireMatA = createMaterial(0xb45309, { metalness: 0.72, roughness: 0.26 });
+      const wireMatB = createMaterial(0x94a3b8, { metalness: 0.78, roughness: 0.22 });
+      const leadBlue = createMaterial(0x2563eb, { roughness: 0.45 });
+      const leadYellow = createMaterial(0xeab308, { roughness: 0.45 });
+
+      function addWire(r, len, x, y, z, mat) {
+        const g = new THREE.CylinderGeometry(r, r, len, 16);
+        const mesh = new THREE.Mesh(g, mat);
+        mesh.position.set(x, y, z);
+        tcGroup.add(mesh);
+      }
+
+      // Two thermocouple legs inside the 4-bore tube (-1.80 -> 16.15)
+      addWire(0.11, 17.95, -0.18, 7.18, 0.0, wireMatA);
+      addWire(0.11, 17.95,  0.18, 7.18, 0.0, wireMatB);
+
+      // Weld bead junction touching bottom of 0.30 mm Al2O3 disk at y = 16.16
+      const bead = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 16), wireMatA);
+      bead.position.set(0, 16.14, 0);
+      tcGroup.add(bead);
+
+      // Insulated Teflon lead sleeves exiting bottom
+      addWire(0.18, 2.2, -0.22, -2.90, 0.0, leadBlue);
+      addWire(0.18, 2.2,  0.22, -2.90, 0.0, leadYellow);
+
+      registerPart('thermocouple', tcGroup, edges, c.explode, false);
+    }
+
+    applyEdgeVisibility();
+    applyExplodeTransform();
+    applyVisualHighlights();
+  }
+
+  // =========================================================================
+  // 7. 3D AXIAL PRESSURE ARROW (P)
+  // =========================================================================
+  function buildStressArrows() {
+    clearGroup(stressGroup);
+    const mat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.32, metalness: 0.15 });
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 3.2, 24), mat);
+    shaft.position.y = 44.8;
+    const head = new THREE.Mesh(new THREE.ConeGeometry(1.22, 2.4, 24), mat);
+    head.rotation.x = Math.PI;
+    head.position.y = 42.0;
+    stressGroup.add(shaft, head);
+  }
+  buildStressArrows();
+
+  // =========================================================================
+  // 8. VISUAL HIGHLIGHTS, THERMAL FIELD & EXPLODE
+  // =========================================================================
+  function applyEdgeVisibility() {
+    Object.values(partGroups).forEach(entry => {
+      entry.edges.forEach(e => { e.visible = state.showEdges; });
+    });
+  }
+
+  function applyExplodeTransform() {
+    const t = state.explode;
+    Object.entries(partGroups).forEach(([id, entry]) => {
+      entry.groups.forEach(grp => {
+        if (grp.userData.explodeDir) {
+          grp.position.set(
+            grp.userData.explodeDir.x * t,
+            grp.userData.explodeDir.y * t,
+            grp.userData.explodeDir.z * t
+          );
+          return;
+        }
+        const dy = entry.explode.y * t;
+        const dr = entry.explode.r * t;
+        const angle = Math.PI * 1.25;
+        grp.position.set(Math.cos(angle) * dr, dy, Math.sin(angle) * dr);
+      });
+    });
+    stressGroup.position.y = -H_HALF + state.explode * 11.5;
+  }
+
+  function applyVisualHighlights() {
+    const activeSet = state.selectedId
+      ? [state.selectedId]
+      : (state.teachActive && state.focusIds ? state.focusIds : null);
+
+    thermalLight.intensity = state.showThermal ? 1.9 : 0;
+
+    Object.entries(partGroups).forEach(([id, entry]) => {
+      const isFocused = activeSet ? activeSet.includes(id) : true;
+      entry.groups.forEach(grp => {
+        grp.traverse(obj => {
+          if (obj.isMesh && obj.material) {
+            let emHex = 0x000000;
+            let emInt = 0;
+            if (state.showThermal) {
+              if (id === 'graphite_furnace') { emHex = 0xff4500; emInt = 0.80; }
+              else if (id === 'sample' || id === 'sample_capsule') { emHex = 0xff7b00; emInt = 0.50; }
+              else if (id === 'mgo_filler') { emHex = 0xd97706; emInt = 0.24; }
+            }
+
+            if (activeSet) {
+              if (isFocused) {
+                if (emInt === 0) { emHex = 0x1d4ed8; emInt = 0.22; }
+                obj.material.transparent = (id === 'pyrex_tube');
+                obj.material.opacity = (id === 'pyrex_tube') ? 0.72 : 1.0;
+              } else {
+                obj.material.transparent = true;
+                obj.material.opacity = 0.16;
+              }
+            } else if (state.cutMode !== 'xray') {
+              obj.material.transparent = (id === 'pyrex_tube');
+              obj.material.opacity = (id === 'pyrex_tube') ? 0.72 : 1.0;
+            }
+
+            if (obj.material.emissive) {
+              obj.material.emissive.setHex(emHex);
+              obj.material.emissiveIntensity = emInt;
+            }
+            obj.material.needsUpdate = true;
+          }
+        });
+      });
+    });
+
+    updateInspectorCard();
+    updateLegendActive();
+  }
+
+  // =========================================================================
+  // 9. TEACHING WALKTHROUGH CONTROLLER
+  // =========================================================================
+  function enterTeachingStep(idx) {
+    state.teachActive = true;
+    state.selectedId = null;
+    state.teachStep = (idx + TEACHING_STEPS.length) % TEACHING_STEPS.length;
+    const step = TEACHING_STEPS[state.teachStep];
+    state.focusIds = step.focusIds;
+
+    if (state.cutMode === 'full') {
+      state.cutMode = 'quarter';
+      syncCutButtons();
+      rebuildAssembly();
+    }
+
+    state.showThermal = step.thermal;
+    document.getElementById('chk-thermal').checked = step.thermal;
+
+    state.turntable = false;
+    syncTurntableBtn();
+    orbit.goalTheta = step.cam.theta;
+    orbit.goalPhi = step.cam.phi;
+    orbit.goalRadius = step.cam.radius;
+    orbit.goalTarget.set(step.cam.target[0], step.cam.target[1], step.cam.target[2]);
+
+    renderTeachingCard();
+    applyVisualHighlights();
+  }
+
+  function exitTeachingMode() {
+    state.teachActive = false;
+    state.focusIds = null;
+    state.showThermal = false;
+    document.getElementById('chk-thermal').checked = false;
+    document.getElementById('teach-card').classList.add('hidden');
+    document.getElementById('btn-teach').classList.remove('bg-emerald-600', 'text-white');
+    document.getElementById('btn-teach').classList.add('bg-emerald-50', 'text-emerald-700');
+    setCameraPreset('iso');
+    applyVisualHighlights();
+  }
+
+  function renderTeachingCard() {
+    const card = document.getElementById('teach-card');
+    if (!state.teachActive) { card.classList.add('hidden'); return; }
+    card.classList.remove('hidden');
+    const step = TEACHING_STEPS[state.teachStep];
+    document.getElementById('teach-badge').textContent = `${state.teachStep + 1} / ${TEACHING_STEPS.length}`;
+    document.getElementById('teach-title').textContent = state.lang === 'cn' ? step.titleCn : step.titleEn;
+    document.getElementById('teach-desc').textContent = state.lang === 'cn' ? step.descCn : step.descEn;
+    document.getElementById('btn-teach-prev').textContent = state.lang === 'cn' ? '上一步' : 'Prev';
+    document.getElementById('btn-teach-next').textContent =
+      state.teachStep === TEACHING_STEPS.length - 1
+        ? (state.lang === 'cn' ? '重新开始' : 'Restart')
+        : (state.lang === 'cn' ? '下一步' : 'Next');
+
+    const dotsWrap = document.getElementById('teach-dots');
+    dotsWrap.innerHTML = '';
+    TEACHING_STEPS.forEach((_, i) => {
+      const dot = document.createElement('button');
+      dot.className = i === state.teachStep
+        ? 'w-5 h-2 rounded-full bg-emerald-600 transition-all'
+        : 'w-2 h-2 rounded-full bg-slate-300 hover:bg-emerald-400 transition-all';
+      dot.addEventListener('click', () => enterTeachingStep(i));
+      dotsWrap.appendChild(dot);
+    });
+
+    const btn = document.getElementById('btn-teach');
+    btn.classList.add('bg-emerald-600', 'text-white');
+    btn.classList.remove('bg-emerald-50', 'text-emerald-700');
+  }
+
+  // =========================================================================
+  // 10. SMOOTH ORBIT / PAN / ZOOM CONTROLLER
+  // =========================================================================
+  const orbit = {
+    theta: 0.62,
+    phi: 1.30,
+    radius: 92,
+    target: new THREE.Vector3(0, 1.8, 0),
+    goalTheta: 0.62,
+    goalPhi: 1.30,
+    goalRadius: 92,
+    goalTarget: new THREE.Vector3(0, 1.8, 0),
+    isDragging: false,
+    dragMode: 'orbit',
+    lastX: 0,
+    lastY: 0,
+    downX: 0,
+    downY: 0
+  };
+
+  function updateCameraFromOrbit() {
+    const lerp = 0.14;
+    if (state.turntable && !orbit.isDragging) orbit.goalTheta += 0.008;
+    orbit.theta += (orbit.goalTheta - orbit.theta) * lerp;
+    orbit.phi += (orbit.goalPhi - orbit.phi) * lerp;
+    orbit.radius += (orbit.goalRadius - orbit.radius) * lerp;
+    orbit.target.lerp(orbit.goalTarget, lerp);
+
+    const sinPhi = Math.sin(orbit.phi);
+    camera.position.set(
+      orbit.target.x + orbit.radius * sinPhi * Math.sin(orbit.theta),
+      orbit.target.y + orbit.radius * Math.cos(orbit.phi),
+      orbit.target.z + orbit.radius * sinPhi * Math.cos(orbit.theta)
+    );
+    camera.lookAt(orbit.target);
+  }
+
+  function setCameraPreset(name) {
+    state.turntable = false;
+    syncTurntableBtn();
+    if (name === 'iso') {
+      orbit.goalTheta = 0.62; orbit.goalPhi = 1.30; orbit.goalRadius = 92; orbit.goalTarget.set(0, 1.8, 0);
+    } else if (name === 'front') {
+      orbit.goalTheta = 0.0; orbit.goalPhi = Math.PI / 2; orbit.goalRadius = 88; orbit.goalTarget.set(0, 1.2, 0);
+    } else if (name === 'sample') {
+      orbit.goalTheta = 0.56; orbit.goalPhi = 1.40; orbit.goalRadius = 30; orbit.goalTarget.set(0, -1.5, 0);
+    } else if (name === 'top') {
+      orbit.goalTheta = 0.45; orbit.goalPhi = 0.18; orbit.goalRadius = 56; orbit.goalTarget.set(0, 1.0, 0);
+    }
+  }
+
+  container.addEventListener('pointerdown', e => {
+    orbit.dragMode = (e.button === 2 || e.shiftKey) ? 'pan' : 'orbit';
+    orbit.isDragging = true;
+    orbit.lastX = orbit.downX = e.clientX;
+    orbit.lastY = orbit.downY = e.clientY;
+    container.setPointerCapture(e.pointerId);
+  });
+
+  container.addEventListener('pointermove', e => {
+    if (!orbit.isDragging) return;
+    const dx = e.clientX - orbit.lastX;
+    const dy = e.clientY - orbit.lastY;
+    orbit.lastX = e.clientX;
+    orbit.lastY = e.clientY;
+    if (orbit.dragMode === 'orbit') {
+      orbit.goalTheta -= dx * 0.008;
+      orbit.goalPhi = Math.max(0.08, Math.min(Math.PI - 0.08, orbit.goalPhi - dy * 0.008));
+    } else {
+      const panSpeed = orbit.radius * 0.0014;
+      const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
+      const up = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 1);
+      orbit.goalTarget.addScaledVector(right, -dx * panSpeed);
+      orbit.goalTarget.addScaledVector(up, dy * panSpeed);
+    }
+  });
+
+  container.addEventListener('pointerup', e => {
+    const moved = Math.hypot(e.clientX - orbit.downX, e.clientY - orbit.downY);
+    orbit.isDragging = false;
+    try { container.releasePointerCapture(e.pointerId); } catch (_) {}
+    if (moved < 5 && e.button === 0) handleViewportClick(e.clientX, e.clientY);
+  });
+
+  container.addEventListener('contextmenu', e => e.preventDefault());
+  container.addEventListener('wheel', e => {
+    e.preventDefault();
+    const factor = e.deltaY > 0 ? 1.09 : 0.91;
+    orbit.goalRadius = Math.max(18, Math.min(140, orbit.goalRadius * factor));
+  }, { passive: false });
+
+  const raycaster = new THREE.Raycaster();
+  const pointerNDC = new THREE.Vector2();
+  function handleViewportClick(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointerNDC, camera);
+    const hits = raycaster.intersectObjects(clickableMeshes, false);
+    if (hits.length > 0) {
+      const hitId = hits[0].object.userData.partId;
+      state.selectedId = (state.selectedId === hitId) ? null : hitId;
+    } else {
+      state.selectedId = null;
+    }
+    applyVisualHighlights();
+  }
+
+  // =========================================================================
+  // 11. SMART 2D LEADER-LINE CALLOUTS (Cleanly matching Fig. 1 layout)
+  // =========================================================================
+  function project3D(vec3, w, h) {
+    const v = vec3.clone().project(camera);
+    return { x: (v.x * 0.5 + 0.5) * w, y: (-v.y * 0.5 + 0.5) * h, z: v.z };
+  }
+
+  function renderCallouts(targetSvg, width, height, forExport = false, exportTheme = null) {
+    const theme = exportTheme || state.theme;
+    const textColor = theme === 'dark' ? '#f1f5f9' : '#0f172a';
+    const lineColor = theme === 'dark' ? 'rgba(148,163,184,0.75)' : 'rgba(51,65,85,0.65)';
+    const dotStroke = theme === 'dark' ? '#0f172a' : '#ffffff';
+    let html = '';
+
+    if (state.showStress) {
+      const dyOff = state.explode * 11.5;
+      const pP = project3D(new THREE.Vector3(0, 47.6 - H_HALF + dyOff, 0), width, height);
+      const fs = forExport ? 16 : 13;
+      html += `<text x="${pP.x.toFixed(1)}" y="${pP.y.toFixed(1)}" text-anchor="middle" font-size="${fs + 2}" font-weight="700" fill="#dc2626" font-family="Inter, sans-serif">P</text>`;
+    }
+
+    if (state.showLabels && width > 360) {
+      const leftItems = [];
+      const rightItems = [];
+      const t = state.explode;
+      const activeSet = state.selectedId
+        ? [state.selectedId]
+        : (state.teachActive && state.focusIds ? state.focusIds : null);
+
+      COMPONENTS.forEach(comp => {
+        if (activeSet && !activeSet.includes(comp.id) && state.teachActive) return;
+        const p = project3D(new THREE.Vector3(comp.anchor[0], comp.anchor[1] - H_HALF + comp.explode.y * t, comp.anchor[2]), width, height);
+        if (p.z > 1) return;
+        const label = state.lang === 'cn' ? comp.cn.split(' (')[0] : comp.en;
+        const item = { id: comp.id, label, px: p.x, py: p.y, hex: comp.hex, selected: state.selectedId === comp.id };
+        if (comp.anchor[0] < 0) leftItems.push(item);
+        else rightItems.push(item);
+      });
+
+      const minGap = 28;
+      const botLimit = state.teachActive ? height - 130 : height - 56;
+
+      function layoutColumn(items) {
+        items.sort((a, b) => a.py - b.py);
+        const topPad = 42;
+        for (let i = 0; i < items.length; i++) {
+          items[i].ly = Math.max(topPad, Math.min(botLimit, items[i].py));
+          if (i > 0 && items[i].ly - items[i - 1].ly < minGap) items[i].ly = items[i - 1].ly + minGap;
+        }
+        if (items.length > 0 && items[items.length - 1].ly > botLimit) {
+          items[items.length - 1].ly = botLimit;
+          for (let i = items.length - 2; i >= 0; i--) {
+            if (items[i + 1].ly - items[i].ly < minGap) items[i].ly = items[i + 1].ly - minGap;
+          }
+        }
+      }
+      layoutColumn(leftItems);
+      layoutColumn(rightItems);
+
+      const colLeftX = Math.min(width * 0.28, Math.max(145, width * 0.24));
+      const colRightX = Math.max(width * 0.72, Math.min(width - 155, width * 0.76));
+      const fontSize = forExport ? 13 : 11.5;
+
+      function drawSide(items, isLeft) {
+        items.forEach(it => {
+          const isDim = state.selectedId && !it.selected;
+          const op = isDim ? 0.25 : 1.0;
+          const xText = isLeft ? colLeftX : colRightX;
+          const xElbow = isLeft ? (colLeftX + 12) : (colRightX - 12);
+          const strokeCol = it.selected ? '#2563eb' : lineColor;
+          const strokeW = it.selected ? 1.8 : 1.1;
+          const txtCol = it.selected ? '#2563eb' : textColor;
+          const fw = it.selected ? '700' : '500';
+
+          html += `<g opacity="${op}">`;
+          html += `<polyline points="${it.px.toFixed(1)},${it.py.toFixed(1)} ${xElbow.toFixed(1)},${it.ly.toFixed(1)} ${xText.toFixed(1)},${it.ly.toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="${strokeW}" />`;
+          html += `<circle cx="${it.px.toFixed(1)}" cy="${it.py.toFixed(1)}" r="3.4" fill="${it.hex}" stroke="${dotStroke}" stroke-width="1.2" />`;
+          html += `<text x="${(isLeft ? xText - 6 : xText + 6).toFixed(1)}" y="${(it.ly + 4).toFixed(1)}" text-anchor="${isLeft ? 'end' : 'start'}" font-size="${fontSize}" font-weight="${fw}" fill="${txtCol}" font-family="Inter, PingFang SC, sans-serif">${it.label}</text>`;
+          html += `</g>`;
+        });
+      }
+
+      drawSide(leftItems, true);
+      drawSide(rightItems, false);
+    }
+
+    if (targetSvg) {
+      targetSvg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+      targetSvg.innerHTML = html;
+    }
+    return html;
+  }
+
+  // =========================================================================
+  // 12. PUBLICATION-GRADE HIGH-RES PNG EXPORT (3× RESOLUTION)
+  // =========================================================================
+  function exportHighResPNG(mode) {
+    const rect = container.getBoundingClientRect();
+    const scale = 3;
+    const w = Math.max(800, Math.round(rect.width));
+    const h = Math.max(600, Math.round(rect.height));
+
+    const prevBg = scene.background;
+    const prevGroundVis = groundPlane.visible;
+
+    if (mode === 'paper') {
+      scene.background = new THREE.Color(0xffffff);
+      groundPlane.visible = false;
+    } else {
+      scene.background = null;
+      groundPlane.visible = false;
+    }
+
+    const prevW = canvas.clientWidth;
+    const prevH = canvas.clientHeight;
+    renderer.setPixelRatio(1);
+    renderer.setSize(w * scale, h * scale, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.render(scene, camera);
+
+    const outCanvas = document.createElement('canvas');
+    outCanvas.width = w * scale;
+    outCanvas.height = h * scale;
+    const ctx = outCanvas.getContext('2d');
+    if (mode === 'paper') {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+    }
+    ctx.drawImage(canvas, 0, 0);
+
+    scene.background = prevBg;
+    groundPlane.visible = prevGroundVis;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(prevW, prevH, false);
+    camera.aspect = prevW / prevH;
+    camera.updateProjectionMatrix();
+    renderer.render(scene, camera);
+
+    const finishDownload = () => {
+      const link = document.createElement('a');
+      link.download = `Piston_Cylinder_13mm_3D_${state.cutMode}_${mode}.png`;
+      link.href = outCanvas.toDataURL('image/png');
+      link.click();
+      showToast(state.lang === 'cn' ? '已导出 3× 超清 PNG 图像' : 'Exported 3× High-Res PNG');
+    };
+
+    if (mode === 'clean') { finishDownload(); return; }
+
+    const expTheme = mode === 'paper' ? 'light' : state.theme;
+    const svgInner = renderCallouts(null, w, h, true, expTheme);
+    const scaleBarSvg = state.showScale
+      ? `<text x="20" y="${h - 16}" font-size="11.5" font-weight="600" fill="${expTheme === 'dark' ? '#cbd5e1' : '#334155'}" font-family="Inter, monospace">Piston-Cylinder Assembly · OD 13.00 mm × H 39.00 mm · Sample Φ3.0 × 3.0 mm</text>`
+      : '';
+    const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" width="${w * scale}" height="${h * scale}" viewBox="0 0 ${w} ${h}">${svgInner}${scaleBarSvg}</svg>`;
+    const img = new Image();
+    img.onload = () => { ctx.drawImage(img, 0, 0); finishDownload(); };
+    img.onerror = finishDownload;
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+  }
+
+  // =========================================================================
+  // 13. UI & INTERNATIONALIZATION (CN / EN)
+  // =========================================================================
+  const I18N = {
+    cn: {
+      title: '活塞圆筒高温高压装置 · 3D 学术与教学可视化',
+      sub: 'Φ13.00 mm 样品组装件 · 论文插图 / 会议 PPT / 课堂教学',
+      teachBtn: '教学导览',
+      themeLight: '论文白底', themeDark: 'PPT 深底',
+      exportBtn: '导出高清图',
+      expTitle: '出版级 PNG 导出 (3× 超清)',
+      expPaperT: '论文白底 PNG (含标注)', expPaperS: '纯白背景，适合 SCI 期刊排版',
+      expPptT: 'PPT 透明背景 PNG', expPptS: '无背景抠图，直接拖入幻灯片',
+      expCleanT: '纯净 3D 模型 PNG (无标注)', expCleanS: '透明背景，方便在 AI/CDR 中二次标注',
+      secView: '呈现方式 · 剖切模式',
+      cutQT: '1/4 剖切', cutQS: '论文推荐视角',
+      cutHT: '1/2 半剖', cutHS: '对照二维图纸',
+      cutFT: '完整装配', cutFS: '全封闭圆柱',
+      cutXT: '透视 X-Ray', cutXS: '凸显样品与热电偶',
+      secCapsule: '样品仓材质 (Capsule)', capGraphite: '石墨', capPt: '铂金 Pt', capAupd: '金钯 AuPd',
+      secExplode: '爆炸拆解 (Explode)',
+      animExp: '拆解动画', turntable: '自动旋转',
+      secOverlays: '学术与教学要素',
+      optLabels: '引线标注 (课堂可关闭自测)',
+      optStress: '轴向加压箭头 (P)',
+      optThermal: '石墨炉加热热场示意',
+      optEdges: 'CAD 轮廓线',
+      optScale: '尺寸标尺信息栏',
+      secCamera: '快捷视角预设',
+      camIso: '标准轴测', camFront: '正视剖面', camSample: '样品区特写', camTop: '俯视同心圆',
+      tipTitle: '课堂与出图提示',
+      tipBody: '点击顶部「教学导览」可按 4 大功能子系统分步讲解；拖动「爆炸拆解」可直观演示同心套管嵌套结构。',
+      secLegend: '组件图例 (9 项)', resetSel: '重置高亮', asmType: '样品:'
+    },
+    en: {
+      title: 'Piston-Cylinder HTHP Assembly · 3D Academic Visualizer',
+      sub: 'Φ13.00 mm Solid-Medium Cell · Paper Figures / Conference PPT / Classroom',
+      teachBtn: 'Teaching Tour',
+      themeLight: 'Paper White', themeDark: 'PPT Dark',
+      exportBtn: 'Export HD PNG',
+      expTitle: 'Publication PNG Export (3× Hi-Res)',
+      expPaperT: 'Paper White PNG (Labeled)', expPaperS: 'Pure white background for journal figures',
+      expPptT: 'Transparent PPT PNG (Labeled)', expPptS: 'Alpha channel ready for PowerPoint slides',
+      expCleanT: 'Clean 3D Model PNG (No Labels)', expCleanS: 'Transparent background for Illustrator / CorelDRAW',
+      secView: 'Presentation · Cutaway Mode',
+      cutQT: '1/4 Cutaway', cutQS: 'Journal standard',
+      cutHT: '1/2 Section', cutHS: 'Matches 2D blueprint',
+      cutFT: 'Full Assembly', cutFS: 'Intact cylinder',
+      cutXT: 'X-Ray View', cutXS: 'Highlight inner core',
+      secCapsule: 'Capsule Material', capGraphite: 'Graphite', capPt: 'Pt', capAupd: 'AuPd',
+      secExplode: 'Exploded View',
+      animExp: 'Explode Anim', turntable: 'Auto-Rotate',
+      secOverlays: 'Figure & Teaching Overlays',
+      optLabels: 'Leader-Line Callouts (Quiz Toggle)',
+      optStress: 'Axial Pressure Arrow (P)',
+      optThermal: 'Furnace Thermal Field Glow',
+      optEdges: 'CAD Edge Outlines',
+      optScale: 'Dimensions Badge',
+      secCamera: 'Camera Presets',
+      camIso: 'Isometric 3/4', camFront: 'Front Section', camSample: 'Sample Zoom', camTop: 'Top Concentric',
+      tipTitle: 'Classroom & Export Tips',
+      tipBody: 'Click "Teaching Tour" for a 4-step subsystem walkthrough; use the Explode slider to demonstrate concentric sleeve nesting.',
+      secLegend: 'Components (9)', resetSel: 'Reset', asmType: 'Sample:'
+    }
+  };
+
+  function applyLanguage() {
+    const t = I18N[state.lang];
+    document.getElementById('hdr-title').textContent = t.title;
+    document.getElementById('hdr-sub').textContent = t.sub;
+    document.getElementById('lbl-teach').textContent = t.teachBtn;
+    document.getElementById('lbl-theme').textContent = state.theme === 'light' ? t.themeLight : t.themeDark;
+    document.getElementById('lbl-export').textContent = t.exportBtn;
+    document.getElementById('exp-menu-title').textContent = t.expTitle;
+    document.getElementById('exp-paper-t').textContent = t.expPaperT;
+    document.getElementById('exp-paper-s').textContent = t.expPaperS;
+    document.getElementById('exp-ppt-t').textContent = t.expPptT;
+    document.getElementById('exp-ppt-s').textContent = t.expPptS;
+    document.getElementById('exp-clean-t').textContent = t.expCleanT;
+    document.getElementById('exp-clean-s').textContent = t.expCleanS;
+    document.getElementById('sec-view').textContent = t.secView;
+    document.getElementById('cut-q-t').textContent = t.cutQT;
+    document.getElementById('cut-q-s').textContent = t.cutQS;
+    document.getElementById('cut-h-t').textContent = t.cutHT;
+    document.getElementById('cut-h-s').textContent = t.cutHS;
+    document.getElementById('cut-f-t').textContent = t.cutFT;
+    document.getElementById('cut-f-s').textContent = t.cutFS;
+    document.getElementById('cut-x-t').textContent = t.cutXT;
+    document.getElementById('cut-x-s').textContent = t.cutXS;
+    document.getElementById('sec-capsule').textContent = t.secCapsule;
+    document.getElementById('cap-graphite').textContent = t.capGraphite;
+    document.getElementById('cap-pt').textContent = t.capPt;
+    document.getElementById('cap-aupd').textContent = t.capAupd;
+    document.getElementById('sec-explode').textContent = t.secExplode;
+    document.getElementById('lbl-anim-exp').textContent = t.animExp;
+    document.getElementById('lbl-turntable').textContent = t.turntable;
+    document.getElementById('sec-overlays').textContent = t.secOverlays;
+    document.getElementById('opt-labels').textContent = t.optLabels;
+    document.getElementById('opt-stress').textContent = t.optStress;
+    document.getElementById('opt-thermal').textContent = t.optThermal;
+    document.getElementById('opt-edges').textContent = t.optEdges;
+    document.getElementById('opt-scale').textContent = t.optScale;
+    document.getElementById('sec-camera').textContent = t.secCamera;
+    document.getElementById('cam-iso').textContent = t.camIso;
+    document.getElementById('cam-front').textContent = t.camFront;
+    document.getElementById('cam-sample').textContent = t.camSample;
+    document.getElementById('cam-top').textContent = t.camTop;
+    document.getElementById('tip-title').textContent = t.tipTitle;
+    document.getElementById('tip-body').textContent = t.tipBody;
+    document.getElementById('sec-legend').textContent = t.secLegend;
+    document.getElementById('btn-reset-sel').textContent = t.resetSel;
+    document.getElementById('lbl-asm-type').textContent = t.asmType;
+    buildLegendList();
+    updateInspectorCard();
+    renderTeachingCard();
+  }
+
+  function buildLegendList() {
+    const list = document.getElementById('legend-list');
+    list.innerHTML = '';
+    COMPONENTS.forEach(comp => {
+      const btn = document.createElement('button');
+      btn.dataset.id = comp.id;
+      btn.className = 'legend-item w-full flex items-center gap-2 px-2 py-2 rounded-md border border-transparent hover:bg-slate-100 text-left transition text-xs';
+      btn.innerHTML = `
+        <span class="w-3.5 h-3.5 rounded-sm border border-black/15 shrink-0" style="background:${comp.hex}"></span>
+        <div class="min-w-0 flex-1">
+          <div class="font-medium truncate leading-tight">${state.lang === 'cn' ? comp.cn : comp.en}</div>
+          <div class="text-[10px] text-slate-400 font-mono truncate">${comp.dims}</div>
+        </div>
+      `;
+      btn.addEventListener('click', () => {
+        state.selectedId = (state.selectedId === comp.id) ? null : comp.id;
+        applyVisualHighlights();
+      });
+      list.appendChild(btn);
+    });
+    updateLegendActive();
+  }
+
+  function updateLegendActive() {
+    document.querySelectorAll('.legend-item').forEach(el => {
+      const active = el.dataset.id === state.selectedId ||
+        (!state.selectedId && state.teachActive && state.focusIds && state.focusIds.includes(el.dataset.id));
+      el.classList.toggle('active', Boolean(active));
+    });
+    document.getElementById('btn-reset-sel').classList.toggle('hidden', !state.selectedId);
+  }
+
+  function updateInspectorCard() {
+    const card = document.getElementById('inspector-card');
+    if (!state.selectedId) { card.classList.add('hidden'); return; }
+    const comp = COMPONENTS.find(c => c.id === state.selectedId);
+    if (!comp) return;
+    document.getElementById('insp-swatch').style.background = comp.hex;
+    document.getElementById('insp-name').textContent = state.lang === 'cn' ? comp.cn : comp.en;
+    document.getElementById('insp-dims').textContent = comp.dims;
+    document.getElementById('insp-desc').textContent = state.lang === 'cn' ? comp.descCn : comp.descEn;
+    card.classList.remove('hidden');
+  }
+
+  function applyTheme() {
+    const dark = state.theme === 'dark';
+    scene.background = new THREE.Color(dark ? 0x0f172a : 0xffffff);
+    groundMat.opacity = dark ? 0.35 : 0.12;
+    document.getElementById('lbl-theme').textContent = dark ? I18N[state.lang].themeDark : I18N[state.lang].themeLight;
+    const badge = document.getElementById('scale-badge');
+    if (dark) {
+      badge.classList.remove('bg-white/90', 'border-slate-200', 'text-slate-700');
+      badge.classList.add('bg-slate-900/85', 'border-slate-700', 'text-slate-200');
+    } else {
+      badge.classList.add('bg-white/90', 'border-slate-200', 'text-slate-700');
+      badge.classList.remove('bg-slate-900/85', 'border-slate-700', 'text-slate-200');
+    }
+  }
+
+  function syncCutButtons() {
+    document.querySelectorAll('.cut-btn').forEach(b => {
+      const active = b.dataset.cut === state.cutMode;
+      b.classList.toggle('border-blue-600', active);
+      b.classList.toggle('bg-blue-50', active);
+      b.classList.toggle('text-blue-700', active);
+      b.classList.toggle('border-slate-200', !active);
+      b.classList.toggle('bg-white', !active);
+      b.classList.toggle('text-slate-700', !active);
+    });
+  }
+
+  function syncTurntableBtn() {
+    const btn = document.getElementById('btn-turntable');
+    btn.classList.toggle('border-blue-600', state.turntable);
+    btn.classList.toggle('bg-blue-50', state.turntable);
+    btn.classList.toggle('text-blue-700', state.turntable);
+    btn.classList.toggle('border-slate-200', !state.turntable);
+    btn.classList.toggle('bg-slate-50', !state.turntable);
+    btn.classList.toggle('text-slate-700', !state.turntable);
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.remove('opacity-0');
+    el.classList.add('opacity-100');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.classList.remove('opacity-100');
+      el.classList.add('opacity-0');
+    }, 2200);
+  }
+
+  // =========================================================================
+  // 14. EVENT LISTENERS
+  // =========================================================================
+  document.querySelectorAll('.cut-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.cutMode = btn.dataset.cut;
+      syncCutButtons();
+      rebuildAssembly();
+    });
+  });
+
+  document.querySelectorAll('.cap-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.capsuleMat = btn.dataset.cap;
+      document.querySelectorAll('.cap-btn').forEach(b => {
+        const active = b.dataset.cap === state.capsuleMat;
+        b.classList.toggle('bg-white', active);
+        b.classList.toggle('text-blue-700', active);
+        b.classList.toggle('shadow-sm', active);
+        b.classList.toggle('font-semibold', active);
+        b.classList.toggle('text-slate-600', !active);
+      });
+      syncCapsuleCatalog();
+      rebuildAssembly();
+      buildLegendList();
+      updateInspectorCard();
+    });
+  });
+
+  const sliderExplode = document.getElementById('slider-explode');
+  const valExplode = document.getElementById('val-explode');
+  sliderExplode.addEventListener('input', () => {
+    state.animExplode = false;
+    state.explode = parseFloat(sliderExplode.value) / 100;
+    valExplode.textContent = `${Math.round(state.explode * 100)}%`;
+    applyExplodeTransform();
+  });
+
+  document.getElementById('btn-anim-explode').addEventListener('click', () => {
+    state.animExplode = !state.animExplode;
+    if (state.animExplode && state.explode >= 0.99) state.animExplodeDir = -1;
+    else if (state.animExplode && state.explode <= 0.01) state.animExplodeDir = 1;
+  });
+
+  document.getElementById('btn-turntable').addEventListener('click', () => {
+    state.turntable = !state.turntable;
+    syncTurntableBtn();
+  });
+
+  document.getElementById('chk-labels').addEventListener('change', e => { state.showLabels = e.target.checked; });
+  document.getElementById('chk-stress').addEventListener('change', e => {
+    state.showStress = e.target.checked;
+    stressGroup.visible = state.showStress;
+  });
+  document.getElementById('chk-thermal').addEventListener('change', e => {
+    state.showThermal = e.target.checked;
+    applyVisualHighlights();
+  });
+  document.getElementById('chk-edges').addEventListener('change', e => {
+    state.showEdges = e.target.checked;
+    applyEdgeVisibility();
+  });
+  document.getElementById('chk-scale').addEventListener('change', e => {
+    state.showScale = e.target.checked;
+    document.getElementById('scale-badge').classList.toggle('hidden', !state.showScale);
+  });
+
+  document.querySelectorAll('.cam-btn').forEach(btn => {
+    btn.addEventListener('click', () => setCameraPreset(btn.dataset.cam));
+  });
+
+  document.getElementById('btn-teach').addEventListener('click', () => {
+    if (state.teachActive) exitTeachingMode();
+    else enterTeachingStep(0);
+  });
+  document.getElementById('btn-teach-close').addEventListener('click', exitTeachingMode);
+  document.getElementById('btn-teach-prev').addEventListener('click', () => enterTeachingStep(state.teachStep - 1));
+  document.getElementById('btn-teach-next').addEventListener('click', () => enterTeachingStep(state.teachStep + 1));
+
+  document.getElementById('btn-lang').addEventListener('click', () => {
+    state.lang = state.lang === 'cn' ? 'en' : 'cn';
+    applyLanguage();
+  });
+  document.getElementById('btn-theme').addEventListener('click', () => {
+    state.theme = state.theme === 'light' ? 'dark' : 'light';
+    applyTheme();
+  });
+  document.getElementById('btn-close-insp').addEventListener('click', () => {
+    state.selectedId = null;
+    applyVisualHighlights();
+  });
+  document.getElementById('btn-reset-sel').addEventListener('click', () => {
+    state.selectedId = null;
+    applyVisualHighlights();
+  });
+
+  const exportMenu = document.getElementById('export-menu');
+  document.getElementById('btn-export-toggle').addEventListener('click', e => {
+    e.stopPropagation();
+    exportMenu.classList.toggle('hidden');
+  });
+  document.addEventListener('click', () => exportMenu.classList.add('hidden'));
+  document.getElementById('btn-exp-paper').addEventListener('click', () => { exportMenu.classList.add('hidden'); exportHighResPNG('paper'); });
+  document.getElementById('btn-exp-ppt').addEventListener('click', () => { exportMenu.classList.add('hidden'); exportHighResPNG('ppt'); });
+  document.getElementById('btn-exp-clean').addEventListener('click', () => { exportMenu.classList.add('hidden'); exportHighResPNG('clean'); });
+
+  const leftPanel = document.getElementById('left-panel');
+  document.getElementById('btn-drawer').addEventListener('click', () => {
+    leftPanel.classList.toggle('-translate-x-full');
+  });
+
+  // =========================================================================
+  // 15. RESIZE & ANIMATION LOOP
+  // =========================================================================
+  function handleResize() {
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+    if (w === 0 || h === 0) return;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+  }
+  window.addEventListener('resize', handleResize);
+
+  function animate() {
+    requestAnimationFrame(animate);
+    if (state.animExplode) {
+      state.explode += 0.012 * state.animExplodeDir;
+      if (state.explode >= 1) { state.explode = 1; state.animExplodeDir = -1; }
+      else if (state.explode <= 0) { state.explode = 0; state.animExplodeDir = 1; }
+      sliderExplode.value = Math.round(state.explode * 100);
+      valExplode.textContent = `${Math.round(state.explode * 100)}%`;
+      applyExplodeTransform();
+    }
+    updateCameraFromOrbit();
+    renderer.render(scene, camera);
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+    if (w > 0 && h > 0) renderCallouts(svgOverlay, w, h, false);
+  }
+
+  if (window.lucide) lucide.createIcons();
+  rebuildAssembly();
+  applyLanguage();
+  applyTheme();
+  handleResize();
+  animate();
+})();
+</script>
+</body>
+</html>

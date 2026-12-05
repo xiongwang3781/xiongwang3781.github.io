@@ -1,26 +1,217 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="Xiong Wang is an experimental rock physicist studying rock rheology, mineral microstructures, and the mechanics of the deep crust and upper mantle."
-    />
-    <meta name="theme-color" content="#ffffff" />
-    <link rel="canonical" href="https://xiongwang3781.github.io/" />
-    <meta property="og:title" content="Xiong Wang — Experimental Rock Physics" />
-    <meta
-      property="og:description"
-      content="Research in rock rheology, microstructure, HPHT experiments, and open geoscience code."
-    />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://xiongwang3781.github.io/" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>Xiong Wang — Experimental Rock Physics</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xiong Wang | Experimental Petrology, Rock Rheology &amp; Mineral Physics</title>
+  <meta name="description" content="Academic homepage and interactive research showcase of Xiong Wang, Assistant Researcher at China University of Geosciences (Wuhan)." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Sticky Navigation -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="Home">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-name" id="brand-name">Xiong Wang</span>
+        <span class="brand-sub" id="brand-sub">CUGW</span>
+      </a>
+
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="#products" data-nav="products" data-i18n="nav.products">Products</a>
+        <a href="#research" data-nav="research" data-i18n="nav.research">Research</a>
+        <a href="#publications" data-nav="publications" data-i18n="nav.publications">Publications</a>
+        <a href="#grants" data-nav="grants" data-i18n="nav.grants">Grants</a>
+        <a href="#background" data-nav="background" data-i18n="nav.background">Background</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-lang="zh" aria-pressed="false">中文</button>
+        </div>
+        <a href="cv.html" class="btn btn-sm btn-outline" id="header-cv-link" data-i18n="nav.cv">CV</a>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="Toggle navigation menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-nav" id="mobile-nav" hidden>
+      <a href="#products" data-i18n="nav.products">Products</a>
+      <a href="#research" data-i18n="nav.research">Research</a>
+      <a href="#publications" data-i18n="nav.publications">Publications</a>
+      <a href="#grants" data-i18n="nav.grants">Grants</a>
+      <a href="#background" data-i18n="nav.background">Background</a>
+      <a href="cv.html" data-i18n="nav.cvFull">Public CV (A4 Printable)</a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero Section -->
+    <section class="hero" id="top">
+      <div class="container">
+        <div class="hero-identity" id="hero-identity">
+          <!-- Rendered from data/profile.json -->
+        </div>
+
+        <figure class="hero-banner" id="hero-banner">
+          <!-- Field photograph + docked highlights strip -->
+        </figure>
+      </div>
+    </section>
+
+    <!-- Interactive Products & Visual Showcase -->
+    <section class="section section-tinted" id="products" aria-labelledby="products-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker" data-i18n="products.kicker">INTERACTIVE TOOLS &amp; RESEARCH SHOWCASE</p>
+            <h2 class="section-title" id="products-heading" data-i18n="products.title">Scientific Products &amp; Visualizations</h2>
+          </div>
+          <p class="section-desc" data-i18n="products.subtitle">
+            Interactive 3D experimental assemblies, VPSC polycrystal fabric animations, and open computational scripts—continuously updated from a modular catalog.
+          </p>
+        </div>
+
+        <div class="filter-bar" id="product-filters" role="tablist" aria-label="Filter products by category"></div>
+        <div class="products-stage" id="products-stage"></div>
+      </div>
+    </section>
+
+    <!-- Research Areas -->
+    <section class="section" id="research" aria-labelledby="research-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker" data-i18n="research.kicker">RESEARCH PROGRAM</p>
+            <h2 class="section-title" id="research-heading" data-i18n="research.title">Research Focus &amp; Methods</h2>
+          </div>
+          <p class="section-desc" data-i18n="research.subtitle">
+            Connecting grain-scale laboratory observations and crystal plasticity physics to continental lithospheric rheology.
+          </p>
+        </div>
+
+        <div class="research-grid" id="research-grid"></div>
+      </div>
+    </section>
+
+    <!-- Publications & Open Outputs -->
+    <section class="section section-tinted" id="publications" aria-labelledby="publications-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker" data-i18n="publications.kicker">PEER-REVIEWED LITERATURE</p>
+            <h2 class="section-title" id="publications-heading" data-i18n="publications.title">Publications &amp; Open Data</h2>
+          </div>
+          <div class="filter-bar compact" id="pub-filters" role="tablist" aria-label="Filter publications"></div>
+        </div>
+
+        <ol class="pub-list" id="pub-list"></ol>
+
+        <details class="open-outputs" id="open-outputs">
+          <summary class="open-outputs-summary">
+            <span data-i18n="publications.openDataTitle">Open Datasets, Supplementary Materials &amp; Preprints</span>
+            <span class="count-pill" id="open-outputs-count">5</span>
+          </summary>
+          <div class="open-outputs-list" id="open-outputs-list"></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Research Grants -->
+    <section class="section" id="grants" aria-labelledby="grants-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker" data-i18n="grants.kicker">FUNDING &amp; PROJECTS</p>
+            <h2 class="section-title" id="grants-heading" data-i18n="grants.title">Research Grants</h2>
+          </div>
+          <div class="filter-bar compact" id="grant-filters" role="tablist" aria-label="Filter grants"></div>
+        </div>
+
+        <div class="grants-grid" id="grants-grid"></div>
+      </div>
+    </section>
+
+    <!-- Academic Background -->
+    <section class="section section-tinted" id="background" aria-labelledby="background-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker" data-i18n="background.kicker">ACADEMIC RECORD</p>
+            <h2 class="section-title" id="background-heading" data-i18n="background.title">Appointments, Education &amp; Service</h2>
+          </div>
+          <a href="cv.html" class="inline-cta" data-i18n="background.openCv">Open Full Printable CV ↗</a>
+        </div>
+
+        <div class="bio-columns" id="bio-columns"></div>
+        <div class="dossier-grid" id="dossier-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer" id="contact">
+    <div class="container footer-inner" id="footer-inner">
+      <!-- Rendered from data/profile.json -->
+    </div>
+  </footer>
+
+  <!-- Interactive 3D App Modal -->
+  <div class="modal-backdrop" id="app-modal" role="dialog" aria-modal="true" aria-labelledby="app-modal-title" hidden>
+    <div class="modal-shell modal-app">
+      <div class="modal-topbar">
+        <div class="modal-title-wrap">
+          <span class="modal-badge" id="app-modal-badge">3D STUDIO</span>
+          <h3 class="modal-title" id="app-modal-title"></h3>
+        </div>
+        <div class="modal-subapps" id="app-modal-subapps"></div>
+        <div class="modal-controls">
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost-dark" id="app-modal-external" data-i18n="modal.openNewTab">Open Fullscreen ↗</a>
+          <button type="button" class="modal-close" id="app-modal-close" aria-label="Close 3D viewer">&times;</button>
+        </div>
+      </div>
+      <div class="modal-frame-wrap">
+        <iframe id="app-modal-iframe" title="Interactive scientific visualization" loading="lazy"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Media / Animation Lightbox Modal -->
+  <div class="modal-backdrop" id="media-modal" role="dialog" aria-modal="true" aria-labelledby="media-modal-title" hidden>
+    <div class="modal-shell modal-media">
+      <div class="modal-topbar">
+        <div class="modal-title-wrap">
+          <span class="modal-badge" id="media-modal-badge">ANIMATION</span>
+          <h3 class="modal-title" id="media-modal-title"></h3>
+        </div>
+        <div class="modal-controls">
+          <button type="button" class="btn btn-sm btn-ghost-dark" id="media-prev" aria-label="Previous animation" hidden>←</button>
+          <button type="button" class="btn btn-sm btn-ghost-dark" id="media-next" aria-label="Next animation" hidden>→</button>
+          <button type="button" class="modal-close" id="media-modal-close" aria-label="Close media viewer">&times;</button>
+        </div>
+      </div>
+      <div class="media-stage" id="media-modal-stage">
+        <img id="media-modal-img" src="" alt="" hidden />
+        <video id="media-modal-video" controls autoplay loop muted playsinline hidden></video>
+      </div>
+      <div class="media-footer">
+        <div class="media-tabs" id="media-modal-tabs"></div>
+        <p class="media-caption" id="media-modal-caption"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/app.js"></script>
+</body>
 </html>
