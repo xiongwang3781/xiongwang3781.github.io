@@ -1,8 +1,8 @@
 {
   "meta": {
     "siteTitle": {
-      "en": "Xiong Wang | Experimental Petrology, Rock Rheology & Mineral Physics",
-      "zh": "王雄 | 实验岩石学、岩石流变学与矿物物理"
+      "en": "Xiong Wang | Rock Rheology, Experimental Petrology & Mineral Physics",
+      "zh": "王雄 | 岩石流变学、实验岩石学与矿物物理"
     },
     "description": {
       "en": "Academic homepage and interactive research showcase of Xiong Wang, Assistant Researcher at China University of Geosciences (Wuhan).",
@@ -21,8 +21,8 @@
       "zh": "Xiong Wang"
     },
     "eyebrow": {
-      "en": "Experimental Petrology · Rock Rheology · Mineral Physics",
-      "zh": "实验岩石学 · 岩石流变学 · 矿物物理"
+      "en": "Rock Rheology · Experimental Petrology · Mineral Physics",
+      "zh": "岩石流变学 · 实验岩石学 · 矿物物理"
     },
     "role": {
       "en": "Assistant Researcher",
@@ -46,24 +46,24 @@
     "heroImageMobile": "assets/img/field-mobile-1200.webp",
     "summary": {
       "en": "I investigate how crustal and mantle rocks deform at high pressure and high temperature—linking laboratory experiments, EBSD/MTEX microstructures, and polycrystal plasticity modeling to deep-crustal weakening, lithospheric rheology, and seismic anisotropy.",
-      "zh": "从事实验岩石学、岩石流变学与矿物物理研究，关注高温高压条件下大陆岩石圈岩石的变形机制、流变性质与地震波速各向异性。结合高温高压实验、显微构造分析与数值模拟，探索深部地壳弱化、岩石圈流变结构及其地球动力学意义。"
+      "zh": "从事岩石流变学、实验岩石学与矿物物理研究，关注高温高压条件下大陆岩石圈岩石的变形机制、流变性质与地震波速各向异性。结合高温高压实验、显微构造分析与数值模拟，探索深部地壳弱化、岩石圈流变结构及其地球动力学意义。"
     },
     "keywords": {
       "en": [
-        "Experimental Petrology",
         "Rock Rheology",
+        "Experimental Petrology",
         "Mineral Physics",
         "Deep-Crustal Weakening",
         "Seismic Anisotropy",
-        "AI-Assisted Geoscience"
+        "AI for Science"
       ],
       "zh": [
-        "实验岩石学",
         "岩石流变学",
+        "实验岩石学",
         "矿物物理",
         "深部地壳弱化",
         "地震各向异性",
-        "AI 与科研计算"
+        "AI与科研"
       ]
     },
     "links": [
@@ -159,8 +159,8 @@
     {
       "index": "04",
       "title": {
-        "en": "AI-Assisted Scientific Computing",
-        "zh": "AI 赋能科研与自动化可视化"
+        "en": "AI for Science",
+        "zh": "AI与科研"
       },
       "summary": {
         "en": "Leveraging AI agents alongside Python and MATLAB for automated Perple_X phase-equilibrium modeling, PyMTEX fabric analysis, PyGMT cartography, and interactive 3D experimental apparatus visualization.",
@@ -364,8 +364,8 @@
     {
       "period": "2012.03 — 2015.07",
       "title": {
-        "en": "B.S. in Geology (Honors Base Class)",
-        "zh": "地质学（基地班）理学学士"
+        "en": "B.S. in Geology (National Science Base Class)",
+        "zh": "地质学（国家理科基地班）理学学士"
       },
       "org": {
         "en": "School of Earth Sciences, China University of Geosciences (Wuhan)",
