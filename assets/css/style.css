@@ -1329,6 +1329,16 @@ ul, ol {
   border-bottom: 1px solid var(--line-subtle);
 }
 
+.bio-panel h3.bio-subhead {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px dashed var(--line);
+}
+
+.dossier-wide {
+  grid-column: 1 / -1;
+}
+
 .timeline-list {
   display: grid;
   gap: 16px;

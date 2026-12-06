@@ -722,29 +722,25 @@
             )
             .join('')}
         </div>
-      </div>
-    `;
 
-    dossiers.innerHTML = `
-      <details class="dossier-card" open>
-        <summary>
-          <span>${esc(ui('international'))}</span>
-          <span class="count-pill">${p.international.length}</span>
-        </summary>
-        <div class="dossier-body">
+        <h3 class="bio-subhead">${esc(ui('international'))}</h3>
+        <div class="timeline-list">
           ${p.international
             .map(
               (item) => `
-            <div class="dossier-row">
-              <span class="dossier-date">${esc(item.period)}</span>
-              <div><strong>${esc(t(item.place))}</strong> · ${esc(t(item.role))}</div>
+            <div class="timeline-item">
+              <span class="timeline-period">${esc(item.period)}</span>
+              <span class="timeline-title">${esc(t(item.place))}</span>
+              <span class="timeline-org">${esc(t(item.role))}</span>
             </div>
           `
             )
             .join('')}
         </div>
-      </details>
+      </div>
+    `;
 
+    dossiers.innerHTML = `
       <details class="dossier-card" open>
         <summary>
           <span>${esc(ui('serviceTitle'))}</span>
@@ -764,26 +760,7 @@
         </div>
       </details>
 
-      <details class="dossier-card">
-        <summary>
-          <span>${esc(ui('presentations'))}</span>
-          <span class="count-pill">${p.presentations.length}</span>
-        </summary>
-        <div class="dossier-body">
-          ${p.presentations
-            .map(
-              (pr) => `
-            <div class="dossier-row short-col">
-              <span class="dossier-date">${esc(pr.year)}</span>
-              <div><span class="tag" style="margin-right:6px;">${esc(pr.type)}</span>${esc(pr.text)}</div>
-            </div>
-          `
-            )
-            .join('')}
-        </div>
-      </details>
-
-      <details class="dossier-card">
+      <details class="dossier-card" open>
         <summary>
           <span>${esc(ui('honors'))}</span>
           <span class="count-pill">${p.honors.length}</span>
@@ -795,6 +772,25 @@
             <div class="dossier-row short-col">
               <span class="dossier-date">${esc(h.year)}</span>
               <div>${esc(t(h.text))}</div>
+            </div>
+          `
+            )
+            .join('')}
+        </div>
+      </details>
+
+      <details class="dossier-card dossier-wide">
+        <summary>
+          <span>${esc(ui('presentations'))}</span>
+          <span class="count-pill">${p.presentations.length}</span>
+        </summary>
+        <div class="dossier-body">
+          ${p.presentations
+            .map(
+              (pr) => `
+            <div class="dossier-row short-col">
+              <span class="dossier-date">${esc(pr.year)}</span>
+              <div><span class="tag" style="margin-right:6px;">${esc(pr.type)}</span>${esc(pr.text)}</div>
             </div>
           `
             )
