@@ -21,8 +21,7 @@ xiongwang3781.github.io/
 │   └── products.json            # Interactive 3D tools, animations & open code catalog
 ├── products/                    # Each product lives in its own isolated folder
 │   ├── hthp-3d-suite/           # HTHP 3D Models (Griggs / Multi-Anvil) + GIF
-│   ├── vpsc-amphibole/          # VPSC8 hornblende microstructure animations (4 GIFs)
-│   └── postdoc-tibet-viz/       # Postdoctoral Southern Tibet & Black Hole visuals (MP4 + posters)
+│   └── vpsc-amphibole/          # VPSC8 hornblende microstructure animations (4 GIFs)
 └── AIMER/                       # Open MATLAB experimental & geodynamic scripts
 ```
 

@@ -320,7 +320,7 @@
     }
     if (secondary.length) {
       htmlParts.push(
-        `<div class="product-grid-secondary">${secondary
+        `<div class="product-grid-secondary${secondary.length === 1 ? ' is-single' : ''}">${secondary
           .map((item) => renderProductCard(item, false, false))
           .join('')}</div>`
       );

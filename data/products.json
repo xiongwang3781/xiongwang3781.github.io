@@ -3,7 +3,6 @@
     { "id": "all", "label": { "en": "All Products", "zh": "全部产品" } },
     { "id": "3d-apparatus", "label": { "en": "3D Apparatus", "zh": "3D 实验装置" } },
     { "id": "modeling", "label": { "en": "Polycrystal Modeling", "zh": "多晶塑性模拟" } },
-    { "id": "mechanics", "label": { "en": "Deformation Mechanics", "zh": "变形力学演示" } },
     { "id": "open-code", "label": { "en": "Open Scripts", "zh": "开源脚本" } }
   ],
   "items": [
@@ -23,7 +22,7 @@
         "zh": "面向实验岩石学与岩石流变学教学与出图的交互式 3D 可视化模型，包含全新升级的 CUGW 5 GPa Griggs 流变仪（10 组 34 件、12 步交互组装流程与 45° 热电偶接头剖面）与 18/12 大压机八面体两套核心组装件，支持剖切拆解、零件尺寸核对、教学导览与高清出图。"
       },
       "tags": ["Three.js", "Griggs 5 GPa", "Multi-Anvil 18/12", "Teaching & Publication"],
-      "preview": "products/hthp-3d-suite/griggs_axial_compression.gif",
+      "preview": "products/hthp-3d-suite/griggs_axial_compression.gif?v=20261224",
       "previewFit": "contain",
       "appUrl": "products/hthp-3d-suite/cugw_5_gpa_griggs_3d.html",
       "subApps": [
@@ -109,90 +108,6 @@
         {
           "label": { "en": "Related: GSA Bulletin 2026", "zh": "关联论文：GSA Bulletin 2026" },
           "href": "https://doi.org/10.1130/B39238.1"
-        }
-      ]
-    },
-    {
-      "id": "postdoc-tibet-viz",
-      "category": "mechanics",
-      "type": "gallery",
-      "featured": true,
-      "darkStage": true,
-      "badge": { "en": "Postdoctoral Research Motion Graphics", "zh": "博士后出站项目动态可视化" },
-      "year": "2026",
-      "title": {
-        "en": "Southern Tibet Mid-Lower Crust & Relativistic Black Hole Visuals",
-        "zh": "藏南中下地壳地震各向异性与黑洞引力透镜动态可视化"
-      },
-      "summary": {
-        "en": "Custom Python-rendered scientific motion visuals developed for my postdoctoral research defense on the mineralogy, seismic anisotropy, and rheology of the Southern Tibet mid-to-lower crust (30–60 km), paired with a gravitational-lensing black hole accretion disk animation.",
-        "zh": "为博士后出站研究报告《藏南中下地壳矿物组成、地震各向异性与流变性质》自主渲染的高清动态可视化作品，包含藏南 30–60 km 深部地壳横波分裂（快/慢波偏振）动态地球模型及纯黑背景黑洞吸积盘引力透镜动画。"
-      },
-      "tags": ["Southern Tibet (30–60 km)", "S-Wave Splitting", "Black Hole Accretion Disk", "Postdoc Defense"],
-      "preview": "products/postdoc-tibet-viz/cosmic_earth_tibet_bg.mp4",
-      "poster": "products/postdoc-tibet-viz/cosmic_earth_tibet_poster.png",
-      "mediaItems": [
-        {
-          "id": "cosmic-tibet",
-          "label": { "en": "Southern Tibet · S-Wave Splitting (30–60 km)", "zh": "藏南中下地壳 · 横波分裂动态地球" },
-          "src": "products/postdoc-tibet-viz/cosmic_earth_tibet_bg.mp4",
-          "poster": "products/postdoc-tibet-viz/cosmic_earth_tibet_poster.png",
-          "darkStage": true,
-          "caption": {
-            "en": "3D Earth visualization highlighting Southern Tibet (29.3°N, 89.2°E; 30–60 km mid-lower crust) with concentric seismic wavefronts and S-wave fast/slow polarization splitting.",
-            "zh": "聚焦青藏高原南部（29.3°N, 89.2°E，中下地壳 30–60 km）的三维地球动态可视化，同步呈现地震波前传播与横波快/慢波偏振分裂过程。"
-          }
-        },
-        {
-          "id": "blackhole-lensing",
-          "label": { "en": "Black Hole · Accretion Disk & Gravitational Lensing", "zh": "黑洞吸积盘与引力透镜动态演示" },
-          "src": "products/postdoc-tibet-viz/blackhole_ending_bg.mp4",
-          "poster": "products/postdoc-tibet-viz/blackhole_ending_poster.jpg",
-          "darkStage": true,
-          "caption": {
-            "en": "Gravitational-lensing black hole and luminous accretion disk animation rendered against a pure-black backdrop for the postdoctoral defense closing visual.",
-            "zh": "纯黑背景下渲染的黑洞吸积盘与引力透镜光环动态可视化（博士后出站答辩收尾动画）。"
-          }
-        }
-      ],
-      "links": [
-        {
-          "label": { "en": "Related: Geology 2026", "zh": "关联论文：Geology 2026" },
-          "href": "https://doi.org/10.1130/G54469.1"
-        },
-        {
-          "label": { "en": "Related: GSA Bulletin 2026", "zh": "关联论文：GSA Bulletin 2026" },
-          "href": "https://doi.org/10.1130/B39238.1"
-        }
-      ]
-    },
-    {
-      "id": "griggs-axial-compression",
-      "category": "mechanics",
-      "type": "media",
-      "featured": false,
-      "badge": { "en": "Experimental Mechanics Animation", "zh": "实验变形力学动图" },
-      "year": "2026",
-      "title": {
-        "en": "Griggs Apparatus Axial Compression Mechanics",
-        "zh": "Griggs 高温高压流变仪轴向压缩变形演示"
-      },
-      "summary": {
-        "en": "Cutaway animation illustrating principal stress transmission (σ₁ axial loading vs. σ₃ confining pressure) and coaxial specimen shortening inside the CUGW 5 GPa solid-medium Griggs deformation assembly.",
-        "zh": "3D 剖视动态演示 CUGW 5 GPa 固体介质 Griggs 流变仪内部最大主应力（σ₁）轴向加载、围压（σ₃）传递及中心岩石样品的轴向压缩变形过程。"
-      },
-      "tags": ["Griggs Assembly", "Differential Stress (σ₁ − σ₃)", "Axial Compression"],
-      "preview": "products/hthp-3d-suite/griggs_axial_compression.gif",
-      "previewFit": "contain",
-      "appUrl": "products/hthp-3d-suite/cugw_5_gpa_griggs_3d.html",
-      "links": [
-        {
-          "label": { "en": "Explore 3D Griggs Model", "zh": "打开 Griggs 3D 模型" },
-          "href": "products/hthp-3d-suite/cugw_5_gpa_griggs_3d.html"
-        },
-        {
-          "label": { "en": "Related: Geology 2026", "zh": "关联论文：Geology 2026" },
-          "href": "https://doi.org/10.1130/G54469.1"
         }
       ]
     },

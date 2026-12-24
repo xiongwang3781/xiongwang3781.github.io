@@ -701,6 +701,11 @@ ul, ol {
   gap: 24px;
 }
 
+.product-grid-secondary.is-single,
+.product-grid-secondary:has(> :only-child) {
+  grid-template-columns: 1fr;
+}
+
 .product-card {
   background: var(--bg);
   border: 1px solid var(--line);
@@ -780,7 +785,7 @@ ul, ol {
 
 .visual-frame img,
 .visual-frame video {
-  max-height: 340px;
+  max-height: 430px;
   width: 100%;
   object-fit: contain;
   border-radius: 8px;
