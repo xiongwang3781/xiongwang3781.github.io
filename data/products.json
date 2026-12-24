@@ -19,8 +19,8 @@
         "zh": "高温高压实验装置 3D 学术与教学可视化套件"
       },
       "summary": {
-        "en": "Interactive 3D cutaway, exploded-view, and guided-teaching models of three core experimental petrology & rock rheology assemblies: CUGW 5 GPa Griggs apparatus, 13 mm Piston-Cylinder, and 18/12 Multi-Anvil octahedron. Supports axial/shear toggle, stress/thermal overlays, bilingual callouts, and 3× publication-grade PNG export.",
-        "zh": "面向实验岩石学与岩石流变学教学与出图的交互式 3D 可视化套件，集成 CUGW 5 GPa Griggs 流变仪、13 mm 活塞圆筒与 18/12 大压机八面体三套核心组装件。支持 1/4 与 1/2 剖切、爆炸拆解、教学导览、热场/应力场叠加及 3× 出版级高清 PNG 导出。"
+        "en": "Interactive 3D cutaway, exploded-view, and guided-assembly models of three core experimental petrology & rock rheology assemblies: CUGW 5 GPa Griggs apparatus, 13 mm Piston-Cylinder, and 18/12 Multi-Anvil octahedron. Features a newly rebuilt 34-part, 12-step Griggs assembly walkthrough with 45° thermocouple elbow cutaway and dimension table, alongside Piston-Cylinder & Multi-Anvil models with thermal/stress overlays and 3× PNG export.",
+        "zh": "面向实验岩石学与岩石流变学教学与出图的交互式 3D 可视化套件，集成全新升级的 CUGW 5 GPa Griggs 流变仪（10 组 34 件、12 步交互组装流程与 45° 热电偶接头剖面）、13 mm 活塞圆筒与 18/12 大压机八面体三套核心组装件，支持剖切拆解、零件尺寸核对、教学导览与高清出图。"
       },
       "tags": ["Three.js", "Griggs 5 GPa", "Piston-Cylinder", "Multi-Anvil 18/12", "Teaching & Publication"],
       "preview": "products/hthp-3d-suite/griggs_axial_compression.gif",
@@ -46,14 +46,14 @@
       ],
       "highlights": {
         "en": [
-          "17-component CAD-accurate CUGW 5 GPa Griggs assembly with axial compression & 45° shear toggle",
-          "Interactive cutaway (1/4, 1/2, full, X-Ray), animated exploded view, and 5-step classroom tour",
-          "One-click white-paper or transparent-background 3× PNG export for manuscripts and slides"
+          "Rebuilt 34-part (10-group) CAD-accurate CUGW 5 GPa Griggs assembly with 12-step animated procedure, 45° thermocouple joint cutaway & dimension table",
+          "Interactive cutaway/full views, continuous assembly/disassembly playback, part isolation, and bilingual (CN/EN) callouts",
+          "Includes 13 mm Piston-Cylinder & 18/12 Multi-Anvil 3D viewers with cutaway/X-Ray modes, thermal/stress overlays, and 3× PNG export"
         ],
         "zh": [
-          "17 个部件精准还原 CUGW 5 GPa Griggs 组装件，一键切换轴向压缩与 45° 简单剪切构型",
-          "支持 1/4 剖切、半剖、X-Ray 透视、爆炸拆解动画与 5 步物理子系统课堂导览",
-          "一键导出论文白底或 PPT 透明底 3× 超清 PNG，可直接用于 SCI 配图与学术汇报"
+          "全新 10 组 34 件精准 CAD 还原 CUGW 5 GPa Griggs 流变仪组装，内置 12 步交互组装流程、45° 热电偶接头局部剖面与零件尺寸表",
+          "支持剖面/完整视图切换、连续组装拆解动画、单件隔离检视与中英文双语切换",
+          "配套 13 mm 活塞圆筒与 18/12 大压机八面体 3D 交互模型，支持剖切/透视、热场叠加与 3× 出版级 PNG 导出"
         ]
       }
     },
