@@ -12,32 +12,24 @@
       "category": "3d-apparatus",
       "type": "interactive",
       "featured": true,
-      "badge": { "en": "Interactive WebGL 3D Suite", "zh": "交互式 3D WebGL 套件" },
+      "badge": { "en": "Interactive WebGL 3D Models", "zh": "交互式 3D WebGL 模型" },
       "year": "2026",
       "title": {
-        "en": "High-P/T Experimental Apparatus 3D Visualization Suite",
-        "zh": "高温高压实验装置 3D 学术与教学可视化套件"
+        "en": "High-P/T Experimental Apparatus 3D Models",
+        "zh": "高温高压实验装置交互式 3D 模型"
       },
       "summary": {
-        "en": "Interactive 3D cutaway, exploded-view, and guided-assembly models of three core experimental petrology & rock rheology assemblies: CUGW 5 GPa Griggs apparatus, 13 mm Piston-Cylinder, and 18/12 Multi-Anvil octahedron. Features a newly rebuilt 34-part, 12-step Griggs assembly walkthrough with 45° thermocouple elbow cutaway and dimension table, alongside Piston-Cylinder & Multi-Anvil models with thermal/stress overlays and 3× PNG export.",
-        "zh": "面向实验岩石学与岩石流变学教学与出图的交互式 3D 可视化套件，集成全新升级的 CUGW 5 GPa Griggs 流变仪（10 组 34 件、12 步交互组装流程与 45° 热电偶接头剖面）、13 mm 活塞圆筒与 18/12 大压机八面体三套核心组装件，支持剖切拆解、零件尺寸核对、教学导览与高清出图。"
+        "en": "Interactive 3D cutaway, exploded-view, and guided-assembly models of two core experimental petrology & rock rheology assemblies: CUGW 5 GPa Griggs apparatus and 18/12 Multi-Anvil octahedron. Features a newly rebuilt 34-part, 12-step Griggs assembly walkthrough with 45° thermocouple elbow cutaway and dimension table, alongside the 18/12 Multi-Anvil model with thermal/stress overlays and 3× PNG export.",
+        "zh": "面向实验岩石学与岩石流变学教学与出图的交互式 3D 可视化模型，包含全新升级的 CUGW 5 GPa Griggs 流变仪（10 组 34 件、12 步交互组装流程与 45° 热电偶接头剖面）与 18/12 大压机八面体两套核心组装件，支持剖切拆解、零件尺寸核对、教学导览与高清出图。"
       },
-      "tags": ["Three.js", "Griggs 5 GPa", "Piston-Cylinder", "Multi-Anvil 18/12", "Teaching & Publication"],
+      "tags": ["Three.js", "Griggs 5 GPa", "Multi-Anvil 18/12", "Teaching & Publication"],
       "preview": "products/hthp-3d-suite/griggs_axial_compression.gif",
       "previewFit": "contain",
-      "appUrl": "products/hthp-3d-suite/index.html",
+      "appUrl": "products/hthp-3d-suite/cugw_5_gpa_griggs_3d.html",
       "subApps": [
-        {
-          "label": { "en": "All-in-One 3D Suite", "zh": "三合一完整套件" },
-          "url": "products/hthp-3d-suite/index.html"
-        },
         {
           "label": { "en": "Griggs 5 GPa", "zh": "Griggs 流变仪 (5 GPa)" },
           "url": "products/hthp-3d-suite/cugw_5_gpa_griggs_3d.html"
-        },
-        {
-          "label": { "en": "Piston-Cylinder 13 mm", "zh": "活塞圆筒 (13 mm)" },
-          "url": "products/hthp-3d-suite/piston_cylinder_3d.html"
         },
         {
           "label": { "en": "Multi-Anvil 18/12", "zh": "大压机八面体 (18/12)" },
@@ -48,12 +40,12 @@
         "en": [
           "Rebuilt 34-part (10-group) CAD-accurate CUGW 5 GPa Griggs assembly with 12-step animated procedure, 45° thermocouple joint cutaway & dimension table",
           "Interactive cutaway/full views, continuous assembly/disassembly playback, part isolation, and bilingual (CN/EN) callouts",
-          "Includes 13 mm Piston-Cylinder & 18/12 Multi-Anvil 3D viewers with cutaway/X-Ray modes, thermal/stress overlays, and 3× PNG export"
+          "Includes 18/12 Multi-Anvil octahedron 3D viewer with cutaway/X-Ray modes, thermal/stress overlays, and 3× publication-grade PNG export"
         ],
         "zh": [
           "全新 10 组 34 件精准 CAD 还原 CUGW 5 GPa Griggs 流变仪组装，内置 12 步交互组装流程、45° 热电偶接头局部剖面与零件尺寸表",
           "支持剖面/完整视图切换、连续组装拆解动画、单件隔离检视与中英文双语切换",
-          "配套 13 mm 活塞圆筒与 18/12 大压机八面体 3D 交互模型，支持剖切/透视、热场叠加与 3× 出版级 PNG 导出"
+          "配套 18/12 大压机八面体 3D 交互模型，支持剖切/透视、热场叠加与 3× 出版级 PNG 导出"
         ]
       }
     },
