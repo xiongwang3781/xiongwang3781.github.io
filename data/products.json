@@ -21,8 +21,18 @@
         "en": "Interactive 3D cutaway, exploded-view, and guided-assembly models of two core experimental petrology & rock rheology assemblies: CUGW 5 GPa Griggs apparatus and 18/12 Multi-Anvil octahedron. Features a newly rebuilt 34-part, 12-step Griggs assembly walkthrough with 45° thermocouple elbow cutaway and dimension table, alongside the 18/12 Multi-Anvil model with thermal/stress overlays and 3× PNG export.",
         "zh": "面向实验岩石学与岩石流变学教学与出图的交互式 3D 可视化模型，包含全新升级的 CUGW 5 GPa Griggs 流变仪（10 组 34 件、12 步交互组装流程与 45° 热电偶接头剖面）与 18/12 大压机八面体两套核心组装件，支持剖切拆解、零件尺寸核对、教学导览与高清出图。"
       },
-      "tags": ["Three.js", "Griggs 5 GPa", "Multi-Anvil 18/12", "Teaching & Publication"],
-      "preview": "products/hthp-3d-suite/griggs_axial_compression.gif?v=20261224",
+      "tags": ["Three.js", "Griggs 5 GPa", "Multi-Anvil 18/12", "Axial & 45° Shear", "Teaching & Publication"],
+      "preview": "products/hthp-3d-suite/griggs_axial_compression.gif?v=20261224b",
+      "previewPair": [
+        {
+          "src": "products/hthp-3d-suite/griggs_axial_compression.gif?v=20261224b",
+          "label": { "en": "Axial Compression", "zh": "轴向压缩" }
+        },
+        {
+          "src": "products/hthp-3d-suite/griggs_simple_shear.gif?v=20261224b",
+          "label": { "en": "Simple Shear (45°, ~400 μm)", "zh": "简单剪切（45°，~400 μm）" }
+        }
+      ],
       "previewFit": "contain",
       "appUrl": "products/hthp-3d-suite/cugw_5_gpa_griggs_3d.html",
       "subApps": [

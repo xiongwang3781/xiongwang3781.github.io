@@ -334,17 +334,33 @@
     const classes = ['product-card'];
     if (isFeatured) classes.push('is-featured');
     if (isFeatured && mediaRight) classes.push('media-right');
+    if (item.previewPair && item.previewPair.length > 1) classes.push('has-pair');
 
     const tagsHtml = (item.tags || []).map((tg) => `<span class="tag tag-muted">${esc(tg)}</span>`).join('');
     const highlightsArr = item.highlights ? item.highlights[state.lang] || item.highlights.en : null;
 
     let visualHtml = '';
     if (item.type === 'interactive') {
+      const innerVisual =
+        item.previewPair && item.previewPair.length > 1
+          ? `<div class="visual-pair">
+              ${item.previewPair
+                .map(
+                  (p) => `
+                <figure class="visual-pair-item">
+                  ${renderVisualMedia(p.src, `${t(item.title)} — ${t(p.label)}`, p.poster)}
+                  <figcaption class="visual-pair-caption">${esc(t(p.label))}</figcaption>
+                </figure>
+              `
+                )
+                .join('')}
+            </div>`
+          : renderVisualMedia(item.preview, t(item.title), item.poster);
       visualHtml = `
         <div class="product-visual ${item.darkStage ? 'is-dark' : ''}">
-          <div class="visual-frame" data-action="open-app" data-id="${esc(item.id)}" data-url="${esc(item.appUrl)}">
+          <div class="visual-frame ${item.previewPair && item.previewPair.length > 1 ? 'has-pair' : ''}" data-action="open-app" data-id="${esc(item.id)}" data-url="${esc(item.appUrl)}">
             <span class="visual-badge">${esc(t(item.badge))}</span>
-            ${renderVisualMedia(item.preview, t(item.title), item.poster)}
+            ${innerVisual}
             <span class="visual-expand-hint">${esc(ui('launchClick'))}</span>
           </div>
         </div>
