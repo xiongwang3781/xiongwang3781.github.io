@@ -78,7 +78,7 @@
         "zh": "专为中国地质大学（武汉）5 GPa 改良型 Griggs 流变仪打造的纯前端离线数据处理工具。直接拖入原始 Excel 工作簿（.xlsx / .xlsm）即可在本地浏览器完成轴向压缩与 45° 简单剪切数据的接触点双段拟合、装置柔度校正、应力-应变与应变率计算、多组实验对比及出版级矢量图（SVG / PNG / PDF / CSV / ZIP）一键导出，实验数据全程不上传服务器。"
       },
       "tags": ["Griggs 5 GPa", "Axial & 45° Shear", "XLSX / XLSM", "Offline & Privacy-Safe", "SVG / PDF Figure Studio"],
-      "preview": "products/griggs-data-reduction/preview.png?v=20261227b",
+      "preview": "products/griggs-data-reduction/preview.png?v=20261227c",
       "previewFit": "contain",
       "appUrl": "Griggs_CUGW_blank.html",
       "highlights": {
