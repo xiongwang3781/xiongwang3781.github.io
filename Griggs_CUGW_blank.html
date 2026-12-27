@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; worker-src blob:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="author" content="Xiong Wang">
 <meta name="copyright" content="© 2026 Xiong Wang. All rights reserved.">
+<meta name="application-name" content="Griggs_CUGW_blank">
 <title>5 GPa Modified Griggs-Type Apparatus at CUGW</title>
 <style>:root{--ink:#202724;--quiet:#636c69;--rule:#dcdeda;--paper:#f7f8f6;--clay:#ae4329;--accent:#b9472b;--sea:#306586;--font:"Segoe UI",Arial,"Microsoft YaHei UI","PingFang SC",sans-serif;--side:clamp(302px,24vw,370px);--pad:clamp(24px,3.2vw,64px)}
 *{box-sizing:border-box}
@@ -96,7 +97,29 @@ dialog .choice,#menu button{display:flex;text-align:left;justify-content:flex-st
 dialog .choice:hover,#menu button:hover{background:var(--paper)}
 .choice small,#menu small{display:block;font-size:12px;font-weight:400;margin-top:3px;white-space:normal}
 dialog hr,#menu hr{border:0;border-top:1px solid var(--rule);margin:10px 0}
-#menu{position:fixed;z-index:12;width:272px;max-height:60vh;overflow:auto;padding:6px}#menu span{overflow:hidden;text-overflow:ellipsis}
+#menu{position:fixed;z-index:12;width:min(342px,calc(100vw - 12px));max-height:80dvh;overflow:auto;padding:7px}
+#menu span{overflow:hidden;text-overflow:ellipsis}
+.runListHead,.openRun,.exampleButtons,.unloadActions{display:flex;align-items:center}
+.runListHead{justify-content:space-between;padding:1px 2px 5px 12px;min-height:36px;color:var(--quiet);font-size:12px;font-weight:600}
+.openRunList{position:relative;max-height:clamp(118px,36dvh,425px);overflow-y:auto;overscroll-behavior:contain}
+.openRun{border-radius:6px;gap:3px}
+.openRun.current{background:#eaf1ee;color:#135449}
+#menu .selectRun{min-width:0;flex:1}
+#menu .selectRun small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#menu .unloadRun,#menu .unloadAll{font-size:12px;color:var(--quiet);padding:8px 10px;gap:4px;width:auto;flex-shrink:0}
+#menu .unloadRun svg{width:14px;height:14px}
+#menu :is(.unloadAll,.unloadRun):is(:focus-visible,:hover){color:#963c2a;background:#f8ede8}
+#menu .unloadNote{font-size:12px;color:var(--quiet);line-height:1.5;margin:8px 12px 5px}
+#menu hr{margin:8px 4px 4px}
+.exampleButtons{flex-wrap:wrap;gap:5px;justify-content:center;margin-top:12px;color:var(--quiet);font-size:12px}
+#menu .exampleButtons{justify-content:flex-start;border-top:1px solid var(--rule);margin:5px 4px 1px;padding:6px 0 0 8px}
+#menu .exampleButtons button,.intro .exampleButtons button{width:auto;height:30px;font-size:13px;color:#155c65;padding:0 8px}
+.unloadActions{gap:9px;justify-content:flex-end;margin-top:20px}
+.unloadConfirm p{overflow-wrap:anywhere}
+.unloadConfirm .draftWarning{color:var(--clay)}
+@media (pointer:coarse){
+  #menu .unloadRun,#menu .unloadAll,#menu .exampleButtons button,.intro .exampleButtons button{min-height:44px}
+}
 #toast{position:fixed;bottom:52px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;padding:12px 19px;border-radius:6px;box-shadow:0 3px 16px #0002;z-index:15;font-size:13px}
 #loading{display:flex;inset:0;position:fixed;background:#fffffff2;z-index:16;justify-content:center;align-items:center;gap:13px;font-size:14px}#loading b{font:600 24px Georgia}
 #empty{height:100%;display:grid;place-content:center;text-align:center;justify-items:center;gap:15px;color:var(--quiet)}
@@ -170,6 +193,37 @@ body.focus #workspace{padding:0 clamp(19px,5vw,140px)}
 #params[data-pane=ranges] .rowpair button{font-size:13px}
 #params[data-pane=ranges] #readConfig{margin-top:15px!important}
 #params[data-pane=ranges] #memo textarea{font-size:13px;line-height:1.65}
+#transition{--fit:#26776c;border-top:1px solid var(--rule);padding:10px 0 13px;min-width:0}
+.elasticHead,.elasticHead label,.elasticButtons,#elasticBounds{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.elasticHead label{font-size:13px;font-weight:600;cursor:pointer;justify-content:flex-start;gap:8px}
+#elasticToggle{accent-color:var(--fit);flex-shrink:0}
+#elasticToggle:disabled+span{font-weight:500;color:var(--quiet)}
+#contactZoom{width:29px;padding:0;color:var(--sea)}
+#plot:is(.movingElastic,.overElastic) #graphic svg{cursor:ew-resize}
+#plot.movingElastic .elasticSpan{opacity:.15}
+#elasticHint,#elasticReport{font-size:12px;line-height:1.48;text-wrap:pretty}
+#elasticHint{color:var(--quiet);margin-top:3px}
+#elasticReport{font-weight:500;margin-top:8px;color:var(--fit)}
+#elasticReport.accent{color:var(--clay)}
+.elasticInputs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:9px}
+.elasticInputs label{display:grid;gap:4px;min-width:0;color:var(--quiet);font-size:12px}
+.elasticInputs input{height:30px;font-size:13px;color:var(--ink);text-align:center}
+.elasticInputs input[aria-invalid=true]{border-color:var(--clay)}
+#elasticRail{height:26px;position:relative;margin:4px 0 0}
+#elasticRail:before{content:"";position:absolute;left:8px;right:8px;top:calc(50% - 2px);height:4px;border-radius:3px;background:linear-gradient(to right,#d8deda var(--left),var(--fit) var(--left) var(--right),#d8deda var(--right))}
+#elasticRail input{position:absolute;inset:0;appearance:none;background:transparent;text-align:left;border:0;margin:0;border-radius:3px;padding:0;width:100%;height:100%;pointer-events:none;touch-action:none}
+#elasticRail input::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--fit);background:white;cursor:ew-resize;pointer-events:auto}
+#elasticRail input::-moz-range-thumb{box-sizing:border-box;width:16px;height:16px;border-radius:50%;border:2px solid var(--fit);background:white;cursor:ew-resize;pointer-events:auto}
+#elasticRail input:focus:not(:focus-visible){outline:0}
+#elasticRail.atEnd input:first-child,#elasticRail input:focus-visible{z-index:1}
+#elasticRail input:active::-webkit-slider-thumb{background:var(--fit)}
+#elasticBounds{font-size:11px;color:var(--quiet)}
+.elasticButtons{gap:4px;margin-top:9px}
+.elasticButtons button{flex:1}
+.elasticButtons button.active{background:#e2f0eb;color:var(--fit);border-color:var(--fit)}
+#tools .rangebuttons button[data-act="pick3"].active{color:#26776c}
+@media(max-width:900px) and (min-width:611px){#params[data-pane=ranges] #transition{border-top:0}}
+@media(max-width:610px){.rangebuttons{flex-wrap:wrap}.elasticButtons button{min-height:34px}#elasticRail{height:32px}}
 #samplesBtn{max-width:35vw;overflow:hidden;text-overflow:ellipsis}
 #samplesBtn .filelabel{min-width:0;overflow:hidden;text-overflow:ellipsis}
 #toExport{flex:none}
@@ -371,6 +425,31 @@ body.unloaded #credits a,body.unloaded #credits button{font-size:13px}
  #figTabs{padding:0 15px}#figFields{padding:15px 18px 22px}
  .fig-toolbar{gap:4px}.fig-toolbar button{padding:0 7px}
 }
+
+/* Keep the apparatus name intact while reserving room for the controls. */
+.brand span,#studio .fig-top h2,#loading b{text-wrap:balance}
+@media(min-width:1181px) and (max-width:1540px){
+  header{gap:9px;padding-inline:18px}
+  .brand{font-size:clamp(17px,1.36vw,21px)}
+}
+@media(max-width:1370px){
+  .brand{white-space:normal;max-width:clamp(266px,27vw,345px);flex-shrink:0}
+}
+@media(min-width:821px) and (max-width:1100px){
+  #studio .fig-top h2{max-width:244px;font-size:16px;line-height:1.15}
+}
+@media(max-width:900px){
+  #loading{flex-direction:column;text-align:center;padding:16px}
+}
+@media(min-width:611px) and (max-width:740px){
+  header .brand span{max-width:185px}
+}
+@media(max-width:610px){
+  header{height:auto;padding-block:9px 6px;flex-wrap:wrap;row-gap:6px}
+  header .brand{flex:0 0 100%;max-width:none;justify-content:center;font-size:clamp(13px,3.7vw,17px);line-height:1.18}
+  header .brand span{max-width:none;text-align:center}
+  header #samplesBtn{max-width:30vw}
+}
 @media(max-width:1240px){.fig-toolbar:has(.run-select) #figDimensions{max-width:150px;white-space:normal;text-align:right;line-height:1.5}}
 @media(max-width:1090px){.fig-toolbar:has(.run-select) #figDimensions{display:none}}
 @media(max-width:1000px){#figDimensions{max-width:180px;white-space:normal;text-align:right;line-height:1.5}.fig-top>h2{max-width:200px}#compare span{display:none}}
@@ -469,7 +548,7 @@ body.unloaded #credits a,body.unloaded #credits button{font-size:13px}
 <header>
   <div class="brand"><svg width="33" height="35" viewBox="0 0 32 34" fill="currentColor" aria-hidden="true"><path d="M1 11 16 2l15 9-15 9z"/><path d="M1 15.3l15 9 15-9v4.2l-15 9-15-9z" transform="translate(0 -1.5)" fill="#b7492d"/><path d="m1 21.9 15 9 15-9V26l-15 9-15-9z" transform="translate(0 -2.3)"/></svg><span>5 GPa Modified Griggs-Type Apparatus at CUGW</span></div>
   <span class="line"></span>
-  <button id="samplesBtn" class="flat" aria-haspopup="true"></button>
+  <button id="samplesBtn" class="flat" aria-controls="menu" aria-expanded="false"></button>
   <button id="import" class="flat muted"></button>
   <span class="grow"></span>
   <button id="records" class="flat" aria-haspopup="dialog"></button>
@@ -497,7 +576,7 @@ body.unloaded #credits a,body.unloaded #credits button{font-size:13px}
   <div id="credits">
     <button type="button" class="flat" id="about" aria-haspopup="dialog"><span>© 2026 Xiong Wang</span><svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5m0-9v2"/></svg></button>
     <a id="authorEmail" href="mailto:xiong.wang3781@outlook.com">xiong.wang3781@outlook.com</a>
-    <a id="authorSite" href="https://xiongwang3781.github.io/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><span>个人主页</span><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+    <a id="authorSite" href="https://xiongwang3781.github.io/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><span>Homepage</span><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
   </div>
   <button class="flat" id="checks"></button>
 </footer>
@@ -509,16 +588,16 @@ body.unloaded #credits a,body.unloaded #credits button{font-size:13px}
 <input hidden type="file" accept=".xlsx,.xlsm" id="recordBook">
 <dialog id="studio" aria-label="Figure editor"></dialog>
 <style id="printSize"></style>
-<div id="menu" hidden></div>
+<div id="menu" role="group" aria-labelledby="samplesBtn" hidden></div>
 <div id="toast" role="status" hidden></div>
-<div id="loading"><b>5 GPa Modified Griggs-Type Apparatus at CUGW</b><span id="progress">正在读取实验数据 · Loading data</span></div>
+<div id="loading"><b>5 GPa Modified Griggs-Type Apparatus at CUGW</b><span id="progress">Loading data</span></div>
 <input hidden type="file" accept=".xlsx,.xlsm" multiple id="book">
 <input hidden type="file" accept=".json" id="config">
-<noscript>请开启 JavaScript · Enable JavaScript</noscript>
+<noscript>Enable JavaScript · 请开启 JavaScript</noscript>
 <script>
 const samples={};
 /* Portable reduction engine. Physical Excel row identifiers throughout.
-   Keep formulas and recipe fields synchronized with griggs.py, version 1.1. */
+   Keep formulas and recipe fields synchronized with griggs.py, versions 1.1/1.2. */
 'use strict';
 const engine=(()=>{
 const pi=Math.PI, {abs,sqrt,sin,cos,log}=Math, finite=Number.isFinite;
@@ -549,12 +628,44 @@ function slope(t,y,w){
   return t.map((_,i)=>{let a=i-(w-1)/2,b=Math.min(t.length,i+(w+1)/2);while(h<b)step(h++,1);while(l<a)step(l++,-1);return xy/xx})
 }
 function clockName(c){return c.timebase+'_s'}
-const defaults={mode:'axial',timebase:'clock',piston_diameter_um:4763,compliance:19,diameter_um:0,length_um:0,alpha_deg:45,h0_mm:0,hf_mm:0,planes:1,hf_assumed:false,shear_measure:'gamma_a',smooth:40,rate_window:51,note:''};
-function calculate(data,c){
+// Zero in a recipe means "follow the current fit". Excel rows start at 1.
+const elasticDefaults={elastic_correction:false,elastic_start:0,elastic_end:0};
+const defaults={mode:'axial',timebase:'clock',piston_diameter_um:4763,compliance:19,diameter_um:0,length_um:0,alpha_deg:45,h0_mm:0,hf_mm:0,planes:1,hf_assumed:false,shear_measure:'gamma_a',smooth:40,rate_window:51,note:'',...elasticDefaults};
+function savedRecipe(c){
+  const recipe={...c};
+  if(!c.elastic_correction)for(const k of Object.keys(elasticDefaults))delete recipe[k];
+  return recipe
+}
+function contactFit(data,c){
+  // Always fit both lines to the original channels, even if the requested
+  // replacement interval overlaps the loading fit.
+  const {raw}=data,x=raw.LVDT1_um,y=raw.diff_MPa,t=raw[clockName(c)],base=raw.row[0];
+  const {a1,a2,b1,b2}=c;
+  guard([a1,a2,b1,b2].every(Number.isInteger)&&base<=a1&&a1<a2&&a2<b1&&b1<b2&&b2<=raw.row.at(-1),
+    '请先选择两段拟合区间','Select the run-in and loading intervals first.');
+  const first=line(x,y,a1-base,a2-base),second=line(x,y,b1-base,b2-base),delta=first.m-second.m;
+  guard(abs(delta)>Math.max(1e-9,.001*Math.max(abs(first.m),abs(second.m))),'拟合线近乎平行，请重新选区','Fitted lines are nearly parallel. Choose other intervals.');
+  const x_um=(second.b-first.b)/delta,diff_MPa=first.m*x_um+first.b;
+  let from=-1,crossings=0;
+  for(let i=a2-base;i<b1-base;i++)if(x[i]>x_um&&x[i+1]<=x_um){crossings++;if(from<0)from=i+1}
+  guard(from>=0,'两段之间没有沿 LVDT1 递减方向通过交点，请重选区间','No downward LVDT1 crossing between intervals. Adjust the fitting ranges.');
+  const elapsed_s=t[from-1]+(x[from-1]-x_um)/(x[from-1]-x[from])*(t[from]-t[from-1]);
+  return {first,second,x_um,diff_MPa,first_row:base+from,crossings,elapsed_s}
+}
+function elasticRange(c,hit){
+  const lo=hit.first_row,hi=c.b2;
+  const start=c.elastic_start===0?lo:c.elastic_start,end=c.elastic_end===0?c.b1-1:c.elastic_end;
+  const valid=Number.isInteger(start)&&Number.isInteger(end)&&lo<=start&&start<=end&&end<=hi;
+  return {lo,hi,start,end,valid}
+}
+const elasticPressure=(hit,x)=>hit.diff_MPa+hit.second.m*(x-hit.x_um);
+function calculate(data,config){
+  const c={...elasticDefaults,...config};
   const {raw,source}=data,x=raw.LVDT1_um,y=raw.diff_MPa,t=raw[clockName(c)],base=raw.row[0];
   const {start,end,a1,a2,b1,b2,smooth:w,rate_window:win}=c;
   guard(t&&['axial','shear'].includes(c.mode),'请选择有效的时间和模式','Choose a valid time base and mode.');
-  for(let key of Object.keys(defaults))if(typeof defaults[key]==='number') guard(finite(c[key]),'请填写所有数值参数','Fill in all numeric parameters.');
+  guard(typeof c.elastic_correction==='boolean','弹性校正开关无效','Invalid elastic correction setting.');
+  for(let key of Object.keys(defaults))if(typeof defaults[key]==='number'&&!(key in elasticDefaults)) guard(finite(c[key]),'请填写所有数值参数','Fill in all numeric parameters.');
   guard([start,end,a1,a2,b1,b2,w,win].every(Number.isInteger),'行号和窗口必须是整数','Rows and windows must be integers.');
   guard(start>=base&&end<=base+x.length-1&&start<end,'请检查分析范围','Check the analysis range.');
   guard(start<=a1&&a1<a2&&a2<b1&&b1<b2&&b2<=end,'请依次选取接触前和加载段，两段不能重叠或超出分析范围','Select run-in and loading intervals in sequence, entirely inside the analysis range.');
@@ -577,25 +688,33 @@ function calculate(data,c){
     if(key==='P_MPa'&&n===H-L+1)continue;
     if(n)warn(key+' 缺 '+n+' 点，保留空值',key+' has '+n+' missing values. Gaps were retained.')
   }
-  const first=line(x,y,a1-base,a2-base),second=line(x,y,b1-base,b2-base),delta=first.m-second.m;
-  guard(abs(delta)>Math.max(1e-9,.001*Math.max(abs(first.m),abs(second.m))),'拟合线近乎平行，请重新选区','Fitted lines are nearly parallel. Choose other intervals.');
-  const x_um=(second.b-first.b)/delta,diff_MPa=first.m*x_um+first.b;
-  let from=-1,crossings=0;
-  for(let i=a2-base;i<b1-base;i++)if(x[i]>x_um&&x[i+1]<=x_um){crossings++;if(from<0)from=i+1}
-  guard(from>=0,'两段之间没有沿 LVDT1 递减方向通过交点，请重选区间','No downward LVDT1 crossing between intervals. Adjust the fitting ranges.');
-  const elapsed_s=t[from-1]+(x[from-1]-x_um)/(x[from-1]-x[from])*(t[from]-t[from-1]);
-  const hit={first,second,x_um,diff_MPa,first_row:base+from,crossings,elapsed_s};
+  const hit=contactFit(data,c),{first,second,x_um,diff_MPa,crossings,elapsed_s}=hit,from=hit.first_row-base;
   if(crossings>1)warn('交点被下穿 '+crossings+' 次，取首次下穿。','The trace crosses down '+crossings+' times. The first crossing is used.');
   if(second.m>=Math.min(0,first.m))warn('加载段斜率异常，请检查选区','Check the loading slope and fitting intervals.');
   const count=H-from+1;
   guard(w>=1&&w<=count&&win>=3&&win<=count&&win%2===1,'应力窗口从 1 起，速率窗口为不小于 3 的奇数，均不得超过 '+count+' 点','Stress window ≥ 1 and rate window odd ≥ 3. Neither can exceed '+count+'.');
   const r={};for(let [k,v] of Object.entries(raw))r[k]=v.slice(from,H+1);
   r.elapsed_s=t.slice(from,H+1);r.time_s=r.elapsed_s.map(v=>v-elapsed_s);
-  r.force_kN=r.diff_MPa.map(v=>(v-diff_MPa)*pi*(c.piston_diameter_um/2000)**2/1000);
+  let elastic;
+  if(c.elastic_correction){
+    const {lo,hi,start:left,end:right,valid}=elasticRange(c,hit);
+    guard(valid,'校正区间须在第 '+lo+'–'+hi+' 行内，请按先后顺序填写整数行号或恢复默认范围。','Use ordered whole rows within '+lo+'–'+hi+' for elastic correction, or reset the range.');
+    r.elastic_applied=r.row.map(row=>Number(row>=left&&row<=right));
+    r.effective_diff_MPa=r.diff_MPa.map((p,i)=>r.elastic_applied[i]?elasticPressure(hit,r.LVDT1_um[i]):p);
+    elastic={start_row:left,end_row:right,count:right-left+1};
+  }
+  // The same differential force drives both compliance and sample stress.
+  const relativeForce=p=>(p-diff_MPa)*pi*(c.piston_diameter_um/2000)**2/1000;
+  r.force_kN=(r.effective_diff_MPa||r.diff_MPa).map(relativeForce);
   r.piston_displacement_um=r.LVDT1_um.map(v=>x_um-v);
   r.dx_um=r.piston_displacement_um.map((v,i)=>v-c.compliance*r.force_kN[i]);
   r.negative_dx=r.dx_um.map(v=>v<0);
   const neg=r.negative_dx.filter(Boolean).length;
+  if(elastic){
+    elastic.negative_before=r.diff_MPa.reduce((n,p,i)=>n+Number(r.piston_displacement_um[i]-c.compliance*relativeForce(p)<0),0);
+    elastic.negative_after=neg;
+    if(elastic.end_row>=b1)warn('校正区间与加载拟合段重叠。两条直线仍采用实测数据拟合。','Correction overlaps the loading interval. Both lines still use measured data.');
+  }
   guard(r.dx_um.at(-1)>0,'终点校正位移非正，请检查卸载位置和柔度','Non-positive final displacement. Check unloading and compliance.');
   if(neg)warn('保留 '+neg+' 个负校正位移点，请核对接触段。',neg+' negative corrected displacements retained. Check contact.');
   let top=-Infinity,back=0;for(let v of r.piston_displacement_um){top=Math.max(top,v);back=Math.max(back,top-v)}
@@ -646,7 +765,8 @@ function calculate(data,c){
   for(let [k,values] of Object.entries(r))if(!(k in raw)&&k!=='negative_dx')guard(values.every(finite),'计算结果含无效值','Invalid result. Check the parameters.');
   let peak_MPa=extent(r[stress])[1],peak=r[stress].indexOf(peak_MPa);
   if(peak<Math.floor(w/2)||count-1-peak<Math.floor((w-1)/2))warn('峰值位于平滑窗口截短区间','The peak lies within a truncated smoothing window.');
-  const summary={version:'1.1',source,recipe:{...c},hit,count,stress,strain,peak_row:r.row[peak],peak_MPa,peak_strain:r[strain][peak],end_strain:r[strain].at(-1),duration_s:r.time_s.at(-1),notes:flags.map(v=>v[0])};
+  const summary={version:elastic?'1.2':'1.1',source,recipe:savedRecipe(c),hit,count,stress,strain,peak_row:r.row[peak],peak_MPa,peak_strain:r[strain][peak],end_strain:r[strain].at(-1),duration_s:r.time_s.at(-1),notes:flags.map(v=>v[0])};
+  if(elastic)summary.elastic=elastic;
   return {r,summary,flags,peak}
 }
 function sensitivity(d,c){
@@ -661,7 +781,7 @@ function sensitivity(d,c){
     }
   }return out
 }
-return {calculate,sensitivity,extent,guard,defaults}
+return {calculate,sensitivity,extent,guard,defaults,elasticDefaults,elasticRange,elasticPressure,contactFit,savedRecipe}
 })();
 if(typeof module!=='undefined')module.exports=engine;
 
@@ -962,16 +1082,23 @@ function describe(state,T){
       let l=c.start-raw.row[0],h=c.end-raw.row[0]+1;
       rows=raw.row.slice(l,h);x=raw.LVDT1_um.slice(l,h);reverse=true;
       ylabel=pressure;xlabel='LVDT1 (µm)';units='MPa';
-      const y=raw.diff_MPa.slice(l,h);
+      const y=raw.diff_MPa.slice(l,h),hit=s?.hit||state.fitPreview;
       add(y,T('原始记录','As recorded'),light,1.3);
       for(let [a,b,k,color,label] of [[c.a1,c.a2,'first',blue,T('接触前','Run-in')],[c.b1,c.b2,'second',red,T('加载段','Loading')]]){
         if(a>=c.start&&a<b&&b<=c.end){
           add(y.map((v,i)=>rows[i]>=a&&rows[i]<=b?v:null),label,color,1.6);
-          if(s){let m=s.hit[k].m,B=s.hit[k].b,u=x[(k==='first'?a:b)-c.start],v=s.hit.x_um;
-            spans.push({x:[u,v],y:[m*u+B,s.hit.diff_MPa],color})}
+          if(hit){let m=hit[k].m,B=hit[k].b,u=x[(k==='first'?a:b)-c.start],v=hit.x_um;
+            spans.push({x:[u,v],y:[m*u+B,hit.diff_MPa],color})}
         }
       }
-      if(s)mark={x:s.hit.x_um,y:s.hit.diff_MPa,label:s.hit.x_um.toFixed(2)+' µm',sub:s.hit.diff_MPa.toFixed(2)+' MPa',color:green}
+      if(hit)mark={x:hit.x_um,y:hit.diff_MPa,label:hit.x_um.toFixed(2)+' µm',sub:hit.diff_MPa.toFixed(2)+' MPa',color:green};
+      const range=hit&&c.elastic_correction&&engine.elasticRange(c,hit);
+      if(range?.valid){
+        const {start:a,end:b}=range;
+        add(rows.map((row,i)=>row>=a&&row<=b?engine.elasticPressure(hit,x[i]):null),
+          s?.elastic?T('弹性校正','Elastic fit'):T('校正预览','Elastic fit preview'),green,2.8);
+        series.at(-1).elasticEnds=[...new Set([a-c.start,b-c.start])]
+      }
     }
   }else if(o){
     x=hours(r.time_s);rows=r.row;xlabel=time;
@@ -1285,15 +1412,22 @@ const drawing=(()=>{
       const [a,c]=p.band.map(X);
       s+=rect(a,t,c-a,height,'#f9ede7')+line(a,t,a,b,.52,charts.red,'2 2')+line(c,t,c,b,.52,charts.red,'2 2')
    }
-   for(let q of curves){
-     let lw=q.widthPt??(q.raw?o.rawWidth:o.stroke*(q.relative||1));
+   function drawCurve(q){
+     const lw=q.widthPt??(q.raw?o.rawWidth:o.stroke*(q.relative||1));
      const path=linePath(q,X,Y);paths.push([path,lw]);
-     s+='<path d="'+path+'" stroke="'+q.color+'" fill="none" stroke-width="'+f(lw)+'" stroke-linejoin="round" stroke-linecap="round"'+(q.dash?' stroke-dasharray="'+q.dash+'"':'')+' opacity="'+(q.alpha??1)+'"/>'
+     s+='<path d="'+path+'" stroke="'+q.color+'" fill="none" stroke-width="'+f(lw)+'" stroke-linejoin="round" stroke-linecap="round"'+(q.dash?' stroke-dasharray="'+q.dash+'"':'')+' opacity="'+(q.alpha??1)+'"/>';
+     for(const i of q.elasticEnds||[]){
+       s+='<circle cx="'+f(X(q.x[i]))+'" cy="'+f(Y(q.v[i]))+'" r="'+f(Math.max(2.1,lw*1.55))+'" fill="white" stroke="'+q.color+'" stroke-width="'+f(Math.max(.8,lw*.75))+'"/>'
+     }
    }
+   for(const q of curves)if(!q.elasticEnds)drawCurve(q);
    for(const q of (p.spans||[])){
      let [a,c]=q.x,[d,e]=q.y;
      paths.push(['M'+P(X(a),Y(d))+'L'+P(X(c),Y(e)),o.spine+.16]);
      s+=line(X(a),Y(d),X(c),Y(e),o.spine+.16,ink,'3 2')
+   }
+   for(const q of curves)if(q.elasticEnds){
+     s+='<g class="elasticSpan">';drawCurve(q);s+='</g>'
    }
    s+='</g>';
    const box=o.frame!=='open',mirror=o.frame==='box',out=o.direction==='out',D=out?-1:1;
@@ -1326,7 +1460,8 @@ const drawing=(()=>{
      const m=p.mark,x=X(m.x),y=Y(m.y),color=m.color||ink;
      if(x>=l&&x<=r&&y>=t&&y<=b){
        const dir=(p.reverse&&x>l+15+measure(m.label,ls,o.face))||x>r-13-measure(m.label,ls,o.face)?-1:1;
-       const yy=clamp(y-12,t+ls*.92,b-ls*.5),xx=x+dir*13;
+       const below=dir===1&&p.reverse&&curves.some(q=>q.elasticEnds)&&b-y>ls*1.5;
+       const yy=clamp(below?y+ls*1.55:y-12,t+ls*.92,b-ls*.5),xx=x+dir*13;
        const mw=measure(m.label,ls,o.face);
        markBox=[Math.min(x,xx,dir<0?xx-mw:xx),Math.min(yy-ls,y),mw+13,Math.abs(yy-y)+ls*1.4];
        s+=line(x,y,xx-dir*2.6,yy-ls*.27,.58,color)+'<circle cx="'+f(x)+'" cy="'+f(y)+'" r="2.3" fill="'+color+'" stroke="white" stroke-width=".65"/>'
@@ -1762,7 +1897,7 @@ const studio=(()=>{
  }
  function close(){
     const invalid=!art&&!session.all;
-    remember();session=null;art=null;$e('studio').close();$e('studio').replaceChildren();
+    remember();session=art=parts=plot=drag=null;$e('studio').close();$e('studio').replaceChildren();
     renderAll();
     if(invalid)notify(T('未保存无效排版，已保留原图。','Invalid layout discarded. Original figure retained.'))
  }
@@ -1777,7 +1912,7 @@ const studio=(()=>{
    const m=session.all,p=$e('studio');
    const canSingle=!!(S.data&&desc?.x?.length);
    p.innerHTML='<div class="fig-top">'+btn('back',T('返回','Back'),'back','flat')+'<i></i>'+
-    '<h2>5 GPa Modified Griggs-Type Apparatus at CUGW</h2><div class="grow"></div>'+
+    '<h2>'+esc(document.title)+'</h2><div class="grow"></div>'+
     '<div class="switch">'+btn('lang-zh','中','',lang==='zh'?'on':'')+btn('lang-en','EN','',lang==='en'?'on':'')+'</div>'+
     btn('svg','SVG','download','flat',T('下载可编辑矢量图','Download editable vectors'))+
     btn('png','PNG','download','flat',T('下载 600 dpi 位图','Download 600 dpi image'))+
@@ -2013,7 +2148,7 @@ const studio=(()=>{
 
  function caption(){
     const c=session.c,s=selected(),all=session.all;
-    const lines=[T('图件记录','Figure record')+' · 5 GPa Modified Griggs-Type Apparatus at CUGW',unitText(c.opts)+' · '+c.opts.face,''];
+    const lines=[T('图件记录','Figure record')+' · '+document.title,unitText(c.opts)+' · '+c.opts.face,''];
     if(all)lines.push(kindName(session.kind),'');
     else if(isDiameter())lines.push(diameterNote(),'');
     for(let p of parts){
@@ -2030,6 +2165,7 @@ const studio=(()=>{
        if(a.mode==='shear')geom+=', '+a.alpha_deg+'°, '+ +(a.h0_mm*1000).toPrecision(8)+' → '+ +(a.hf_mm*1000).toPrecision(8)+' µm'+(a.hf_assumed?T('（末厚为假设值）',' (assumed final thickness)'):'');
        else geom+=', L₀ = '+a.length_um+' µm';
        lines.push(geom,T('分析行 ','Rows ')+a.start+'–'+a.end+' · '+T('拟合 ','Fits ')+a.a1+'–'+a.a2+', '+a.b1+'–'+a.b2+' · '+a.timebase);
+       if(a.elastic_correction)lines.push(T('过渡段弹性拟合校正，行 ','Elastic fit correction, rows ')+(a.elastic_start||T('接触首行','first contact row'))+'–'+(a.elastic_end||a.b1-1));
        if(all||S.view==='response'){
          const v=all?c.variant:!c.decor[1]?.visible?'raw':c.decor[0]?.visible?'both':'mean';
          lines.push((r.strain||'')+' · '+(v==='raw'?T('未平滑','Unsmoothed'):T(a.smooth+' 点居中移动平均',a.smooth+'-point centered mean')+(v==='both'?T('，同时显示未平滑数据',', with unsmoothed trace'):'')))
@@ -2129,7 +2265,7 @@ const studio=(()=>{
           const style=template.swatches[i];
           if(style)Object.assign(q,{color:style.color,dash:style.dash,widthPt:style.widthPt})
        });
-       if(hasData&&template.lang){lang=template.lang;document.documentElement.lang=lang==='zh'?'zh-CN':'en'}
+       if(hasData&&template.lang)setLanguage(template.lang)
     }
     layout();draw();controls();
     message(errors.length?errors.join(' · '):hasData?T('已按变形方式分组。新增 '+n+' 组，重复 '+skip+' 组。','Grouped by deformation mode. Added '+n+', skipped '+skip+' duplicates.'):T('已载入排版','Style loaded.'))
@@ -2139,8 +2275,7 @@ const studio=(()=>{
    if(id==='back')return close();
    if(id==='multi'||id==='one'){if(all!==(id==='multi')){remember();start(id==='multi')}return}
    if(id.startsWith('lang-')){
-      lang=id.slice(5);document.documentElement.lang=lang==='zh'?'zh-CN':'en';
-      try{localStorage.setItem('griggs-lang',lang)}catch{}
+      setLanguage(id.slice(5),true);
       layout();draw();controls();return
    }
    if(id.startsWith('tab-')){tab=id.slice(4);controls();return}
@@ -2202,13 +2337,32 @@ const journal=(()=>{
     try{localStorage.setItem(scope+':'+k,JSON.stringify(v));return true}catch{return false}
   };
   let cursor=readLocal('cursor',{}),pending=readLocal('pending',{});
+  // Closed workbooks stay out of automatic recovery. This device-only preference
+  // is separate from the record store, backup files and deletion markers.
+  function hiddenIds(){
+    const values=readLocal('closedWorkbooks',[]);
+    return new Set(Array.isArray(values)?values.filter(k=>typeof k==='string'&&/^[0-9a-f]{64}$/.test(k)):[])
+  }
+  let closedKeys=hiddenIds();
+  const closed=key=>closedKeys.has(key);
+  function visibility(keys,hide){
+    if(!hide&&!keys.some(closed))return true;
+    const updated=hiddenIds();
+    for(const key of keys)hide?updated.add(key):updated.delete(key);
+    closedKeys=updated;
+    return writeLocal('closedWorkbooks',[...updated])
+  }
   const $j=id=>document.getElementById(id);
   const list=()=>[...records.values()].sort((a,b)=>b.time-a.time||b.id.localeCompare(a.id));
   const same=(x,y)=>x?.sha256===y?.sha256&&x?.sheet===y?.sheet;
   const latest=d=>list().find(r=>same(r.source,d.source));
   const fingerprint=d=>d.source.sha256;
-  const sameRecipe=(a,b)=>Object.keys(a).every(k=>a[k]===b[k])&&Object.keys(b).every(k=>a[k]===b[k]);
+  function sameRecipe(a,b){
+    const x=engine.savedRecipe(a),y=engine.savedRecipe(b);
+    return Object.keys(x).every(k=>x[k]===y[k])&&Object.keys(y).every(k=>x[k]===y[k])
+  }
   const matches=(r,d,c)=>r&&same(r.source,d.source)&&sameRecipe(r.recipe,c);
+  const saved=(d,c)=>list().some(r=>matches(r,d,c));
   const isID=x=>typeof x==='string'&&/^[a-f0-9-]{36}$/.test(x);
   function validSource(s){
     return typeof s?.file==='string'&&s.file.length<=255&&/^[^/\\\x00-\x1f]+\.xls[mx]$/i.test(s.file)&&
@@ -2218,16 +2372,22 @@ const journal=(()=>{
     if(!isID(v?.id))throw Error(T('记录编号无效','Invalid record ID'));
     if(v.deleted===true)return {id:v.id,deleted:true};
     const c=v.recipe,fields={...engine.defaults,start:0,end:0,a1:0,a2:0,b1:0,b2:0};
-    if(v.version!=='1.1'||!validSource(v.source)||!Number.isSafeInteger(v.time)||v.time<=0||
+    if(v.version==='1.1')for(const k of Object.keys(engine.elasticDefaults))delete fields[k];
+    if(!['1.1','1.2'].includes(v.version)||!validSource(v.source)||!Number.isSafeInteger(v.time)||v.time<=0||
         !Number.isFinite(new Date(v.time).getTime())||!c||
+        (v.version==='1.2'&&(!c.elastic_correction||!Number.isSafeInteger(c.elastic_start)||!Number.isSafeInteger(c.elastic_end)))||
         !Object.keys(fields).every(k=>typeof c[k]===typeof fields[k]&&
            (typeof fields[k]!=='number'||Number.isFinite(c[k])))||
         !['axial','shear'].includes(c.mode)||!['clock','num'].includes(c.timebase)||
         !Number.isFinite(v.peak)||!Number.isFinite(v.endStrain))
       throw Error(T('处理记录格式不完整','Invalid processing record'));
     const {file,sheet,sha256}=v.source;
-    return {id:v.id,version:v.version,time:v.time,source:{file,sheet,sha256},
-      recipe:Object.fromEntries(Object.keys(fields).map(k=>[k,c[k]])),peak:v.peak,endStrain:v.endStrain}
+    const r={id:v.id,version:v.version,time:v.time,source:{file,sheet,sha256},
+      recipe:Object.fromEntries(Object.keys(fields).map(k=>[k,c[k]])),peak:v.peak,endStrain:v.endStrain};
+    if(r.recipe.elastic_correction&&Number.isSafeInteger(v.elastic?.start_row)&&Number.isSafeInteger(v.elastic?.end_row)){
+      r.elastic={start_row:v.elastic.start_row,end_row:v.elastic.end_row}
+    }
+    return r
   }
   function parse(text){
     const obj=JSON.parse(text.replace(/^\uFEFF/,''));
@@ -2401,7 +2561,7 @@ const journal=(()=>{
       writeLocal('persistenceRequested',true);
       navigator.storage.persist().catch(()=>{})
     }
-    const r=normalize({id:crypto.randomUUID(),version:'1.1',time:Date.now(),source:data.source,recipe,peak,endStrain});
+    const r=normalize({id:crypto.randomUUID(),version:snapshot.version,time:Date.now(),source:data.source,recipe,elastic:snapshot.elastic,peak,endStrain});
     records.set(r.id,r);updateCursor(r,view,channel);
     pending[r.id]=r;writeLocal('pending',pending);
     enqueue(async()=>{
@@ -2419,7 +2579,7 @@ const journal=(()=>{
     if(!ready||!S.data||!S.result||S.dirty)return;
     if(draft&&draft.data!==S.data)flush();
     const s=S.result.summary;
-    draft={data:S.data,recipe:{...S.recipe},peak:s.peak_MPa,endStrain:s.end_strain,view:S.view,channel:S.channel};
+    draft={data:S.data,recipe:engine.savedRecipe(S.recipe),version:s.version,elastic:s.elastic,peak:s.peak_MPa,endStrain:s.end_strain,view:S.view,channel:S.channel};
     clearTimeout(editorTimer);
     if(immediate)flush();else editorTimer=setTimeout(flush,850)
   }
@@ -2437,6 +2597,7 @@ const journal=(()=>{
       const snapshot=await query('inputs','get',key);
       if(snapshot&&same(snapshot.source,r.source))d=snapshot
     }
+    if(!d&&manual&&workbooks.hasExample(key))d=await workbooks.exampleData(key);
     if(directory&&folderState==='ok'){
       try{
         const handle=await directory.getFileHandle(r.source.file);
@@ -2462,11 +2623,11 @@ const journal=(()=>{
     let first=null;
     for(const r of order){
       const key=fingerprint(r);
-      if(seen.has(key))continue;
+      if(seen.has(key)||closed(key))continue;
       seen.add(key);
       try{
         const data=await resolve(r);
-        if(!data)continue;
+        if(!data||closed(key))continue;
         engine.calculate(data,r.recipe);
         datasets.set(key,data);
         if(reopen||!historyById.has(key))historyById.set(key,{...r.recipe});
@@ -2486,7 +2647,8 @@ const journal=(()=>{
       if(S.view==='response')S.hidden.add(0);
       const choices=charts.describe(S,T).choices.length;
       if(Number.isInteger(previous.channel)&&previous.channel>=0&&previous.channel<choices)S.channel=previous.channel;
-      refresh()
+      if(S.view==='fit'||S.view==='time')showPane('ranges');
+      if(S.view==='fit'&&S.recipe.elastic_correction)transition.zoom();else refresh()
     }
     updateCursor(r,S.view,S.channel);
     status()
@@ -2522,7 +2684,7 @@ const journal=(()=>{
     merge([dead]);delete pending[id];writeLocal('pending',pending);
     const key=fingerprint(r);
     const next=latest(r);
-    if(next)historyById.set(key,{...next.recipe});else historyById.delete(key);
+    if(next&&datasets.has(key))historyById.set(key,{...next.recipe});else historyById.delete(key);
     if(cursor.id===id){cursor={};writeLocal('cursor',cursor)}
     deleteId=null;
     await enqueue(async()=>{await commit([dead]);await sync()});
@@ -2538,7 +2700,8 @@ const journal=(()=>{
     if(state==='missing')return T('目录中未找到原表','Source not found in folder');
     if(state==='invalid')return T('需复核参数','Check settings');
     if(state==='ok')return T('原表已核对','Workbook verified');
-    return cached.has(fingerprint(r))?T('本机快照','Local snapshot'):known(r)?T('已载入','Loaded'):T('待选择原表','Workbook required')
+    return cached.has(fingerprint(r))?T('本机快照','Local snapshot'):known(r)?T('已载入','Loaded'):
+      workbooks.hasExample(fingerprint(r))?T('内置示例','Built-in example'):T('待选择原表','Workbook required')
   }
   function paintList(){
     const area=$j('recordRows');if(!area)return;
@@ -2546,12 +2709,13 @@ const journal=(()=>{
     const rows=list().filter(r=>[r.source.file,r.source.sheet,r.recipe.note].join(' ').toLowerCase().includes(q));
     $j('recordTotal').textContent=T('共 '+rows.length+' 条',rows.length+(rows.length===1?' record':' records'));
     area.innerHTML=rows.map(r=>{
-      const c=r.recipe,d=r.source,available=known(r)||cached.has(fingerprint(r));
+      const c=r.recipe,d=r.source,available=known(r)||cached.has(fingerprint(r))||workbooks.hasExample(fingerprint(r));
       const stale=['missing','changed'].includes(fileStatus.get(fingerprint(r)));
       const restoreLabel=!available?T('选择原表','Find workbook'):stale?T('恢复快照','Use snapshot'):T('恢复','Restore');
       const params=c.mode==='axial'?'L₀ '+c.length_um+' µm':'h '+ +(c.h0_mm*1000).toPrecision(7)+' → '+ +(c.hf_mm*1000).toPrecision(7)+' µm'+(c.hf_assumed?T('（假设）',' (assumed)'):'');
       const details=T('选区 ','Rows ')+c.start+'–'+c.end+' · '+T('拟合 ','Fits ')+c.a1+'–'+c.a2+' / '+c.b1+'–'+c.b2+
-         ' · '+(c.timebase==='clock'?T('仪器时钟','Clock'):'NUM')+' · '+c.smooth+T(' 点平滑','-point mean');
+         ' · '+(c.timebase==='clock'?T('仪器时钟','Clock'):'NUM')+' · '+c.smooth+T(' 点平滑','-point mean')+
+         (c.elastic_correction?' · '+T('弹性校正 ','Elastic fit ')+(r.elastic?.start_row||c.elastic_start||'HP')+'–'+(r.elastic?.end_row||c.elastic_end||c.b1-1):'');
       return '<article data-id="'+r.id+'"><div class="record-body"><div class="record-title"><strong>'+el(d.file)+'</strong> <span>'+modeName(c)+'</span></div>'+
         '<div class="record-sub">'+el(date(r.time))+' · '+el(badge(r))+'</div>'+
         '<div class="record-data">D₀ '+c.diameter_um+' µm · '+params+' · '+T('峰值 ','Peak ')+r.peak.toFixed(2)+' MPa</div>'+
@@ -2646,7 +2810,7 @@ const journal=(()=>{
     }
     return false
   }
-  return {init,status,viewChanged,capture,flush,latest,cacheInput,present}
+  return {init,status,viewChanged,capture,flush,latest,cacheInput,present,closed,visibility,saved,sameRecipe}
 })();
 
 /* Review state is scoped to a workbook and kept out of the numerical recipe. */
@@ -2742,14 +2906,358 @@ const dimensions=(()=>{
     dlg.showModal();
     if(shear&&!c.hf_mm)input('hf_mm').focus()
   }
-  return {load,reset,switchTo,edit,review,pending:id=>!!session(id)?.pending,initial:()=>session().initial}
+  return {load,reset,switchTo,edit,review,pending:id=>!!session(id)?.pending,
+          initial:id=>session(id)?.initial,release:id=>sessions.delete(id)}
+})();
+
+/* Contact interval controls. The two handles follow acquisition rows even if
+   the displacement reverses. The elastic line always comes from the raw fit. */
+const transition=(()=>{
+  const keys=['elastic_start','elastic_end'];
+  const rowName=i=>i?T('校正终点行','Last corrected row'):T('校正起点行','First corrected row');
+  function markup(){
+    const input=i=>'<label>'+T(i?'终点行':'起点行',i?'End row':'Start row')+
+      '<input id="'+keys[i]+'" name="'+keys[i]+'" type="number" step="1" inputmode="numeric" aria-label="'+rowName(i)+'" aria-describedby="elasticBounds"></label>';
+    const thumb=i=>'<input type="range" step="1" data-handle="'+i+'" aria-label="'+rowName(i)+T('滑块',' slider')+'">';
+    return '<section id="transition" aria-labelledby="elasticTitle"><div class="elasticHead">'+
+      '<label for="elasticToggle"><input id="elasticToggle" name="elastic_correction" type="checkbox" aria-controls="elasticOptions">'+
+      '<span id="elasticTitle">'+T('过渡段弹性拟合校正','Elastic fit correction')+'</span></label>'+
+      button('contactZoom',T('放大接触过渡段','Zoom to contact transition'),'zoom','flat mini','', 'id="contactZoom"')+'</div>'+
+      '<p id="elasticHint"></p><div id="elasticOptions" hidden>'+
+      '<div class="elasticInputs">'+input(0)+input(1)+'</div>'+
+      '<div id="elasticRail">'+thumb(0)+thumb(1)+'</div>'+
+      '<div id="elasticBounds"></div>'+
+      '<div class="elasticButtons">'+button('pick3',T('在接触图上拖选或点两个端点','Drag or pick two endpoints on the contact plot'),'cross','mini',T('图上选区','Pick on plot'),'id="pickElastic"')+
+      button('resetElastic',T('从接触首行到加载段前一行','First contact row through the row before loading'),'reset','mini flat',T('默认范围','Auto range'),'id="autoElastic"')+'</div>'+
+      '<p id="elasticReport" role="status" aria-live="polite"></p></div></section>'
+  }
+  function hit(){
+    const c=S.recipe;
+    if(S.result)return S.result.summary.hit;
+    if(!c?.a1||!c.b1||!Number.isInteger(c.start)||!Number.isInteger(c.end)||
+       !(S.data.raw.row[0]<=c.start&&c.start<=c.a1&&c.b2<=c.end&&c.end<=S.data.raw.row.at(-1)))return null;
+    try{return engine.contactFit(S.data,c)}catch{return null}
+  }
+  function text(e){
+    return T('校正 '+e.count+' 点，负位移 '+e.negative_before+' → '+e.negative_after,
+      e.count+(e.count===1?' point':' points')+' · Negative displacements '+e.negative_before+' → '+e.negative_after)
+  }
+  function note(summary){
+    const e=summary?.elastic;
+    return e?T('过渡段弹性拟合校正 · 行 ','Elastic fit correction · Rows ')+e.start_row+'–'+e.end_row+' · '+text(e):
+      T('未启用过渡段弹性拟合校正','Elastic fit correction off')
+  }
+  function update(preview=null){
+    const c=preview||S.recipe,on=c.elastic_correction,h=hit();
+    S.fitPreview=h;
+    $('elasticToggle').checked=!!on;
+    $('elasticToggle').disabled=!h&&!on;
+    $('contactZoom').disabled=!h;
+    $('elasticOptions').hidden=!on;
+    $('elasticHint').textContent=!h?T('先选取接触前和加载段。','Select run-in and loading intervals first.'):
+      on?T('拖动图中空心端点或下方滑块。选区内采用加载拟合值，原交点不变。','Drag the open circles or sliders. The loading fit replaces pressure in this span. Contact stays fixed.'):
+         T('保留实测差压力，点击放大镜查看过渡段。','Using measured pressure. Zoom in to inspect the transition.');
+    if(!on)return;
+    const span=h&&engine.elasticRange(c,h),ok=!!span?.valid;
+    const {lo,hi,start,end}=span||{lo:0,hi:1,start:c.elastic_start,end:c.elastic_end};
+    const rail=$('elasticRail');
+    const pos=[start,end].map((v,i)=>Number.isFinite(v)?clamp(v,lo,hi):(i?hi:lo));
+    for(const [i,k] of keys.entries()){
+      const input=$(k),slider=rail.querySelector('[data-handle="'+i+'"]');
+      input.min=slider.min=lo;
+      input.max=slider.max=hi;
+      const v=i?end:start;
+      if(input!==document.activeElement)input.value=v??'';
+      input.setAttribute('aria-invalid',String(!!span&&!ok));
+      input.disabled=slider.disabled=!h;
+      slider.value=pos[i]
+    }
+    const pct=x=>100*(x-lo)/Math.max(1,hi-lo)+'%';
+    rail.style.setProperty('--left',pct(Math.min(...pos)));
+    rail.style.setProperty('--right',pct(Math.max(...pos)));
+    rail.classList.toggle('atEnd',pos[1]===hi);
+    rail.hidden=!h;
+    const followsFit=c.elastic_start===0&&c.elastic_end===0;
+    const label=followsFit?T('自动 · Excel 行号','Auto · Excel rows'):T('自定 · Excel 行号','Custom · Excel rows');
+    $('elasticBounds').innerHTML=h?'<span>'+lo+'</span><span>'+label+'</span><span>'+hi+'</span>':'';
+    const pick=$('pickElastic');
+    pick.disabled=!h;
+    pick.classList.toggle('active',S.picking===3);
+    pick.setAttribute('aria-pressed',String(S.picking===3));
+    $('autoElastic').disabled=!h;
+    const status=$('elasticReport'),e=S.result?.summary.elastic;
+    if(preview){
+      status.textContent=T('松开应用本次调整，Esc 取消。','Release to apply. Esc to cancel.');
+      return
+    }
+    status.textContent=e?text(e):ok?T('已选 '+(end-start+1)+' 点，应用后计算。',(end-start+1)+' selected. Apply to calculate.'):
+       h?T('请核对范围或恢复默认范围。','Check the endpoints or use Auto range.'):'';
+    status.classList.toggle('accent',!ok);
+    if(h&&ok&&end>=c.b1)status.textContent+=T(' · 与加载段重叠',' · Overlaps loading');
+    if(h&&c.elastic_end===0&&h.first_row===c.b1)status.textContent=T('接触首行与加载段起点重合，请指定终点行或关闭校正。','Contact coincides with loading. Set an end row or turn correction off.');
+  }
+  function zoom(){
+    const h=hit(),c=S.recipe;
+    if(!h)return;
+    if(S.view!=='fit')show('fit');
+    const raw=S.data.raw,base=raw.row[0],bounds=engine.elasticRange(c,h);
+    const last=c.elastic_correction&&bounds.valid?bounds.end:Math.max(c.b1-1,h.first_row);
+    const padding=Math.max(5,Math.ceil((last-h.first_row+1)*.34));
+    const l=Math.max(c.start,h.first_row-padding)-base,r=Math.min(c.end,last+padding)-base;
+    const xx=raw.LVDT1_um.slice(l,r+1),yy=raw.diff_MPa.slice(l,r+1);
+    xx.push(h.x_um);yy.push(h.diff_MPa);
+    for(let i=h.first_row-base;i<=last-base;i++)yy.push(engine.elasticPressure(h,raw.LVDT1_um[i]));
+    const padded=(v,eps)=>{
+      const [a,b]=engine.extent(v),pad=Math.max((b-a)*.10,eps);
+      return [a-pad,b+pad]
+    };
+    S.zoom=[...padded(xx,.01),...padded(yy,.01)];
+    S.picking=-1;S.hidden.clear();refresh()
+  }
+  function reveal(){
+    // Preserve the user's zoom while editing, expanding only if an endpoint
+    // or its measured counterpart would otherwise be outside the plot.
+    if(S.view!=='fit'||!S.zoom||!S.fitPreview||!S.recipe.elastic_correction)return;
+    const h=S.fitPreview,span=engine.elasticRange(S.recipe,h),r=S.data.raw;
+    if(!span.valid)return;
+    const [x0,x1,y0,y1]=S.zoom;
+    for(const row of [span.start,span.end]){
+      const i=row-r.row[0],x=r.LVDT1_um[i],y=engine.elasticPressure(h,x),raw=r.diff_MPa[i];
+      if(x<x0||x>x1||Math.min(y,raw)<y0||Math.max(y,raw)>y1){zoom();break}
+    }
+  }
+  function edit(el){
+    const k=el.name,c=S.recipe;
+    if(k==='elastic_correction'){
+      const on=el.checked;
+      c.elastic_correction=on;
+      const h=hit();
+      if(!on&&(!h||!engine.elasticRange(c,h).valid))Object.assign(c,engine.elasticDefaults);
+      if(on&&S.view!=='fit')show('fit');
+      dirty('elastic');
+      if(on&&!S.zoom)zoom();else if(on)reveal();
+      return true
+    }
+    if(!c.elastic_correction)return false;
+    if(keys.includes(k)){
+      // An empty field is an incomplete edit, never an implicit automatic bound.
+      c[k]=el.valueAsNumber>0?el.valueAsNumber:null
+    }else if(el.dataset.handle!=null){
+      const i=Number(el.dataset.handle),h=hit();
+      if(!h)return true;
+      const {lo,hi,start,end}=engine.elasticRange(c,h);
+      const other=i?start:end,at=el.valueAsNumber;
+      c[keys[i]]=Number.isInteger(other)&&other>=lo&&other<=hi?
+        (i?Math.max(other,at):Math.min(other,at)):at
+    }else return false;
+    dirty('elastic');reveal();
+    return true
+  }
+  function select(lo,hi){
+    const c=S.recipe;
+    if(!c.elastic_correction)return;
+    c.elastic_start=Math.min(lo,hi);
+    c.elastic_end=Math.max(lo,hi);
+    dirty('elastic');reveal();
+    journal.flush()
+  }
+  function handleAt(x,y,touch=false){
+    if(S.view!=='fit'||S.picking>=0||!S.fitPreview||!scale)return null;
+    const idx=desc.series.findIndex(q=>q.elasticEnds);
+    if(idx<0||S.hidden.has(idx))return null;
+    const q=desc.series[idx],{start,end}=engine.elasticRange(S.recipe,S.fitPreview);
+    let best=touch?16:9,side=null;
+    for(const [i,row] of [start,end].entries()){
+      const j=row-S.recipe.start,dist=Math.hypot(scale.X(desc.x[j])-x,scale.Y(q.v[j])-y);
+      if(dist<best){best=dist;side=i}
+    }
+    return side===null?null:{start,end,side,color:q.color}
+  }
+  function dragHandle(d,x){
+    // Snap to actual piston positions, without ever reordering the samples.
+    // Only the overlay follows the pointer. Commit once on release.
+    const {start,end,color}=d.handle,hit=S.fitPreview,c=S.recipe;
+    const left=start===end?x<d.x:d.handle.side===0;
+    const lo=left?hit.first_row:start,hi=left?end:c.b2;
+    let best=Infinity,row=left?start:end;
+    const X=i=>desc.x[i-c.start];
+    for(let i=lo;i<=hi;i++){
+      const distance=Math.abs(scale.X(X(i))-x);
+      if(distance<best){best=distance;row=i}
+    }
+    const a=left?row:start,b=left?end:row;
+    const point=i=>[scale.X(X(i)),scale.Y(engine.elasticPressure(hit,X(i)))];
+    const p=point(a),q=point(b);
+    $('plot').classList.add('movingElastic');
+    const layer=$('cursor');
+    layer.innerHTML=charts.svg(scale.w,scale.h,
+      '<defs><clipPath id="dragBounds"><rect x="'+scale.l+'" y="'+scale.t+'" width="'+(scale.r-scale.l)+'" height="'+(scale.b-scale.t)+'"/></clipPath></defs>'+
+      '<g clip-path="url(#dragBounds)">'+charts.line(...p,...q,color,2.6)+charts.dot(...p,5,color)+charts.dot(...q,5,color)+'</g>');
+    layer.style.display='block';
+    update({...c,elastic_start:a,elastic_end:b});
+    $('hint').textContent=T('校正段 ','Correction ')+a+'–'+b+' · '+(b-a+1)+T(' 点',' pts');
+    return [a,b]
+  }
+  return {markup,update,edit,zoom,select,note,handleAt,dragHandle}
+})();
+
+/* Workbook visibility is local to this edition. Closing a workbook never deletes a record,
+   its cached channels, its source, or a file in a linked folder. */
+const workbooks=(()=>{
+  const examples=()=>Object.values(samples);
+  const sampleFor=id=>examples().find(e=>e.source.sha256===id);
+  const hasExample=id=>!!sampleFor(id);
+  const exampleRecipe=id=>hasExample(id)?{...sampleFor(id).recipe}:undefined;
+  const title=d=>fileLabel(d.source.file);
+  const opened=d=>datasets.has(d.source.sha256);
+  async function exampleData(id){
+    const item=sampleFor(id);
+    if(!item)return null;
+    return {raw:await files.embedded(item.blob),source:item.source,recipe:{...item.recipe}}
+  }
+  async function loadExamples(){
+    for(const e of examples()){
+      const id=e.source.sha256;
+      if(!journal.closed(id))datasets.set(id,await exampleData(id))
+    }
+  }
+  async function reopen(id){
+    if(!hasExample(id)||!$('loading').hidden)return;
+    busy(true,T('正在打开示例','Opening example'));
+    try{
+      const d=datasets.get(id)||await exampleData(id);
+      datasets.set(id,d);
+      const saved=journal.latest(d);
+      readSample(d,false,saved?.recipe);
+      if(saved)journal.cacheInput(d)
+    }catch(e){notify(errText(e))}finally{busy(false)}
+  }
+  function exampleButtons(){
+    const items=examples().filter(d=>!opened(d));
+    if(!items.length)return '';
+    return '<div class="exampleButtons"><span>'+T('示例','Examples')+'</span>'+
+      items.map(e=>button('example:'+e.source.sha256,T('打开示例 ','Open example ')+title(e),
+        null,'flat mini',el(title(e)))).join('')+'</div>'
+  }
+  function hide(){
+    $('menu').hidden=true;
+    $('samplesBtn').setAttribute('aria-expanded','false')
+  }
+  function menu(){
+    const m=$('menu'),trigger=$('samplesBtn');
+    if(!m.hidden){hide();return}
+    if(!datasets.size)return;
+    const items=[...datasets.values()];
+    const count=items.length;
+    const rows=items.map((d,i)=>{
+      const s=d.source,current=S.data===d,remove=T('移除','Remove');
+      return '<div class="openRun'+(current?' current':'')+'">'+
+        button('sample:'+i,s.file,current?'check':'file','selectRun',
+          '<span>'+el(title(d))+'<small>'+el(s.sheet)+' · '+s.rows.toLocaleString('en-US')+'</small></span>',
+          'aria-current="'+current+'"')+
+        button('unload:'+s.sha256,T('从界面移除 ','Remove from workspace · ')+s.file,'close','unloadRun',remove)+'</div>'
+    }).join('');
+    m.innerHTML='<div class="runListHead"><span>'+T('已载入实验','Open experiments')+' · '+count+'</span>'+
+       (count>1?button('unloadAll',T('从界面移除全部实验','Remove all open workbooks'),null,'unloadAll',T('全部移除','Remove all')):'')+
+       '</div><div class="openRunList">'+rows+'</div><p class="unloadNote">'+
+       T('移除后保留原始文件和处理记录。','Removing runs keeps source files and saved records.')+'</p><hr>'+
+       button('open',T('导入 Excel','Open Excel'),'load','',T('导入 Excel','Open Excel'))+
+       button('config',T('读取配置','Load recipe'),'file','',T('读取配置','Load recipe'))+exampleButtons();
+    const b=trigger.getBoundingClientRect();
+    m.hidden=false;trigger.setAttribute('aria-expanded','true');
+    m.style.left=Math.max(6,Math.min(innerWidth-m.offsetWidth-6,b.left))+'px';
+    m.style.top=b.bottom+5+'px';
+    m.style.maxHeight=Math.max(138,innerHeight-b.bottom-15)+'px';
+    m.scrollTop=0;
+    const list=m.querySelector('.openRunList'),current=list.querySelector('.current');
+    if(current)list.scrollTop=current.offsetTop-(list.clientHeight-current.clientHeight)/2;
+    if(trigger.matches(':focus-visible'))current?.querySelector('button').focus({preventScroll:true})
+  }
+  function modified(id){
+    const active=S.data?.source.sha256===id;
+    const c=active?S.recipe:historyById.get(id);
+    if(!c||active&&S.result&&!S.dirty)return false;
+    const init=dimensions.initial(id);
+    return !!(init&&!journal.sameRecipe(init,c)&&!journal.saved(datasets.get(id),c))
+  }
+  function clearCurrent(){
+    // Do not let readSample write the workbook that is being closed back into the session map.
+    exitFocus();stopHover();
+    Object.assign(S,{data:null,initial:null,recipe:null,result:null,fitPreview:null,
+      dirty:false,message:'',view:'response',channel:0,zoom:null,picking:-1,first:null,drag:null,pane:'sample'});
+    S.hidden.clear();
+    desc=scale=strip=tracked=dragMini=null;
+    for(const id of ['samplesBtn','tabs','heading','tools','graphic','cursor','tip','strip','metrics',
+                     'inspector','foot','checks','paper'])$(id).replaceChildren();
+    $('samplesBtn').title='';
+    $('samplesBtn').removeAttribute('aria-label');
+    $('toExport').disabled=true;
+    $('book').value='';$('config').value=''
+  }
+  function unload(ids){
+    journal.flush();
+    const opened=[...datasets.keys()],active=S.data?.source.sha256;
+    const pos=opened.indexOf(active),removed=new Set(ids.filter(id=>datasets.has(id)));
+    if(!removed.size)return;
+    const name=title(datasets.get(removed.values().next().value));
+    const kept=journal.visibility([...removed],true);
+    if(removed.has(active))clearCurrent();
+    for(const id of removed){
+      datasets.delete(id);
+      historyById.delete(id);
+      dimensions.release(id)
+    }
+    hide();$('menu').replaceChildren();
+    if(!S.data){
+      const next=[...datasets.values()][Math.min(Math.max(pos,0),datasets.size-1)];
+      if(next)readSample(next);
+      else welcome()
+    }
+    const message=removed.size===1?T('已移除 ','Removed ')+name:
+      T('已移除 '+removed.size+' 个实验','Removed '+removed.size+' experiments');
+    notify(message+(kept?T('，处理记录已保留。','. Saved records are unchanged.'):
+      T('。浏览器无法记住此操作，下次可能重新载入。','. Storage is unavailable. Runs may reopen next time.')));
+    (S.data?$('samplesBtn'):$('welcome').querySelector('[data-act="open"]'))?.focus({preventScroll:true})
+  }
+  function request(id){
+    journal.flush();
+    const ids=id?[id]:[...datasets.keys()];
+    if(!ids.length||ids.some(k=>!datasets.has(k)))return;
+    const changes=ids.filter(modified);
+    if(id&&!changes.length){unload(ids);return}
+    const n=ids.length,filename=id?datasets.get(id).source.file:'';
+    const question=id?T('从界面移除这个实验？','Remove this experiment?'):
+      T('移除全部 '+n+' 个实验？','Remove all '+n+' experiments?');
+    const ok=id?T('移除','Remove'):T('全部移除','Remove all');
+    panel(question,'<div class="unloadConfirm">'+(id?'<p><b>'+el(filename)+'</b></p>':'')+
+      '<p>'+T('保留原始文件、已保存的处理记录和导出文件。再次导入原表或从处理记录恢复，即可重新打开。',
+        'Source files, saved records and exports are kept. Reopen a workbook by importing it again or restoring a saved record.')+'</p>'+
+      (changes.length?'<p class="draftWarning">'+T('未计算的修改将丢失。','Uncalculated edits will be lost.')+
+        ' '+changes.map(k=>el(title(datasets.get(k)))).join(' · ')+'</p>':'')+
+      '<div class="unloadActions">'+button('close',T('取消','Cancel'),null,'',T('取消','Cancel'),'id="cancelUnload"')+
+      '<button type="button" class="solid" id="confirmUnload">'+ok+'</button></div></div>');
+    $('cancelUnload').focus();
+    $('confirmUnload').onclick=()=>{$('panel').close();unload(ids)}
+  }
+  return {loadExamples,exampleButtons,hasExample,exampleData,exampleRecipe,reopen,menu,hide,request}
 })();
 
 'use strict';
 const $=id=>document.getElementById(id);
-const el=charts.esc;let lang='zh';
-try{lang=localStorage.getItem('griggs-lang')==='en'?'en':'zh'}catch{}
+const el=charts.esc;
+// Keep the example edition's existing choice. The standalone blank edition has
+// its own preference, so a Chinese example session cannot change its default.
+const edition=document.querySelector('meta[name="application-name"]').content;
+const languageKey=edition==='Griggs_CUGW_blank'?'griggs-lang:blank':'griggs-lang';
+let lang=document.documentElement.lang==='en'?'en':'zh';
+function setLanguage(code,remember=false){
+  if(code!=='en'&&code!=='zh')return;
+  lang=code;document.documentElement.lang=lang==='zh'?'zh-CN':'en';
+  if(remember){try{localStorage.setItem(languageKey,lang)}catch{}}
+}
+try{setLanguage(localStorage.getItem(languageKey))}catch{}
 const T=(zh,en)=>lang==='zh'?zh:en;
+$('progress').textContent=T('正在读取实验数据','Loading data');
 const paths={
  records:'M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v5l3 2',
  style:'M3 17h18M3 12h13M3 7h8',
@@ -2778,7 +3286,7 @@ const iconBtn=(a,t,i,on=false)=>button(a,t,i,'flat icon'+(on?' active':''));
 const modeName=c=>c.mode==='axial'?T('轴向压缩','Axial compression'):c.planes===2?T('双剪','Double shear'):T('简单剪切','Simple shear');
 const views=()=>({response:T('应力–应变','Stress–strain'),time:T('实验历程','History'),fit:T('接触点','Contact'),motion:T('运动学','Kinematics'),thermal:T('温压','P–T'),geometry:T('几何','Geometry')});
 const ranges=[['start','end'],['a1','a2'],['b1','b2']];
-const rangeNames=()=>[T('分析范围','Analysis'),T('接触前','Run-in'),T('加载段','Loading')];
+const rangeNames=()=>[T('分析范围','Analysis'),T('接触前','Run-in'),T('加载段','Loading'),T('校正段','Correction')];
 const S={data:null,initial:null,recipe:null,result:null,view:'response',hidden:new Set(),channel:0,annotate:false,contactLabel:true,zoom:null,picking:-1,drag:null,first:null,dirty:false,message:'',focus:false};
 const datasets=new Map(),historyById=new Map();
 S.pane='sample';
@@ -2795,12 +3303,13 @@ function fresh(c){S.recipe={...c};S.picking=-1;S.first=null;S.zoom=null;S.drag=n
 }
 function readSample(d,reset=false,recipe=null){
   journal.flush();
+  if(!journal.visibility([d.source.sha256],false))notify(T('浏览器无法记住重新打开状态。','The browser could not remember this reopened workbook.'));
   document.body.classList.remove('unloaded');$('welcome').hidden=true;$('welcome').replaceChildren();
   if(S.data&&!reset)historyById.set(S.data.source.sha256,{...S.recipe});
   S.data=d;
   const previous=!reset&&historyById.get(d.source.sha256);
-  const selected=recipe||previous||d.recipe||{...engine.defaults,...specimen.initial(d.source),
-    start:d.raw.row[0],end:d.raw.row.at(-1),a1:0,a2:0,b1:0,b2:0,timebase:d.raw.clock_s.some(Number.isFinite)?'clock':'num'};
+  const selected={...engine.elasticDefaults,...(recipe||previous||d.recipe||{...engine.defaults,...specimen.initial(d.source),
+    start:d.raw.row[0],end:d.raw.row.at(-1),a1:0,a2:0,b1:0,b2:0,timebase:d.raw.clock_s.some(Number.isFinite)?'clock':'num'})};
   dimensions.load(selected,recipe?'saved':previous?'session':d.recipe?'example':'new');
   S.initial=dimensions.initial();S.pane='sample';fresh(selected);
   renderAll();$('params').scrollTop=0
@@ -2833,7 +3342,7 @@ function form(){
   let rowhtml=ranges.map((ks,i)=>'<div class="rowpair">'+button('pick'+i,T('在图上选择','Select on chart'),null,'flat','<i style="background:'+['#66726c',charts.blue,charts.red][i]+'"></i>'+rangeNames()[i])+ks.map((k,j)=>'<input name="'+k+'" type="number" step="1" aria-label="'+rangeNames()[i]+(j?T('终点',' end'):T('起点',' start'))+'" placeholder="—" value="'+(c[k]||'')+'">').join('–')+'</div>').join('');
   $('inspector').innerHTML='<div class="asideHead"><div class="panes">'+[['sample',T('实验参数','Parameters')],['ranges',T('选区与标定','Intervals & setup')]].map(([k,t])=>button('pane:'+k,t,null,'flat',t,'aria-pressed="'+(k===S.pane)+'"')).join('')+'</div>'+button('reset',T('恢复载入时的配置','Restore loaded settings'),'reset','flat mini muted',T('重置','Reset'))+'</div><div id="params">'+
     pane('specimen',T('试样几何','Specimen'),fig)+pane('processing',T('数据处理','Processing'),calc)+
-    pane('intervals',T('选区 · Excel 行号','Intervals · Excel rows'),rowhtml)+
+    pane('intervals',T('选区 · Excel 行号','Intervals · Excel rows'),rowhtml)+transition.markup()+
     pane('instrument',T('仪器标定','Apparatus'),number('piston_diameter_um',T('活塞直径','Piston diameter'),'µm')+number('compliance',T('仪器柔度','Compliance'),'µm/kN'))+
     pane('memo',T('实验备注','Notes'),'<textarea name="note" placeholder="'+T('记录选区理由或测量条件','Selection rationale or conditions')+'">'+el(localizedNote(c.note))+'</textarea>')+
     '<button id="readConfig" data-act="config" style="width:100%;margin:6px 0 18px">'+ico('load')+T('读取配置','Load recipe')+'</button></div><div class="asidebottom"><p id="problem" role="alert" hidden></p><button class="solid" id="apply" data-act="compute" title="Ctrl + Enter">'+ico('sliders')+T('应用并计算','Apply & calculate')+'</button></div>';
@@ -2871,7 +3380,7 @@ function header(){
  const c=S.recipe,d=S.data;
   localizePage();
  $('samplesBtn').innerHTML='<span class="filelabel">'+el(fileLabel(d.source.file))+'</span> <small>'+modeName(c)+'</small>'+ico('down',16);
- $('samplesBtn').title=T('切换实验','Switch experiment')+' · '+d.source.file;
+ $('samplesBtn').title=T('切换或移除实验','Switch or remove experiments')+' · '+d.source.file;
  $('import').innerHTML=ico('load',18)+'<span>'+T('导入 Excel','Open Excel')+'</span>';
  $('import').title=T('打开原始工作簿','Open a raw workbook');
  $('compare').innerHTML=ico('overlap',19)+'<span>'+T('多实验汇总','Compare runs')+'</span>';$('compare').title=T('多实验汇总','Compare runs');$('compare').setAttribute('aria-label',$('compare').title);
@@ -2892,6 +3401,7 @@ function header(){
 }
 function welcome(){
   journal.status();
+  $('toExport').disabled=true;
   document.body.classList.add('unloaded');
   localizePage();
   $('compare').innerHTML=ico('overlap',19)+'<span>'+T('多实验汇总','Compare runs')+'</span>';$('compare').title=T('多实验汇总','Compare runs');$('compare').setAttribute('aria-label',$('compare').title);
@@ -2901,11 +3411,12 @@ function welcome(){
   $('welcome').innerHTML='<div class="intro"><div class="drawings">'+charts.specimen({mode:'axial'})+charts.specimen({mode:'shear',alpha_deg:45})+'</div>'+
     '<h1>'+T('打开流变实验数据','Open a Griggs experiment')+'</h1><p>'+T('拖入 Excel 原始工作簿，或从本机选择文件。','Drop a raw Excel workbook here or choose a local file.')+'</p>'+
     button('open',T('导入 Excel','Open Excel'),'load','solid',T('导入 Excel','Open Excel'))+
+    workbooks.exampleButtons()+
     '<small>XLSX / XLSM　·　'+T('仅在本机处理','Local processing only')+'</small></div>'
 }
 function renderAll(){if(!S.data)return welcome();form();refresh()}
 function refresh(){
-  S.drag=null;S.first=null;stopHover();header();desc=charts.describe(S,T);studio.decorate(desc);
+  S.drag=null;S.first=null;stopHover();header();transition.update();desc=charts.describe(S,T);studio.decorate(desc);
   const {result:o,recipe:c}=S;
   $('heading').innerHTML='<h1>'+el(desc.name||views()[S.view])+'</h1><div class="grow"></div><div class="toolset">'+button('styles',T('论文绘图','Figure editor'),'settings','flat mini plotsettings','<span>'+T('论文绘图','Figure editor')+'</span>')+
   (['response','fit'].includes(S.view)?iconBtn('tag',T('数据标注','Toggle label'),'tag',S.view==='fit'?S.contactLabel:S.annotate):'')+
@@ -2913,7 +3424,7 @@ function refresh(){
   let legend='<div class="legend">'+desc.series.map((a,i)=>button('trace:'+i,T('显示或隐藏 ','Toggle ')+a.label,null,S.hidden.has(i)?'off':'','<span class="key" style="--series:'+a.color+';border-top-style:'+(a.dash?'dashed':'solid')+'"></span>'+el(a.label),'aria-pressed="'+!S.hidden.has(i)+'"')).join('')+'</div>';
   if(desc.choices.length)legend+='<div class="right">'+switcher('channel',desc.choices.map((v,i)=>[i,v]),S.channel)+'</div>';
   if(['fit','time'].includes(S.view)){
-    const keys=S.view==='time'?[0]:[1,2];
+    const keys=S.view==='time'?[0]:c.elastic_correction&&S.fitPreview?[1,2,3]:[1,2];
     legend+= '<div class="rangebuttons '+(S.view==='fit'?'right':'')+'">'+keys.map(i=>button('pick'+i,rangeNames()[i],'cross','mini'+(S.picking===i?' active':''),rangeNames()[i])).join('')+'</div>'
   }
   $('tools').innerHTML=legend;
@@ -2950,7 +3461,7 @@ function refresh(){
   }
   $('metrics').innerHTML=stats;$('metrics').hidden=!stats;
   $('strip').hidden=false;
-  let info=S.picking>=0?T('单击两个端点或拖选区间 · Esc 取消','Pick two endpoints or drag · Esc to cancel'):T('拖动手柄调整区间','Drag handles to adjust');
+  let info=S.picking>=0?(S.picking===3?T('校正段 · ','Correction · '):'')+T('单击两个端点或拖选区间 · Esc 取消','Pick two endpoints or drag · Esc to cancel'):T('拖动手柄调整区间','Drag handles to adjust');
   let lo=S.data.raw.row[0],time=S.data.raw[c.timebase+'_s'];
   let bounds=[time[c.start-lo],time[c.end-lo]].map(v=>Number.isFinite(v)?(v/3600).toFixed(2):'—').join(' – ');
   $('strip').innerHTML='<div class="striptop"><strong>'+T('全程差压力','Pressure history')+'</strong><span> · '+T('分析区间 ','Window ')+bounds+' h</span><span class="grow"></span><span class="'+(S.picking>=0?'accent':'')+'" id="hint">'+info+'</span></div><div id="track"></div>';
@@ -3013,7 +3524,7 @@ function compute(view='response',explicit=false){
     notify(errText(e))
   }
 }
-function stopHover(){for(let id of ['selection','tip','cursor'])$(id).style.display='none';tracked=null}
+function stopHover(){for(let id of ['selection','tip','cursor'])$(id).style.display='none';tracked=null;$('plot').classList.remove('movingElastic','overElastic')}
 function localPt(e){
   const box=$('graphic').getBoundingClientRect();return [e.clientX-box.left,e.clientY-box.top]
 }
@@ -3021,6 +3532,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function nearest(px,py){
   let ix=-1,dist=Infinity;
   for(let i=0;i<desc.x.length;i++){
+    if(S.picking===3&&(!S.fitPreview||desc.rows[i]<S.fitPreview.first_row||desc.rows[i]>S.recipe.b2))continue;
     if(!Number.isFinite(desc.x[i]))continue;
     let u=scale.X(desc.x[i]);if(u<scale.l-1||u>scale.r+1)continue;
     let vx=(u-px)**2;if(vx>dist)continue;
@@ -3043,7 +3555,7 @@ function hover(px,py){
     if(S.hidden.has(j)||!Number.isFinite(a.v[i]))return;
     let yy=scale.Y(a.v[i]);
     if(yy>=scale.t&&yy<=scale.b)g+=charts.dot(p,yy,4,a.color);
-    if(S.view==='fit'&&j>0)return;
+    if(S.view==='fit'&&j>0&&!a.elasticEnds)return;
     tip+='<div><span style="color:'+a.color+'">'+el(a.label)+'</span><b>'+formatNum(a.v[i])+' '+el(desc.units)+'</b></div>'
   });
   if(S.first)g+=charts.line(S.first.x,scale.t,S.first.x,scale.b,charts.red,1.3,'4 3');
@@ -3053,6 +3565,7 @@ function hover(px,py){
   f.style.top=clamp(py-f.offsetHeight/2,0,scale.h-f.offsetHeight)+'px';tracked=i
 }
 function choose(i,lo,hi){
+  if(i===3){transition.select(lo,hi);return}
   if(!Number.isInteger(lo)||!Number.isInteger(hi)||Math.abs(lo-hi)<2){notify(T('请至少选取三个数据点','Select at least three records.'));return}
   const [a,b]=ranges[i],c=S.recipe;c[a]=Math.min(lo,hi);c[b]=Math.max(lo,hi);
   if(!i&&(c.a1<c.start||c.b2>c.end)){for(let k of ['a1','a2','b1','b2'])c[k]=0}
@@ -3067,21 +3580,32 @@ function choose(i,lo,hi){
 $('plot').onpointerdown=e=>{
   if(!scale||e.button!==0)return;
   const [x,y]=localPt(e);if(x<scale.l||x>scale.r||y<scale.t||y>scale.b)return;
-  $('plot').setPointerCapture(e.pointerId);S.drag={x,y,id:nearest(x,y)};$('tip').style.display='none'
+  const handle=transition.handleAt(x,y,e.pointerType==='touch');
+  $('plot').setPointerCapture(e.pointerId);S.drag={x,y,id:nearest(x,y),handle};$('tip').style.display='none'
 };
 $('plot').onpointermove=e=>{
   if(!scale)return;const [x,y]=localPt(e);
   if(S.drag){
     let a=clamp(x,scale.l,scale.r),b=clamp(y,scale.t,scale.b);
+    if(S.drag.handle){transition.dragHandle(S.drag,a);return}
     Object.assign($('selection').style,{display:'block',left:Math.min(a,S.drag.x)+'px',width:Math.abs(a-S.drag.x)+'px',top:(S.picking>=0?scale.t:Math.min(b,S.drag.y))+'px',height:(S.picking>=0?scale.b-scale.t:Math.abs(b-S.drag.y))+'px'});
-  }else hover(x,y)
+  }else{
+    $('plot').classList.toggle('overElastic',!!transition.handleAt(x,y,e.pointerType==='touch'));
+    hover(x,y)
+  }
 };
 $('plot').onpointerleave=()=>{if(!S.drag)stopHover()};
-$('plot').onpointercancel=()=>{S.drag=null;stopHover()};
+$('plot').onpointercancel=()=>{const handle=S.drag?.handle;S.drag=null;stopHover();if(handle)refresh()};
 $('plot').onpointerup=e=>{
   if(!S.drag||!scale)return;
   const a=S.drag;S.drag=null;stopHover();
   let [x,y]=localPt(e);x=clamp(x,scale.l,scale.r);y=clamp(y,scale.t,scale.b);
+  if(a.handle){
+    if(Math.abs(x-a.x)<2){refresh();return}
+    const [lo,hi]=transition.dragHandle(a,x);
+    if(lo===a.handle.start&&hi===a.handle.end)refresh();else transition.select(lo,hi);
+    return
+  }
   if(S.picking>=0){
     let id=nearest(x,y);if(id<0||a.id<0)return;
     if(S.first){choose(S.picking,S.first.row,desc.rows[id]);return}
@@ -3130,6 +3654,7 @@ function showChecks(){
  if(o){
    const h=o.summary.hit;
    body+='<hr><h3>'+T('两段线性拟合','Linear fits')+'</h3><p>'+T('接触点','Contact')+'  '+h.x_um.toFixed(3)+' µm · '+h.diff_MPa.toFixed(3)+' MPa</p>';
+    body+='<p>'+el(transition.note(o.summary))+'<br>'+T('柔度与应力计算共用拟合交点的差压力基线。','Compliance and stress use the same pressure baseline at the fitted intersection.')+'</p>';
    for(let [k,a] of [[1,h.first],[2,h.second]])body+='<p>'+rangeNames()[k]+' · n = '+a.n+' · R² = '+(a.r2==null?'—':a.r2.toFixed(4))+'<br>RMSE = '+a.rmse_MPa.toFixed(3)+' MPa · m = '+a.m.toFixed(5)+' MPa/µm</p>';
    const test=engine.sensitivity(d,c).map(x=>x.peak_MPa).filter(Number.isFinite);
    if(test.length)body+='<h3>'+T('拟合区间敏感性','Fit sensitivity')+'</h3><p>'+T('单独移动各端点，峰值范围 ','One endpoint shifted at a time. Peak range ')+Math.min(...test).toFixed(2)+' – '+Math.max(...test).toFixed(2)+' MPa ('+test.length+'/8)'+T('。该范围不是置信区间。','. This is not a confidence interval.')+'</p>'
@@ -3138,15 +3663,9 @@ function showChecks(){
  panel(T('数据检查','Data checks'),body)
 }
 function help(){
- panel(T('使用说明','Using 5 GPa Modified Griggs-Type Apparatus at CUGW'),T(
- '<h3>打开数据</h3><p>导入 XLSX / XLSM 后，点顶部样品名可切换已打开的工作簿。所有数据均在本机浏览器中处理。新文件请核实模式和通道。轴压预填直径 3000 µm、长度 5000 µm，简单剪切预填直径 3200 µm、初厚 400 µm。原表明确标注的尺寸优先。点击「应用并计算」可逐项核对来源，直接修改后确认。剪切末厚请另填，估算值请勾选假设。配置文件中的厚度用 mm。</p><h3>处理记录</h3><p>成功计算后自动保存。下次用同一浏览器打开本页可恢复。点“处理记录”选择其他版本或手动删除。连接数据文件夹可额外保存记录 JSON，请和原始 Excel 一起备份。</p><h3>选择分析与拟合区间</h3><p>在下方全程曲线上拖动两端，或在「实验历程」点「分析范围」后选两点。分析范围应包含接触前区间，止于卸载前。在「接触点」选择接触前与加载段，先后各点两个端点，也可以拖选。原始行号可直接在右侧修改。</p><h3>检查曲线</h3><p>移动鼠标追踪原始行，拖框放大，双击复位，Esc 取消选点。点击图例隐藏或显示曲线。底部数据检查提供拟合和敏感性信息。</p><h3>论文绘图与多实验汇总</h3><p>「几何 → 直径」按恒体积计算轴压试样直径。剪切图的名义直径固定，投影等效直径只描述单个剪切面的有效接触面积。在“论文绘图”调整图幅、字体、刻度、曲线和图例。拖动图例或选曲线末端标号。在“多实验汇总”中按变形方式选组，勾选同组实验叠加。可一次导入多份结果 ZIP 或 CSV。轴向压缩和简单剪切分别导出。右上角导出提供 SVG、高清 PNG 及打印至 PDF。图件包包含矢量图、600 dpi 位图、绘图数据、排版与图注。可重新载入应力–应变图件包。</p><h3>应变与输出</h3><p>γₐ = Σ Δsᵢ/hᵢ，γ = s/h。角度从加载轴量起，厚度按校正位移线性变化。核实末厚是否实测。应力用中心移动平均，速率为局部线性斜率。Ctrl + Enter 重新计算。</p><p>导出含当前配置的压缩包便于复算。保存配置后，可从同一份原始数据恢复。请另存图件及排版。</p>',
- '<h3>Open data</h3><p>Open an XLSX / XLSM workbook. Switch open runs using the sample name. Processing stays in this browser. Check the mode and channels. Compression starts with a 3000 µm diameter and 5000 µm length. Simple shear starts with a 3200 µm diameter and 400 µm thickness. Labelled workbook values take priority. Use Apply &amp; calculate to review the sources and edit dimensions before confirming. Enter final shear thickness separately and mark any assumption. Recipe thicknesses use mm.</p><h3>Define intervals</h3><p>Drag the handles on the full trace, or click Analysis in History and pick two points. Include run-in and stop before unloading. In Contact, pick two endpoints for run-in and two for loading, or drag each span. You can also edit Excel row numbers.</p><h3>Processing records</h3><p>Valid calculations are saved in this browser. Reopen this page to resume or select Records to restore or delete a version. Connect a data folder to sync the records file. Back it up with the Excel workbooks.</p><h3>Read the curves</h3><p>Hover to inspect a row. Drag a box to zoom, double-click to reset, or press Esc to cancel picking. Click a legend entry to hide or show a trace. Data checks include fit quality and sensitivity.</p><h3>Figure editor and comparisons</h3><p>Geometry → Diameter uses constant volume for axial compression. For shear, the nominal diameter is fixed. The equivalent diameter describes the projected contact of one shear plane. In Figure editor, adjust size, typography, ticks and traces. Drag the legend or use end labels. Compare runs groups completed experiments by deformation mode. Import result ZIPs or point CSVs, select one group and overlay its runs. Export axial compression and simple shear separately. Use Export for SVG, high-resolution PNG or printing to PDF. Figure ZIP includes the SVG, a 600 dpi PNG, plotted data, settings and a caption. Reopen stress–strain ZIPs to edit them.</p><h3>Strain and export</h3><p>γₐ = Σ Δsᵢ/hᵢ and γ = s/h. Angle is relative to the loading axis. Thickness scales linearly with corrected displacement. Check the assumed final thickness. Stress uses a centered mean and rates use local linear fits. Ctrl + Enter recalculates.</p><p>Export the ZIP to preserve your work. Load a saved recipe with the same source workbook. Export figures and styles separately.</p>')+'<hr><h3>'+creditTitle()+'</h3>'+contactDetails())
-}
-function menu(){
-  let m=$('menu');if(!m.hidden){m.hidden=true;return}
-  m.innerHTML=Array.from(datasets.values()).map((d,i)=>button('sample:'+i,d.source.file,S.data===d?'check':'file','', '<span>'+el(fileLabel(d.source.file))+'<small>'+el(d.source.sheet)+' · '+d.source.rows.toLocaleString('en-US')+'</small></span>')).join('')+'<hr>'+button('open','Excel','load','',T('导入 Excel','Open Excel'))+button('config','JSON','file','',T('读取配置','Load recipe'));
-  const b=$('samplesBtn').getBoundingClientRect();
-  m.style.left=Math.max(5,Math.min(innerWidth-280,b.left))+'px';m.style.top=b.bottom+6+'px';m.hidden=false
+ panel(T('使用说明','User guide · '+document.title),T(
+ '<h3>打开数据</h3><p>导入 XLSX / XLSM 后，点顶部样品名可切换实验。点某一行的「移除」或列表上方的「全部移除」可将实验从工作区和多实验汇总中移除。原表、处理记录和导出文件保留。浏览器会记住已移除的实验，可重新导入原表或从「处理记录」恢复。未计算的修改需先应用。所有数据均在本机浏览器中处理。新文件请核实模式和通道。轴压预填直径 3000 µm、长度 5000 µm，简单剪切预填直径 3200 µm、初厚 400 µm。原表明确标注的尺寸优先。点击「应用并计算」可逐项核对来源，直接修改后确认。剪切末厚请另填，估算值请勾选假设。配置文件中的厚度用 mm。</p><h3>处理记录</h3><p>成功计算后自动保存。下次用同一浏览器打开本页可恢复。点“处理记录”选择其他版本或手动删除。连接数据文件夹可额外保存记录 JSON，请和原始 Excel 一起备份。</p><h3>选择分析与拟合区间</h3><p>在下方全程曲线上拖动两端，或在「实验历程」点「分析范围」后选两点。分析范围应包含接触前区间，止于卸载前。在「接触点」选择接触前与加载段，先后各点两个端点，也可以拖选。原始行号可直接在右侧修改。</p><h3>接触过渡段弹性拟合校正</h3><p>在「接触点」的「选区与标定」勾选此项，查看绿色校正段。默认从接触首行到加载段前一行。可拖动两个滑块、填写 Excel 起止行，或点「图上选区」拖选或依次点两个端点。两端都计入，最远可到加载拟合段末行。点击放大镜查看局部，点「默认范围」重新跟随拟合。</p><p>只在选区内用加载直线的拟合差压力计算。两条拟合线仍取自实测数据，柔度和应力共用原交点基线。检查校正段与实测曲线的衔接。该操作不能测定接触前的实际变形。结果保留 diff_MPa，启用时增加 effective_diff_MPa 和 elastic_applied。</p><h3>检查曲线</h3><p>移动鼠标追踪原始行，拖框放大，双击复位，Esc 取消选点。点击图例隐藏或显示曲线。底部数据检查提供拟合和敏感性信息。</p><h3>论文绘图与多实验汇总</h3><p>「几何 → 直径」按恒体积计算轴压试样直径。剪切图的名义直径固定，投影等效直径只描述单个剪切面的有效接触面积。在“论文绘图”调整图幅、字体、刻度、曲线和图例。拖动图例或选曲线末端标号。在“多实验汇总”中按变形方式选组，勾选同组实验叠加。可一次导入多份结果 ZIP 或 CSV。轴向压缩和简单剪切分别导出。右上角导出提供 SVG、高清 PNG 及打印至 PDF。图件包包含矢量图、600 dpi 位图、绘图数据、排版与图注。可重新载入应力–应变图件包。</p><h3>应变与输出</h3><p>γₐ = Σ Δsᵢ/hᵢ，γ = s/h。角度从加载轴量起，厚度按校正位移线性变化。核实末厚是否实测。应力用中心移动平均，速率为局部线性斜率。Ctrl + Enter 重新计算。</p><p>导出含当前配置的压缩包便于复算。保存配置后，可从同一份原始数据恢复。请另存图件及排版。</p>',
+ '<h3>Open data</h3><p>Open an XLSX / XLSM workbook. Click the sample name to switch experiments. Use Remove beside a workbook or Remove all at the top of the list. This also removes the corresponding live curves from Compare runs. Source files, saved records and exports are kept. Closed workbooks stay closed in this browser until you reopen the source or restore a record. Apply pending edits before removing a workbook. Processing stays in this browser. Check the mode and channels. Compression starts with a 3000 µm diameter and 5000 µm length. Simple shear starts with a 3200 µm diameter and 400 µm thickness. Labelled workbook values take priority. Use Apply &amp; calculate to review the sources and edit dimensions before confirming. Enter final shear thickness separately and mark any assumption. Recipe thicknesses use mm.</p><h3>Define intervals</h3><p>Drag the handles on the full trace, or click Analysis in History and pick two points. Include run-in and stop before unloading. In Contact, pick two endpoints for run-in and two for loading, or drag each span. You can also edit Excel row numbers.</p><h3>Elastic fit correction at contact</h3><p>In Contact → Intervals &amp; setup, enable Elastic fit correction. The green segment starts at the first contact row and ends just before the loading fit by default. Drag either handle, enter Excel row numbers, or use Pick on plot to drag or select two endpoints. Both rows are included. You can extend the correction through the last loading row. Use the magnifier to zoom in and Auto range to follow the fitted intervals again.</p><p>The loading line supplies pressure values only within the chosen span. Both fits use measured data. Compliance and stress share the original contact baseline. Check both joins with the measured trace. This does not measure pre-contact strain. Exports retain diff_MPa and add effective_diff_MPa and elastic_applied when enabled.</p><h3>Processing records</h3><p>Valid calculations are saved in this browser. Reopen this page to resume or select Records to restore or delete a version. Connect a data folder to sync the records file. Back it up with the Excel workbooks.</p><h3>Read the curves</h3><p>Hover to inspect a row. Drag a box to zoom, double-click to reset, or press Esc to cancel picking. Click a legend entry to hide or show a trace. Data checks include fit quality and sensitivity.</p><h3>Figure editor and comparisons</h3><p>Geometry → Diameter uses constant volume for axial compression. For shear, the nominal diameter is fixed. The equivalent diameter describes the projected contact of one shear plane. In Figure editor, adjust size, typography, ticks and traces. Drag the legend or use end labels. Compare runs groups completed experiments by deformation mode. Import result ZIPs or point CSVs, select one group and overlay its runs. Export axial compression and simple shear separately. Use Export for SVG, high-resolution PNG or printing to PDF. Figure ZIP includes the SVG, a 600 dpi PNG, plotted data, settings and a caption. Reopen stress–strain ZIPs to edit them.</p><h3>Strain and export</h3><p>γₐ = Σ Δsᵢ/hᵢ and γ = s/h. Angle is relative to the loading axis. Thickness scales linearly with corrected displacement. Check the assumed final thickness. Stress uses a centered mean and rates use local linear fits. Ctrl + Enter recalculates.</p><p>Export the ZIP to preserve your work. Load a saved recipe with the same source workbook. Export figures and styles separately.</p>')+'<hr><h3>'+creditTitle()+'</h3>'+contactDetails())
 }
 function offerExports(chartOnly){
   const choice=(act,icon,label,sub)=>button('save:'+act,label,icon,'choice','<span>'+label+'<small>'+sub+'</small></span>');
@@ -3184,7 +3703,8 @@ function noteText(st){
    T('拟合区间 ','Fit intervals ')+c.a1+'–'+c.a2+' / '+c.b1+'–'+c.b2,
    T('时间基准 ','Time base ')+c.timebase+' · '+T('平滑点数 ','Mean window ')+c.smooth+' · '+T('速率窗口 ','Rate window ')+c.rate_window,
    T('接触点 ','Contact ')+s.hit.x_um.toFixed(3)+' µm · '+s.hit.diff_MPa.toFixed(3)+' MPa · '+T('首行 ','First row ')+s.hit.first_row];
- const r=st.result.r;
+  base.push(transition.note(s),T('柔度与应力计算共用拟合交点的载荷零点。','Compliance and stress share the fitted contact load zero.'));
+  const r=st.result.r;
  if(c.mode==='axial')base.push(T('试样直径（恒体积估算）','Specimen diameter (constant volume) ')+c.diameter_um+' → '+r.specimen_diameter_um.at(-1).toFixed(3)+' µm');
  else base.push(T('名义直径 ','Nominal diameter ')+c.diameter_um+' µm · '+T('终点单面投影等效直径 ','Final equivalent diameter of projected contact per plane ')+r.projected_eq_diameter_um.at(-1).toFixed(3)+' µm');
  if(c.mode==='shear')base.push(T('法向厚度 ','Normal thickness ')+(c.h0_mm*1000)+' → '+(c.hf_mm*1000)+' µm'+(c.hf_assumed?T('（末厚假设）',' (final assumed)'):''));
@@ -3194,7 +3714,7 @@ async function save(kind){
   if(S.result&&!S.dirty&&['csv','zip','json'].includes(kind))journal.capture(true);
   $('panel').close();
   let name=fileLabel(S.data.source.file),s=S.result?.summary,c=S.recipe;
-  let meta=JSON.stringify({...s,recipe:{...c,note:localizedNote(c.note)},notes:S.result?.flags.map(v=>T(...v)),renderer:'5 GPa Modified Griggs-Type Apparatus at CUGW · HTML 1.3',language:lang},null,2);
+  let meta=JSON.stringify({...s,recipe:{...engine.savedRecipe(c),note:localizedNote(c.note)},notes:S.result?.flags.map(v=>T(...v)),renderer:document.title+' · HTML 1.4',language:lang},null,2);
   if(kind==='print'){window.print();return}
   if(kind==='json')return saveFile(meta,name+'_recipe.json','application/json');
   if(kind==='csv')return saveFile(files.csv(S.result.r),name+'_results.csv','text/csv');
@@ -3229,7 +3749,7 @@ async function openBook(f){
    engine.guard(/\.(xlsx|xlsm)$/i.test(f.name)&&f.size<=100*2**20,'请输入小于 100 MB 的 .xlsx 或 .xlsm 文件','Open an XLSX or XLSM file up to 100 MB.');
    const data=await files.readWorkbook(new Uint8Array(await f.arrayBuffer()),f.name,sheet=>$('progress').textContent=T('正在解析 ','Reading ')+sheet);
    const id=data.source.sha256;
-   data.recipe=datasets.get(id)?.recipe;datasets.set(id,data);
+   data.recipe=datasets.get(id)?.recipe||workbooks.exampleRecipe(id);datasets.set(id,data);
    const known=journal.latest(data);
    readSample(data,false,known?.recipe);
    if(known){journal.cacheInput(data);notify(T('已读取匹配的处理记录','Matching processing record loaded'))}
@@ -3242,7 +3762,8 @@ async function openConfig(f){
  try{
    let record=JSON.parse((await f.text()).replace(/^\uFEFF/,''));
    engine.guard(record.source?.sha256===S.data.source.sha256&&record.source.sheet===S.data.source.sheet,'配置与原始工作簿或工作表不匹配','Recipe fingerprint or sheet does not match this workbook.');
-   engine.guard(['1.0','1.1'].includes(record.version),'配置版本不支持','Unsupported recipe version.');
+   engine.guard(['1.0','1.1','1.2'].includes(record.version),'配置版本不支持','Unsupported recipe version.');
+   if(record.version==='1.2')engine.guard(record.recipe?.elastic_correction===true&&Number.isInteger(record.recipe.elastic_start)&&Number.isInteger(record.recipe.elastic_end),'弹性校正配置不完整','Incomplete elastic correction recipe.');
    let c={...engine.defaults,...record.recipe};
    if(record.version==='1.0'){c.hf_assumed=!!c.assumed_constant;delete c.assumed_constant}
    engine.guard(Object.keys(c).every(k=>['start','end','a1','a2','b1','b2'].includes(k)||Object.hasOwn(engine.defaults,k))&&Object.keys(engine.defaults).every(k=>typeof c[k]===typeof engine.defaults[k]),'配置字段无效','Invalid recipe fields.');
@@ -3251,8 +3772,9 @@ async function openConfig(f){
  }catch(e){notify(errText(e))}finally{$('config').value=''}
 }
 $('compare').onclick=()=>studio.start(true);$('book').onchange=e=>openBooks(e.target.files);$('config').onchange=e=>openConfig(e.target.files[0]);
-$('import').onclick=()=>$('book').click();$('help').onclick=help;$('samplesBtn').onclick=menu;$('checks').onclick=showChecks;$('toExport').onclick=()=>offerExports(false);
+$('import').onclick=()=>$('book').click();$('help').onclick=help;$('samplesBtn').onclick=workbooks.menu;$('checks').onclick=showChecks;$('toExport').onclick=()=>offerExports(false);
 $('inspector').oninput=e=>{
+ if(transition.edit(e.target))return;
  let a=e.target,k=a.name;if(!k)return;
  S.recipe[k]=k==='note'||k==='shear_measure'||k==='timebase'?a.value:k==='hf_assumed'?a.checked:a.value===''?null:Number(a.value)/Number(a.dataset.m||1);
  if(k==='note'){if(S.result){S.result.summary.recipe.note=a.value;journal.capture()}return}
@@ -3264,10 +3786,10 @@ $('inspector').addEventListener('change',()=>journal.flush());
 function exitFocus(){S.focus=false;document.body.classList.remove('focus')}
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');
- if(!$('samplesBtn').contains(e.target))$('menu').hidden=true;
+ if(!$('samplesBtn').contains(e.target))workbooks.hide();
  if(!b||b.disabled)return;
  let {lang:locale,key,value,act}=b.dataset;
- if(locale){lang=locale;try{localStorage.setItem('griggs-lang',lang)}catch{}renderAll();return}
+ if(locale){setLanguage(locale,true);renderAll();return}
  if(key==='channel'){S.channel=+value;S.hidden.clear();if(S.view==='response')S.hidden.add(0);S.zoom=null;refresh();return}
  if(key==='mode'){
    if(value===S.recipe.mode)return;
@@ -3275,6 +3797,9 @@ document.addEventListener('click',e=>{
    form();dirty('mode');return
  }
  if(!act)return;
+ if(act==='unloadAll'){workbooks.request();return}
+ if(act.startsWith('unload:')){workbooks.request(act.slice(7));return}
+ if(act.startsWith('example:')){workbooks.reopen(act.slice(8));return}
  if(act.startsWith('sample:')){const d=Array.from(datasets.values())[+act.split(':')[1]];if(S.data!==d)readSample(d);return}
  if(act.startsWith('pane:')){showPane(act.split(':')[1]);return}
  if(act.startsWith('view:')){show(act.split(':')[1]);return}
@@ -3288,10 +3813,14 @@ document.addEventListener('click',e=>{
  if(act.startsWith('save:')){save(act.slice(5)).catch(e=>notify(errText(e)));return}
  if(act.startsWith('pick')){
    const i=+act.slice(-1),c=S.recipe;
+    if(i===3&&(!c.elastic_correction||!S.fitPreview))return;
+    if(i===3&&S.picking!==3&&(S.view!=='fit'||!S.zoom))transition.zoom();
    if(i&&(!c.start||!c.end||c.start>=c.end||c.start<S.data.raw.row[0]||c.end>S.data.raw.row.at(-1))){notify(T('请先选择有效的分析范围','Select a valid analysis range first.'));return}
    show(i?'fit':'time',i===S.picking?-1:i);return
  }
  switch(act){
+  case 'contactZoom':transition.zoom();break;
+  case 'resetElastic':transition.select(0,0);transition.zoom();break;
  case 'styles':studio.start(false,'size');break;
  case 'close':$('panel').close();break;
  case 'config':$('config').click();break;
@@ -3307,7 +3836,9 @@ document.addEventListener('click',e=>{
 window.addEventListener('keydown',e=>{
  if($('panel').open||$('recordDialog').open||$('dimensionDialog').open||!$('loading').hidden||studio.active()||!S.data)return;
  if(e.key==='Escape'){
-   $('menu').hidden=true;if(S.picking>=0)S.picking=-1;
+   if(!$('menu').hidden){workbooks.hide();$('samplesBtn').focus();return}
+   if(S.drag?.handle){refresh();return}
+   if(S.picking>=0)S.picking=-1;
    else if(S.zoom)S.zoom=null;else exitFocus();refresh()
  }else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();compute('response',true)}
 });
@@ -3320,10 +3851,7 @@ document.addEventListener('drop',e=>{
 new ResizeObserver(()=>{stopHover();redraw()}).observe($('plot'));
 async function boot(){
  try{
-   for(let id of Object.keys(samples)){
-     const {source,recipe,blob}=samples[id];const data={raw:await files.embedded(blob),source,recipe:{...recipe}};
-     datasets.set(source.sha256,data)
-   }
+   await workbooks.loadExamples();
    let restored=false;
    try{restored=await journal.init()}catch(error){console.warn('Record storage unavailable',error);notify(T('记录存储不可用，请导出配置。','Record storage unavailable. Export a recipe.'))}
    if(!restored){
