@@ -12,7 +12,7 @@
       'nav.cvFull': 'Public CV (A4 Printable)',
       'products.kicker': 'INTERACTIVE TOOLS & RESEARCH SHOWCASE',
       'products.title': 'Scientific Products & Visualizations',
-      'products.subtitle': 'Interactive 3D experimental assemblies, VPSC polycrystal fabric animations, and open computational scripts—maintained via a single modular JSON catalog.',
+      'products.subtitle': 'Interactive 3D experimental assemblies, browser-based Griggs data reduction, VPSC polycrystal fabric animations, and open computational scripts—maintained via a single modular JSON catalog.',
       'research.kicker': 'RESEARCH PROGRAM',
       'research.title': 'Research Focus & Methods',
       'research.subtitle': 'Connecting grain-scale laboratory observations and crystal plasticity physics to continental lithospheric rheology.',
@@ -67,7 +67,7 @@
       'nav.cvFull': '公开简历（A4 可打印）',
       'products.kicker': 'INTERACTIVE TOOLS & RESEARCH SHOWCASE',
       'products.title': '科研产品与交互可视化',
-      'products.subtitle': '集成高温高压 3D 实验装置交互模型、VPSC 多晶塑性组构演化动图及开源科研脚本，全部由模块化 JSON 目录驱动，支持持续扩展。',
+      'products.subtitle': '集成高温高压 3D 实验装置交互模型、Griggs 在线力学数据处理工具、VPSC 多晶塑性组构演化动图及开源科研脚本，全部由模块化 JSON 目录驱动，支持持续扩展。',
       'research.kicker': 'RESEARCH PROGRAM',
       'research.title': '研究方向与方法体系',
       'research.subtitle': '结合高温高压实验、显微构造分析与数值模拟，连接颗粒尺度变形机制与岩石圈动力学。',
@@ -356,12 +356,13 @@
                 .join('')}
             </div>`
           : renderVisualMedia(item.preview, t(item.title), item.poster);
+      const hintText = item.launchHint ? t(item.launchHint) : ui('launchClick');
       visualHtml = `
         <div class="product-visual ${item.darkStage ? 'is-dark' : ''}">
           <div class="visual-frame ${item.previewPair && item.previewPair.length > 1 ? 'has-pair' : ''}" data-action="open-app" data-id="${esc(item.id)}" data-url="${esc(item.appUrl)}">
             <span class="visual-badge">${esc(t(item.badge))}</span>
             ${innerVisual}
-            <span class="visual-expand-hint">${esc(ui('launchClick'))}</span>
+            <span class="visual-expand-hint">${esc(hintText)}</span>
           </div>
         </div>
       `;
@@ -448,8 +449,9 @@
 
     const actions = [];
     if (item.type === 'interactive') {
+      const primaryLabel = item.launchLabel ? t(item.launchLabel) : ui('launch3d');
       actions.push(
-        `<button type="button" class="btn btn-primary btn-sm" data-action="open-app" data-id="${esc(item.id)}" data-url="${esc(item.appUrl)}">${esc(ui('launch3d'))}</button>`
+        `<button type="button" class="btn btn-primary btn-sm" data-action="open-app" data-id="${esc(item.id)}" data-url="${esc(item.appUrl)}">${esc(primaryLabel)}</button>`
       );
       actions.push(
         `<a href="${esc(item.appUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">${esc(ui('openFullscreen'))}</a>`
@@ -850,7 +852,7 @@
     const extEl = document.getElementById('app-modal-external');
     const subWrap = document.getElementById('app-modal-subapps');
 
-    badgeEl.textContent = '3D STUDIO';
+    badgeEl.textContent = item.modalBadge ? t(item.modalBadge) : '3D STUDIO';
     titleEl.textContent = t(item.title);
     iframe.src = url;
     extEl.href = url;

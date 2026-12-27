@@ -7,6 +7,7 @@ Zero-build, bilingual (**EN / 中文**), data-driven academic homepage designed 
 ```text
 xiongwang3781.github.io/
 ├── index.html                   # Main homepage shell (renders from data/*.json)
+├── Griggs_CUGW_blank.html       # Offline browser-based CUGW 5 GPa Griggs data reduction & figure studio
 ├── cv.html                      # Public privacy-safe A4 printable academic CV
 ├── favicon.svg                  # Site icon
 ├── .nojekyll                    # Bypass Jekyll processing on GitHub Pages
@@ -20,7 +21,8 @@ xiongwang3781.github.io/
 │   ├── publications.json        # Journal papers & open datasets
 │   └── products.json            # Interactive 3D tools, animations & open code catalog
 ├── products/                    # Each product lives in its own isolated folder
-│   ├── hthp-3d-suite/           # HTHP 3D Models (Griggs / Multi-Anvil) + GIF
+│   ├── hthp-3d-suite/           # HTHP 3D Models (Griggs / Multi-Anvil) + GIFs
+│   ├── griggs-data-reduction/   # Preview asset for Griggs_CUGW_blank.html
 │   └── vpsc-amphibole/          # VPSC8 hornblende microstructure animations (4 GIFs)
 └── AIMER/                       # Open MATLAB experimental & geodynamic scripts
 ```

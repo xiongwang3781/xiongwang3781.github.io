@@ -111,11 +111,11 @@
       }
     },
     {
-      "value": "3+",
-      "unit": { "en": "Interactive Tools", "zh": "项交互可视化与模拟产品" },
+      "value": "4",
+      "unit": { "en": "Interactive Tools", "zh": "项交互工具与科研可视化" },
       "detail": {
-        "en": "HTHP 3D Assemblies · VPSC8 Fabric Animations · AIMER Scripts",
-        "zh": "高温高压 3D 装置模型 · VPSC8 组构模拟 · AIMER 脚本"
+        "en": "HTHP 3D Models · Griggs Data Reduction · VPSC8 · AIMER",
+        "zh": "高温高压 3D 模型 · Griggs 数据处理 · VPSC8 · AIMER"
       }
     }
   ],

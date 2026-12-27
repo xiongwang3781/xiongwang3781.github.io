@@ -2,6 +2,7 @@
   "categories": [
     { "id": "all", "label": { "en": "All Products", "zh": "全部产品" } },
     { "id": "3d-apparatus", "label": { "en": "3D Apparatus", "zh": "3D 实验装置" } },
+    { "id": "data-tools", "label": { "en": "Data Reduction", "zh": "数据处理工具" } },
     { "id": "modeling", "label": { "en": "Polycrystal Modeling", "zh": "多晶塑性模拟" } },
     { "id": "open-code", "label": { "en": "Open Scripts", "zh": "开源脚本" } }
   ],
@@ -55,6 +56,41 @@
           "全新 10 组 34 件精准 CAD 还原 CUGW 5 GPa Griggs 流变仪组装，内置 12 步交互组装流程、45° 热电偶接头局部剖面与零件尺寸表",
           "支持剖面/完整视图切换、连续组装拆解动画、单件隔离检视与中英文双语切换",
           "配套 18/12 大压机八面体 3D 交互模型，支持剖切/透视、热场叠加与 3× 出版级 PNG 导出"
+        ]
+      }
+    },
+    {
+      "id": "griggs-data-reduction",
+      "category": "data-tools",
+      "type": "interactive",
+      "featured": true,
+      "badge": { "en": "Offline Browser Data Reduction", "zh": "本地浏览器数据处理工具" },
+      "modalBadge": "DATA REDUCTION",
+      "launchLabel": { "en": "Launch Data Reduction App", "zh": "打开数据处理工具" },
+      "launchHint": { "en": "Click to open web app ↗", "zh": "点击打开数据处理工具 ↗" },
+      "year": "2026",
+      "title": {
+        "en": "5 GPa Modified Griggs-Type Apparatus at CUGW — Data Reduction & Figure Studio",
+        "zh": "CUGW 5 GPa Griggs 流变仪力学数据处理与出版级出图工具"
+      },
+      "summary": {
+        "en": "Zero-upload, client-side web application built specifically for reducing raw Excel workbooks (.xlsx / .xlsm) from the 5 GPa Modified Griggs-Type Apparatus at CUGW. Supports both axial compression and 45° simple-shear deformation modes with interactive two-segment contact fitting, apparatus compliance correction, multi-view diagnostics, multi-run comparison, and a built-in publication Figure Studio (SVG / PNG / PDF / CSV / ZIP).",
+        "zh": "专为中国地质大学（武汉）5 GPa 改良型 Griggs 流变仪打造的纯前端离线数据处理工具。直接拖入原始 Excel 工作簿（.xlsx / .xlsm）即可在本地浏览器完成轴向压缩与 45° 简单剪切数据的接触点双段拟合、装置柔度校正、应力-应变与应变率计算、多组实验对比及出版级矢量图（SVG / PNG / PDF / CSV / ZIP）一键导出，实验数据全程不上传服务器。"
+      },
+      "tags": ["Griggs 5 GPa", "Axial & 45° Shear", "XLSX / XLSM", "Offline & Privacy-Safe", "SVG / PDF Figure Studio"],
+      "preview": "products/griggs-data-reduction/preview.png?v=20261227b",
+      "previewFit": "contain",
+      "appUrl": "Griggs_CUGW_blank.html",
+      "highlights": {
+        "en": [
+          "Direct local .xlsx / .xlsm parsing with automatic channel & specimen-dimension recognition (data never leaves your browser)",
+          "Interactive run-in/loading contact-point fitting with sensitivity checks, compliance correction, and axial (ε, σ) or 45° shear (γₐ, γ, τ, σₑq) reduction",
+          "Built-in multi-run comparison and journal-ready Figure Studio exporting vector SVG, high-DPI PNG, print PDF, CSV, and reproducible JSON recipes"
+        ],
+        "zh": [
+          "纯本地解析原始 .xlsx / .xlsm 工作簿，自动识别时间、LVDT1、差压力、围压与温控通道，零网络上传保障数据隐私",
+          "支持接触前/加载段双段线性拟合与端点敏感性核验、装置柔度校正，以及轴压（ε, σ）与 45° 剪切（γₐ, γ, τ, σₑq）全流程校正",
+          "内置多实验叠加对比与出版级图件工作台，支持按期刊毫米图幅导出 SVG、高清 PNG、PDF、逐点 CSV 与可复现 JSON 配置"
         ]
       }
     },
