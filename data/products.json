@@ -165,20 +165,15 @@
       "badge": { "en": "Open MATLAB / Geodynamics Code", "zh": "开源 MATLAB 计算脚本" },
       "year": "2024–2026",
       "title": {
-        "en": "AIMER Experimental & Geodynamic Computing Scripts",
-        "zh": "AIMER 高温高压实验数据处理与流变计算脚本库"
+        "en": "AIMER Geodynamic & Rheology Computing Scripts",
+        "zh": "AIMER 岩石流变与地球动力学计算脚本库"
       },
       "summary": {
-        "en": "Open-source MATLAB scripts for CUG Griggs mechanical data reduction, olivine deformation mechanism mapping, diffusion timescale fitting, and elastic magma-vein modeling (Rubin 1995), hosted directly alongside this site.",
-        "zh": "面向高温高压变形实验与地球动力学教学/科研的开源 MATLAB 脚本集合，涵盖 CUG Griggs 力学数据校正处理、橄榄石变形机制图、扩散时间尺度拟合及弹性脉体力学模型。"
+        "en": "Open-source MATLAB scripts for olivine deformation mechanism mapping, elemental diffusion timescale fitting, and elastic magma-vein modeling (Rubin 1995), hosted directly alongside this site.",
+        "zh": "面向岩石流变与地球动力学教学/科研的开源 MATLAB 脚本集合，涵盖橄榄石变形机制图、元素扩散时间尺度拟合及弹性岩脉力学模型（Rubin 1995）。"
       },
-      "tags": ["MATLAB", "Griggs Data Reduction", "Deformation Map", "Diffusion Fitting"],
+      "tags": ["MATLAB", "Deformation Map", "Diffusion Fitting", "Elastic Vein Model"],
       "codeItems": [
-        {
-          "name": "Griggs_data_reduction_cug_v2.m",
-          "desc": { "en": "CUG Griggs apparatus stress–strain reduction workflow", "zh": "CUG Griggs 流变仪应力-应变数据校正脚本" },
-          "href": "https://github.com/xiongwang3781/xiongwang3781.github.io/blob/main/AIMER/Griggs_data_reduction_cug_v2.m"
-        },
         {
           "name": "Deformation_mechanism_map_ol.m",
           "desc": { "en": "Olivine deformation mechanism map generator", "zh": "橄榄石变形机制图计算与绘制" },
