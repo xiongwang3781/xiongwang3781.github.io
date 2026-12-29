@@ -111,11 +111,11 @@
       }
     },
     {
-      "value": "2",
-      "unit": { "en": "Research Tools", "zh": "项科研产品" },
+      "value": "1",
+      "unit": { "en": "Research Platform", "zh": "个科研平台" },
       "detail": {
-        "en": "AIMER · 3D Apparatus Models",
-        "zh": "AIMER · 高温高压实验装置三维模型"
+        "en": "AIMER · Rock Deformation Lab",
+        "zh": "AIMER · 岩石变形实验室"
       }
     }
   ],

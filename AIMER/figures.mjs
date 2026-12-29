@@ -1,7 +1,15 @@
-
-export const palette = ['#98d8cb','#f2ca86','#b7b6e1'];
 const ink = '#163340', teal = '#08796e', rust = '#b45227';
-export const names = t => [t('扩散蠕变','Diffusion creep'),t('晶界滑移','Grain boundary sliding'),t('位错蠕变','Dislocation creep')];
+export function mechanismKey(t, id) {
+  const entries = {
+    diffusion: [t('扩散蠕变','Diffusion creep'), 'Diffusion', '#98d8cb', '#abdfd4'],
+    gbs: [t('晶界滑移','Grain boundary sliding'), 'GBS', '#f2ca86', '#f4d39b'],
+    dislocation: [t('位错蠕变','Dislocation creep'), 'Dislocation', '#b7b6e1', '#c3c2e6'],
+    gss: [t('粒径敏感蠕变','Grain-size-sensitive creep'), 'GSS creep', '#98d8cb', '#abdfd4'],
+    intracrystalline: [t('晶内塑性','Intracrystalline plasticity'), 'Intracrystalline', '#b7b6e1', '#c3c2e6']
+  };
+  const [name,short,color,halo] = entries[id];
+  return {name, label:t(name,short), color, halo};
+}
 const seq = n => Array.from({length:n}, (_,i) => i);
 const label = (x,y,text,size=14,extra='',color=ink) =>
   `<text x="${x}" y="${y}" font-size="${size}" fill="${color}" ${extra}>${text}</text>`;
@@ -14,38 +22,50 @@ function figure(width,height,title,body) {
     <title>${title}</title><rect width="100%" height="100%" fill="#fff"/>${body}</svg>`;
 }
 
-export function mechanism(s, model, t, compact) {
+export function mechanism(s, model, t, compact, mineralLabel) {
   const left = compact ? 53 : 68, top = 12, w = compact ? 334 : 696, h = compact ? 264 : 330;
   const width = left+w+32, height = h+top+(compact?58:62);
-  const x = lx => left + lx*w/4, y = ly => top + (2-ly)*h/3;
+  const {minLogStress,maxLogStress} = model;
+  const x = lx => left + lx*w/4, y = ly => top + (maxLogStress-ly)*h/(maxLogStress-minLogStress);
   const px = d => x(Math.log10(d)), py = stress => y(Math.log10(stress));
   let plot = '';
   const labels = [];
-  const titles = names(t);
-  model.regions.forEach(({polygon,contours},i) => {
+  let lastTickY=-Infinity;
+  model.regions.forEach(({polygon,contours,id},i) => {
+    const key = mechanismKey(t,id);
     if (polygon.length < 3) return;
     const points = polygon.map(([a,b]) => [x(a),y(b)]);
-    plot += `<polygon fill="${palette[i]}" fill-opacity=".83" stroke="#45656a" stroke-width="1.25" points="${points.join(' ')}"/>`;
+    plot += `<polygon fill="${key.color}" fill-opacity=".83" stroke="#45656a" stroke-width="1.25" points="${points.join(' ')}"/>`;
     if (s.contours) contours.forEach(({hits,level}) => {
-      const [[xa,ya],[xb,yb]] = hits;
-      plot += line(x(xa),y(ya),x(xb),y(yb),'#294b54',1,'stroke-dasharray="5 4" opacity=".58"');
-      if (i===0 && !compact && Math.min(ya,yb)<-0.99 && Math.abs(xa-xb)>.08) {
+      const [[xa,ya]] = hits, [xb,yb]=hits.at(-1);
+      plot += `<polyline stroke="#294b54" stroke-dasharray="5 4" opacity=".58" points="${hits.map(([u,v])=>[x(u),y(v)]).join(' ')}"/>`;
+      // Label both ends of the composite contour family, with fewer ticks on mobile.
+      if (i===0 && (!compact || level%4===0) && Math.min(ya,yb)<minLogStress+.01 && Math.abs(xa-xb)>.08) {
         const xx = x(ya<yb?xa:xb);
-        if (xx>left+17) labels.push(label(xx-4,top+h-11,'10'+sup(level),12,
+        if (xx>left+20 && xx<left+w-14) labels.push(label(xx-4,top+h-11,'10'+sup(level),compact?10:12,
           'stroke="#abded4" stroke-width="4" paint-order="stroke"'));
+      } else if (i>0 && Math.max(xa,xb)>3.999 && Math.abs(xa-xb)>.6) {
+        const yy=y(xa>xb?ya:yb);
+        if (yy>top+9 && yy<top+h-15 && Math.abs(yy-lastTickY)>(compact?23:16)) {
+          labels.push(label(left+w-6,yy+4,'10'+sup(level),compact?10:12,
+            `text-anchor="end" stroke="${key.halo}" stroke-width="4" paint-order="stroke"`));
+          lastTickY=yy;
+        }
       }
     });
     // Place names inside the region even when the P–T slice changes topology.
-    const [cx,cy] = [0,1].map(k => points.reduce((sum,p)=>sum+p[k],0)/points.length);
+    const [cx,cy] = s.mineral==='bridgmanite'
+      ? [left+w*(i ? .68 : .25),top+h*(i ? .21 : .76)]
+      : [0,1].map(k => points.reduce((sum,p)=>sum+p[k],0)/points.length);
     const room = Math.min(...points.map(([a,b],j) => {
       const [u,v] = points[(j+1)%points.length];
       return Math.abs((cx-a)*(v-b)-(cy-b)*(u-a))/Math.hypot(u-a,v-b);
     }));
-    const extra = `font-weight="600" stroke="${['#abdfd4','#f4d39b','#c3c2e6'][i]}" stroke-width="5" stroke-linejoin="round" paint-order="stroke"`;
+    const extra = `font-weight="600" stroke="${key.halo}" stroke-width="5" stroke-linejoin="round" paint-order="stroke"`;
     if (room > (compact?12:19)) {
-      const txt = t(titles[i],['Diffusion','GBS','Dislocation'][i]);
+      const txt = key.label;
       const size = Math.min(compact?14:17,room*.81);
-      const half = size*t(2,txt.length*.28)+5;
+      const half = size*t(txt.length*.5,txt.length*.28)+5;
       const inside = (xx,yy) => points.every(([a,b],j)=>{
         const [u,v]=points[(j+1)%points.length];
         return (xx-a)*(v-b)-(yy-b)*(u-a)>=0;
@@ -61,10 +81,10 @@ export function mechanism(s, model, t, compact) {
     if (i!==0 && i!==4) plot += line(xx,top,xx,top+h,'#ffffffaa');
     plot += label(xx,top+h+21,10**i,compact?13:14);
   }
-  for(let j=-1;j<=2;j++) {
+  for(let j=minLogStress;j<=maxLogStress;j++) {
     const yy=y(j);
-    if (j!==-1 && j!==2) plot += line(left,yy,left+w,yy,'#ffffffaa');
-    plot += label(left-10,yy+5,10**j,compact?13:14,'text-anchor="end"');
+    if (j!==minLogStress && j!==maxLogStress) plot += line(left,yy,left+w,yy,'#ffffffaa');
+    plot += label(left-10,yy+5,j<-1?'10'+sup(j):10**j,compact?13:14,'text-anchor="end"');
   }
   plot += labels.join('')+label(left+w/2,top+h+46,t('晶粒直径 d (μm)','Grain diameter d (μm)'),15)+
     label(0,0,t('差应力 σ (MPa)','Differential stress σ (MPa)'),15,`transform="translate(16 ${top+h/2}) rotate(-90)"`);
@@ -74,7 +94,7 @@ export function mechanism(s, model, t, compact) {
   const dash='stroke-dasharray="3 4"';
   plot += line(xx,top,xx,top+h,ink,1.3,dash)+line(left,yy,left+w,yy,ink,1.3,dash);
   plot += `<circle cx="${xx}" cy="${yy}" r="9" fill="white" stroke="${ink}" stroke-width="1.5"/><circle cx="${xx}" cy="${yy}" r="5" fill="${ink}"/>`;
-  return figure(width,height,t('干橄榄石变形机制图','Dry olivine deformation mechanism map'),plot);
+  return figure(width,height,mineralLabel+t('变形机制图',' deformation mechanism map'),plot);
 }
 
 function sup(n) {

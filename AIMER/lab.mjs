@@ -1,35 +1,49 @@
-import {creep, fabric, strain, laws, readSamples} from './models.mjs';
-import {mechanism, distributions, deformation, pretty, scientific, names, palette, strengthFigure, poleFigure} from './figures.mjs';
+import {creep, fabric, strain, mapDefaults, stressDomain, readSamples} from './models.mjs?v=minerals1';
+import {mechanism, distributions, deformation, pretty, scientific, mechanismKey, strengthFigure, poleFigure, vpscFigure} from './figures.mjs?v=minerals1';
 import {runs} from './olivine.mjs';
-import {vpscFigure} from './figures.mjs';
 import {envelope, pole, readCtf, readRun} from './research.mjs';
 
 const $ = id => document.getElementById(id);
+const newMap = mineral => ({mineral, ...mapDefaults[mineral], contours:true, rows:[]});
+const maps = Object.fromEntries(Object.keys(mapDefaults).map(id=>[id,newMap(id)]));
 const defaults = {
-  map: {T:1223, P:1.5, d:200, stress:10, contours:true, rows:[]},
+  map: newMap('olivine'),
   grains: {bins:14, sector:10, rows:null},
   strain: {gamma:1, shortening:0, grid:10},
   strength: {moho:35, base:130, tm:600, friction:.6, pore:.4, exponent:-15, mode:'normal'},
   ebsd: {data:null, phase:1, axis:2, resolution:72},
   vpsc: {path:0, active:0, step:25, film:0, custom:null},
-  griggs: {}
+  griggs: {}, apparatus: {}, anvil: {}
 };
 const tabs = Object.keys(defaults);
 const states = structuredClone(defaults);
+const mineralRoute = id => Object.hasOwn(maps,id);
+const initialHash = location.hash.slice(1);
+states.map = maps[mineralRoute(initialHash) ? initialHash : 'olivine'];
 const selected = () => states[tab];
 const screenSize = matchMedia('(max-width: 600px)');
-let tab = tabs.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'map';
+let tab = tabs.includes(initialHash) ? initialHash : 'map';
+const isApparatus = () => tab==='apparatus'||tab==='anvil';
 let lang = 'zh';
 try {
   const saved = localStorage.getItem('xw-homepage-lang');
   if (saved === 'zh' || saved === 'en') lang=saved;
 } catch { /* Storage may be disabled. */ }
 const t = (zh,en) => lang === 'zh' ? zh : en;
+const minerals = () => ({
+  olivine: t('干橄榄石','Dry olivine'), quartz: t('石英','Quartz'),
+  plagioclase: t('斜长石（钙长石端元）','Plagioclase (anorthite)'),
+  clinopyroxene: t('干单斜辉石','Dry clinopyroxene'),
+  bridgmanite: t('布里奇曼石','Bridgmanite')
+});
+const mapBadge = s => s.mineral==='plagioclase'
+  ? (s.water==='wet' ? t('湿钙长石','Wet anorthite') : t('干钙长石','Dry anorthite'))
+  : minerals()[s.mineral];
 const text = {
   title: () => t('岩石变形实验室','Rock Deformation Lab'),
   tool: () => toolsList()[tab],
   badge: () => ({
-    map:t('干橄榄石','Dry olivine'),
+    map:mapBadge(states.map),
     grains:selected().rows && !selected().example ? t('导入数据','Imported') : t('模拟数据','Synthetic data'),
     strain:t('平面应变','Plane strain'), strength:t('分层模型','Two layers'),
     vpsc:selected().path===2?t('导入数据','Imported'):t('橄榄石','Olivine'),
@@ -46,7 +60,8 @@ function toolsList(){
     map:t('变形机制图','Mechanism map'),strain:t('有限应变模拟','Finite strain'),
     grains:t('粒径与取向统计','Grain size and fabric'),ebsd:t('EBSD 取向投影','EBSD pole projection'),
     vpsc:t('VPSC8 多晶模拟','VPSC8 simulation'),
-    strength:t('岩石圈强度剖面','Lithospheric strength'),griggs:t('Griggs 实验','Griggs lab')
+    strength:t('岩石圈强度剖面','Lithospheric strength'),griggs:t('Griggs 实验','Griggs lab'),
+    apparatus:t('Griggs 流变仪 · 5 GPa','Griggs · 5 GPa'), anvil:t('大压机 · 18/12','Multi-Anvil · 18/12')
   };
 }
 const topics = () => [
@@ -54,7 +69,8 @@ const topics = () => [
   ['strength',t('岩石圈强度','Strength'),['strength']],
   ['grains',t('显微构造与 EBSD','Microstructures & EBSD'),['ebsd','grains']],
   ['vpsc',t('VPSC 模拟','VPSC'),['vpsc']],
-  ['griggs',t('Griggs 实验','Griggs lab'),['griggs']]
+  ['griggs',t('Griggs 实验','Griggs lab'),['griggs']],
+  ['apparatus',t('实验装置 3D','3D apparatus'),['apparatus','anvil']]
 ];
 const paths = {
   lab:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
@@ -65,6 +81,7 @@ const paths = {
   map:'M3 6c6-9 11 9 18 0M3 12c6-9 11 9 18 0M3 18c6-9 11 9 18 0',
   strength:'M3 3v18h18M3 3l11 7-8 3 13 1-16 7',
   vpsc:'M3 18V6l9-4 9 4v12l-9 4zM3 6l9 5 9-5M12 11v11',
+  apparatus:'m12 2 9 5v10l-9 5-9-5V7zm0 10 9-5m-9 5L3 7m9 5v10',
   griggs:'M4 3h16M4 21h16M6 3v18M18 3v18M10 3v5h4V3M10 21v-5h4v5M9 10h6v4H9z',
   grains:'m8 2 5 3v6l-5 3-5-3V5zm5 9 6 2 2 6-5 3-6-2-2-6m5-9 6-1 3 5-3 4',
   strain:'M2 20 8 4h14l-6 16zm13-16-6 16m-4-8h14',
@@ -98,6 +115,7 @@ const controls = {
   exponent:[() => t('log₁₀ 应变率','log₁₀ rate'),'s⁻¹',-18,-11,.5],
   resolution:[() => t('投影网格数','Grid size'),'',24,144,6],
   T:[() => t('温度','Temperature'),'K',800,1800,1],
+  f:[() => t('水逸度 fH₂O','Water fugacity'),'MPa',1,600,1],
   P:[() => t('压力','Pressure'),'GPa',0,6,.1],
   d:[() => t('晶粒直径','Grain diameter'),'μm',1,10000,'log'],
   stress:[() => t('差应力','Differential stress'),'MPa',.1,100,'log'],
@@ -106,8 +124,13 @@ const controls = {
   shortening:[() => t('垂直缩短率','Vertical shortening'),'%',0,60,1],
   grid:[() => t('网格分区','Grid divisions'),'',4,20,1]
 };
+function stressLimits() {
+  const {minLogStress,maxLogStress}=stressDomain(states.map.mineral);
+  return [10**minLogStress,10**maxLogStress];
+}
 function field(key) {
-  const [name, unit, min, max, step] = controls[key], log=step==='log';
+  const [name, unit, low, high, step] = controls[key], log=step==='log';
+  const [min,max] = key==='stress'?stressLimits():[low,high];
   const start = log ? Math.log10(min) : min, end = log ? Math.log10(max) : max;
   return `<div class="control">
     <label for="${key}">${name()}</label>
@@ -206,7 +229,25 @@ function settings() {
   if(tab==='vpsc') return vpscSettings(s);
   if(tab==='ebsd') return ebsdSettings(s);
   const remove = s.rows?.length ? `<div class="loaded">${s.rows.length} ${t('个数据点','observations')}${action('clear',t('移除','Remove'))}</div>`:'';
-  if (tab==='map') return field('T')+field('P')+sub(t('探测点','Probe point'))+field('d')+field('stress')+importBtn+remove;
+  if (tab==='map') {
+    const mineral = `<div class="mineral"><label for="mineral">${t('矿物','Mineral')}</label>
+      <select id="mineral">${Object.entries(minerals()).map(([key,label])=>
+        `<option value="${key}" ${s.mineral===key?'selected':''}>${label}</option>`).join('')}</select></div>`;
+    let conditions = field('T');
+    if(s.mineral==='olivine') conditions+=field('P');
+    if(s.mineral==='quartz') conditions+=field('f');
+    if(s.mineral==='plagioclase') conditions+=
+      `<div class="water"><label for="water">${t('含水条件','Water content')}</label>
+      <select id="water"><option value="dry">${t('干','Dry')} · 0.004 wt%</option>
+      <option value="wet" ${s.water==='wet'?'selected':''}>${t('湿','Wet')} · 0.07 wt%</option></select></div>`;
+    if(s.mineral==='clinopyroxene') conditions+=
+      `<div class="fixed"><strong>${t('热压集合体','Hot-pressed aggregate')}</strong>${muted(t('实验围压','Confinement')+' 300–430 MPa')}</div>`;
+    if(s.mineral==='bridgmanite') conditions=
+      `<div class="fixed"><strong>1900 K · 25 GPa</strong>${muted(t('下地幔顶部','Top of lower mantle'))}</div>
+      <div class="water"><label for="n">${t('位错蠕变应力指数','Stress exponent')}</label>
+      <select id="n"><option value="3">n = 3</option><option value="3.5" ${s.n===3.5?'selected':''}>n = 3.5</option></select></div>`;
+    return mineral+conditions+sub(t('探测点','Probe point'))+field('d')+field('stress')+importBtn+remove;
+  }
   if (tab==='grains') return `
     <div class="sample"><strong>${text.badge()}</strong>
       ${muted((s.rows||sample).length+t(' 颗晶粒',' grains'))}
@@ -357,6 +398,29 @@ function additionalMethods(id) {
     <p>${t('每千米取摩擦和蠕变强度的较小值。莫霍面上下分别取值，分段梯形积分。地壳脆韧转换深度取蠕变首次控制强度处，无交点显示横线。未计入应变软化、矿物混合或局部热异常。','Take the lower strength at 1 km spacing and integrate by trapezoids separately across each layer. Crustal BDT is the first creep-limited depth, or a dash when absent. No strain softening, mineral mixing or local thermal anomalies.')}</p>`;
 }
 
+const modelFiles = {
+  apparatus: '../products/hthp-3d-suite/cugw_5_gpa_griggs_3d.html',
+  anvil: '../products/hthp-3d-suite/18_12_multi_anvil_18_12_3d_1.html'
+};
+function apparatus() {
+  const griggs=tab==='apparatus';
+  const title=toolsList()[tab];
+  const tip=griggs
+    ? t('按 12 步组装 34 个零件，切换剖面观察样品、加热器和 45° 热电偶接头。','Follow the 12-step assembly of 34 parts. Inspect the sample, heater and 45° thermocouple joint in section.')
+    : t('对比完整八面体、半剖和四分之一剖面，查看样品仓位置与热场示意。','Switch between full, half and quarter cuts to inspect the sample chamber and the schematic temperature field.');
+  return `<section class="panel viewer">
+    <div class="panel-title">${toolSwitcher()}
+      <a href="${modelFiles[tab]}" class="primary" target="_blank" rel="noopener">${t('新窗口打开','Open in new tab')}${icon('external',15)}</a>
+    </div>
+    <p>${tip}</p>
+    <iframe title="${title}" src="${modelFiles[tab]}" allowfullscreen></iframe>
+  </section>
+  <details class="info" id="methods"><summary>${icon('book')}${t('模型说明','About the models')}${icon('down')}</summary>
+    <div class="prose"><p>${t('两套装置均可旋转、缩放或分解查看。需要浏览器支持 WebGL，手机上建议横屏或新窗口查看。大压机热场为教学示意，定量分析须使用实测标定。','Rotate, zoom and disassemble either model in a WebGL browser. On mobile, try landscape view or a new tab. The multi-anvil thermal overlay is schematic. Quantitative work requires calibration.')}</p>
+    <p><a href="#griggs">${t('前往 Griggs 实验数据处理','Go to Griggs data reduction')} →</a></p></div>
+  </details>`;
+}
+
 function griggs() {
   const base='../products/hthp-3d-suite/';
   return `<section class="tools">
@@ -367,7 +431,7 @@ function griggs() {
     <article><div class="assembly">${['axial_compression','simple_shear'].map((v,i)=>`<figure><img src="${base}griggs_${v}.gif" alt=""><figcaption>${i?t('简单剪切','Simple shear'):t('轴向压缩','Axial compression')}</figcaption></figure>`).join('')}</div>
       <div><h2>${t('5 GPa 流变仪三维组装','5 GPa Griggs assembly')}</h2>
       <p>${t('对比轴向压缩和简单剪切组装，检查样品位置、热电偶走向和装置剖面。','Compare compression and shear assemblies, inspect sample position and trace the thermocouple through the cutaway.')}</p>
-      <a class="primary" href="${base}cugw_5_gpa_griggs_3d.html" target="_blank" rel="noopener">${t('打开三维模型','Open 3D model')}</a></div></article>
+      <a class="primary" href="#apparatus">${t('打开三维模型','Open 3D model')}</a></div></article>
     </section><details class="info" id="methods"><summary>${icon('book')}${t('实验数据与模型','Data and models')}${icon('down')}</summary><div class="prose">${t('数据处理工具面向 CUGW 5 GPa 的 .xlsx 和 .xlsm 记录。先核对通道、样品尺寸和加载模式，再拟合接触点。三维模型用于理解装置几何关系。','Use CUGW 5 GPa .xlsx or .xlsm files. Verify channels, specimen dimensions and loading mode before fitting contact. The 3D model illustrates assembly geometry.')}</div></details>`;
 }
 
@@ -395,7 +459,7 @@ function page() {
       ${topics().map(([id,name,ids])=>`<a href="#${ids[0]}" data-tab="${ids[0]}" ${ids.includes(tab)?'aria-current="page"':''}>${icon(id,20)}${name}</a>`).join('')}
     </div></div>
     <div class="wrap body">
-      ${tab==='griggs'?griggs():`<div class="workspace">
+      ${isApparatus()?apparatus():tab==='griggs'?griggs():`<div class="workspace">
         <aside>
           <div class="panel-title"><h2>${icon('settings',19)}${t('参数设置','Parameters')}</h2>${action('reset',text.reset(),'reset')}</div>
           ${toolSwitcher()}
@@ -423,9 +487,9 @@ function page() {
       ${tab==='vpsc'?vpscGallery(selected()):''}
       <section id="resources"><h2>${text.resources()}</h2>${resources()}</section>
     </div>`;
-  document.querySelector('footer').innerHTML=`<div class="wrap"><a href="../" target="_top">AIMER &nbsp; / &nbsp; Xiong Wang</a><span>${icon('lock',15)}${t('导入的数据仅在本机处理','Imported data stays on this device')}</span></div>`;
+  document.querySelector('footer').innerHTML=`<div class="wrap"><a href="../" target="_top">AIMER &nbsp; / &nbsp; Xiong Wang</a><a href="https://github.com/xiongwang3781/xiongwang3781.github.io/tree/main/AIMER" target="_blank" rel="noopener">GitHub ↗</a><span>${icon('lock',15)}${t('导入的数据仅在本机处理','Imported data stays on this device')}</span></div>`;
   $('language').onclick=changeLanguage;
-  if(tab!=='griggs') { bind(); draw(); }
+  if(tab!=='griggs'&&!isApparatus()) { bind(); draw(); }
 }
 
 function toolSwitcher() {
@@ -434,16 +498,44 @@ function toolSwitcher() {
 }
 
 
+const cite = (doi,name) => `<a href="https://doi.org/${doi}" target="_blank" rel="noopener">${name} ↗</a>`;
+function mapMethods(s) {
+  if (s.mineral==='bridgmanite') {
+    const {logA,H}=creep(s);
+    return `<p>${cite('10.1126/sciadv.abm1821','Tsujino et al. (2022) · '+t('式 1–2、表 S2','Eqs. 1–2, Table S2'))} ·
+      ${cite('10.1016/S0031-9201(00)00135-7','Yamazaki et al. (2000)')}</p>
+      <p>${t('只计算 25 GPa、1900 K。扩散项合并晶格与晶界扩散，位错项选用 D111 实验的两套拟合之一。切换应力指数时同步改变 A 和 H。','Fixed at 25 GPa and 1900 K. Lattice and grain-boundary diffusion add. The stress exponent selects one of two D111 dislocation fits, including the matching A and H.')}</p>
+      <p class="math">ε̇<sub>diff</sub> = 42 σ Ω (Dₗ + π δD<sub>gb</sub> / d) / (RTd²)</p>
+      <p>σ (Pa) · d (m) · Dₗ = 1.6 × 10⁻¹⁹ m²/s · δD<sub>gb</sub> = 2.0 × 10⁻²⁵ m³/s</p>
+      <p>${t('Ω 近似取 MgSiO₃ 的摩尔体积 23.307 cm³/mol，由 BurnMan 3.2.0 的 SLB_2011 状态方程估算。','Ω is approximated by the MgSiO₃ molar volume of 23.307 cm³/mol estimated with the SLB_2011 equation of state in BurnMan 3.2.0.')}</p>
+      <p class="math">ε̇<sub>dis</sub> = A σⁿ exp[−1000 H / (RT)]</p>
+      <p>σ (GPa) · n = ${s.n} · log₁₀ A = ${logA} (GPa⁻ⁿ s⁻¹) · H = ${H} kJ/mol · R = 8.314 J/(mol·K)</p>
+      <p>${t('界线为两项等速处，虚线为主导机制应变率（10⁻²⁰ 至 10⁻⁴ s⁻¹，每两个数量级一条），总应变率取两项之和。低应力区为外推，未纳入纯攀移蠕变。','The boundary marks equal rates. Dashed lines mark the dominant rate every two decades from 10⁻²⁰ to 10⁻⁴ s⁻¹. The total sums both terms. Low-stress predictions extrapolate and exclude pure climb creep.')}</p>`;
+  }
+  const {laws} = creep(s);
+  const ol = s.mineral==='olivine', q = s.mineral==='quartz';
+  const source = ol
+    ? t('沿用原 AIMER 干橄榄石脚本（脚本标注 Warren &amp; Hansen, 2023），三项均使用所选压力。','Original AIMER dry olivine script, attributed there to Warren &amp; Hansen (2023). All three terms use the selected pressure.')
+    : q ? `${cite('10.1016/j.jsg.2004.04.006','Rutter &amp; Brodie (2004) · '+t('粒径敏感蠕变','Grain-size-sensitive flow'))} ·
+      ${cite('10.1016/S0191-8141(03)00096-8','Rutter &amp; Brodie (2004) · '+t('晶内塑性','Intracrystalline flow'))}
+      <p>${t('两组石英集合体实验的围压均为 300 MPa，但含水条件不同。粒径敏感项固定 n = 1、p = 2，无显式水逸度项。仅晶内塑性项乘以水逸度 fH₂O，默认 300 MPa。晶内塑性实验温度为 1273–1473 K。两项并列用于比较，叠加结果未经联合标定。','Both quartz studies used 300 MPa confining pressure but different water conditions. The grain-size-sensitive fit fixes n = 1 and p = 2. Only the intracrystalline term depends explicitly on water fugacity fH₂O (default 300 MPa). The intracrystalline experiments spanned 1273–1473 K. The two laws were fitted separately and their sum has no joint calibration.')}</p>`
+    : s.mineral==='clinopyroxene' ? `${cite('10.1029/2001JB000333','Bystricky &amp; Mackwell (2001) · '+t('式 5','Eq. 5'))}
+      <p>${t('干燥热压单斜辉石集合体（Ca₁.₀Mg₀.₈Fe₀.₂Si₂O₆），实验围压 300–430 MPa，温度 1100–1250 °C。两项采用热压样品的混合蠕变拟合，位错项 log₁₀ A = 10.8。天然粗粒样品另有拟合。此图不适用于斜方辉石。','Dry hot-pressed clinopyroxenite (Ca₁.₀Mg₀.₈Fe₀.₂Si₂O₆), 300–430 MPa confinement and 1100–1250 °C. The mixed fit uses log₁₀ A = 10.8 for dislocation creep. Natural coarse-grained samples have a distinct fit. These laws exclude orthopyroxene.')}</p>`
+    : `${cite('10.1029/2000JB900223','Rybacki &amp; Dresen (2000) · '+t('表 2','Table 2'))}
+      <p>${t('合成钙长石集合体，围压 300 MPa，实验温度 1140–1480 K、差应力 30–600 MPa。干、湿样含水量分别为 0.004 和 0.07 wt%，平均粒径约 2.7 和 3.4 μm。扩散蠕变取 p = 3。此端元参数不能代表所有斜长石成分。','Synthetic anorthite, 300 MPa confinement, 1140–1480 K and 30–600 MPa differential stress. Dry and wet samples contained 0.004 and 0.07 wt% water with mean sizes of 2.7 and 3.4 μm, respectively. Diffusion uses p = 3. These end-member laws do not span the plagioclase solid solution.')}</p>`;
+  return `<p>${t('颜色表示应变率最大的机制，分界线上两种机制等速。虚线为主导机制的等应变率线，总应变率按各项相加估算。','Colors show the fastest mechanism. Rates are equal on the boundary. Dashed lines give the dominant rate. The estimated total sums the component rates.')} 10⁻¹⁸ – ${ol?'10⁻⁹':'10⁻³'} s⁻¹</p>
+    <p class="math">ε̇ᵢ = Aᵢ σⁿ d⁻ᵖ ${q?'fH₂Oʳ ':''}exp[−1000 ${ol?'(E + PV)':'E'} / (RT)]</p>
+    <table><thead><tr><th>${t('机制','Mechanism')}</th><th>log₁₀ A</th><th>n</th><th>p</th><th>E</th>${ol?'<th>V</th>':q?'<th>r</th>':''}</tr></thead>
+    <tbody>${laws.map(({id,A,n,p,E,V,r})=>`<tr><td>${mechanismKey(t,id).name}</td><td>${+Math.log10(A).toFixed(6)}</td><td>${n}</td><td>${p}</td><td>${E}</td>${ol?`<td>${V}</td>`:q?`<td>${r||0}</td>`:''}</tr>`).join('')}</tbody></table>
+    <p>σ (MPa) · d (μm) · T (K) · E (kJ/mol) · ${ol?'P (GPa) · V (cm³/mol) · ':q?'fH₂O (MPa) · ':''}R = 8.314 J/(mol·K) · A (${q?'MPa⁻⁽ⁿ⁺ʳ⁾':'MPa⁻ⁿ'} μmᵖ s⁻¹)</p>
+    <div>${source}</div>
+    <p>${t('图域包含实验范围外的外推值，未考虑相变、熔融或脆性破坏。','The map includes extrapolations and omits phase changes, melting and brittle failure.')}</p>`;
+}
+
 function methods() {
   if(tab==='vpsc') return vpscMethods();
   if(tab==='strength'||tab==='ebsd')return additionalMethods(tab);
-  if (tab==='map') return `
-    <p>${t('干橄榄石幂律。逐点计算三种机制的应变率，颜色表示应变率最大的机制。探测点总应变率按三项相加估算，虚线标出主导机制的等应变率（10⁻¹⁸ 至 10⁻⁹ s⁻¹）。','Dry olivine power laws. Each field shows the fastest mechanism. The probe sums all three rates. Dashed contours show only the fastest rate, from 10⁻¹⁸ to 10⁻⁹ s⁻¹.')}</p>
-    <p class="math">ε̇ᵢ = Aᵢ σⁿ d⁻ᵖ exp[−1000 (E + PV) / (RT)]</p>
-    <table><thead><tr><th>${t('机制','Mechanism')}</th><th>A</th><th>n</th><th>p</th><th>E</th><th>V</th></tr></thead>
-    <tbody>${laws.map(({n,p,E,V},i)=>`<tr><td>${names(t)[i]}</td><td>${['10⁷·⁶','10⁴·⁸','1.1 × 10⁵'][i]}</td><td>${n}</td><td>${p}</td><td>${E}</td><td>${V}</td></tr>`).join('')}</tbody></table>
-    <p>σ (MPa) · d (μm) · T (K) · P (GPa) · E (kJ/mol) · V (cm³/mol) · R = 8.314 J/(mol·K) · A (MPa⁻ⁿ μmᵖ s⁻¹)</p>
-    <p>${t('参数沿用 AIMER 干橄榄石脚本（脚本标注 Warren & Hansen, 2023）。原扩散项中的常数压力 1.5 GPa 在此改为所选压力。默认条件为 1223 K、1.5 GPa。控件范围用于探索，定量应用前请核对原始流动律、单位及标定范围。','Parameters follow the AIMER dry olivine script, attributed there to Warren & Hansen (2023). Diffusion uses the selected pressure in place of the original fixed 1.5 GPa. Defaults are 1223 K and 1.5 GPa. Controls allow exploration beyond calibration limits. Verify original laws and units before quantitative use.')}</p>`;
+  if (tab==='map') return mapMethods(selected());
   if (tab==='grains') return `
     <p>${t('每个颗粒权重相同。D₅₀ 为按数量统计的直径中位数。直方图采用等宽分组，区间左闭右开，最后一组包含最大值。','Each grain has equal weight. D₅₀ is the number median. Bins include the left edge and exclude the right, except the last bin includes the maximum.')}</p>
     <p class="math">C = mean(cos 2θ) · S = mean(sin 2θ) · R = √(C² + S²) · θ̄ = atan2(S, C) / 2</p>
@@ -456,11 +548,11 @@ function methods() {
 
 function resources() {
   const links = [
-    ['map','Griggs_CUGW_blank.html',t('Griggs 实验数据处理','Griggs data reduction'),t('应力、应变与实验曲线','Stress, strain and experimental curves')],
-    ['grains','products/vpsc-amphibole/FiveModes_evolution_PPT.gif',t('角闪石组构演化','Hornblende fabric evolution'),t('五种变形模式下的 VPSC8 模拟','VPSC8 simulations of five strain paths')],
-    ['strain','products/hthp-3d-suite/cugw_5_gpa_griggs_3d.html',t('高温高压实验装置','High-pressure apparatus'),t('5 GPa Griggs 流变仪三维模型','3D model of a 5 GPa Griggs apparatus')]
+    ['map','../Griggs_CUGW_blank.html',t('Griggs 实验数据处理','Griggs data reduction'),t('应力、应变与实验曲线','Stress, strain and experimental curves')],
+    ['grains','../products/vpsc-amphibole/FiveModes_evolution_PPT.gif',t('角闪石组构演化','Hornblende fabric evolution'),t('五种变形模式下的 VPSC8 模拟','VPSC8 simulations of five strain paths')],
+    ['apparatus','#apparatus',t('高温高压实验装置','3D apparatus'),t('Griggs 流变仪与大压机','Griggs and multi-anvil models')]
   ];
-  return `<div class="links">${links.map(([id,url,title,desc])=>`<a href="../${url}" target="_blank" rel="noopener">${icon(id,21)}<div>${title}${muted(desc)}</div>${icon('external',16)}</a>`).join('')}</div>`;
+  return `<div class="links">${links.map(([id,url,title,desc])=>`<a href="${url}" ${url.startsWith('#')?'':'target="_blank" rel="noopener"'}>${icon(id,21)}<div>${title}${muted(desc)}</div>${icon('external',16)}</a>`).join('')}</div>`;
 }
 function stat(name,value,unit='') {
   return `<div><span>${name}</span><strong>${value} <small>${unit}</small></strong></div>`;
@@ -468,16 +560,33 @@ function stat(name,value,unit='') {
 const angleText = a => a===null?'—':pretty(a)+'°';
 function draw() {
   const s=selected(), compact=screenSize.matches;
-  for(const key of Object.keys(controls)) if (key in s) sync(key);
+  for(const key of Object.keys(controls)) if (key in s && $(key)) sync(key);
   let fig, legend, hint, stats;
   if (tab==='map') {
-    const model=creep(s), r=model.at(s.d,s.stress), labels=names(t);
-    fig=mechanism(s,model,t,compact);
-    legend=labels.map((l,i)=>dot(palette[i],l)).join('')+(s.rows.length?dot('#b73b34',s.example?t('模拟数据','Synthetic'):t('实验点','Samples')):'');
+    const model=creep(s), r=model.at(s.d,s.stress);
+    const keys=model.laws.map(law=>mechanismKey(t,law.id));
+    const labels=keys.map(key=>key.name);
+    fig=mechanism(s,model,t,compact,mapBadge(s));
+    legend=labels.map((l,i)=>dot(keys[i].color,l)).join('')+(s.rows.length?dot('#b73b34',s.example?t('模拟数据','Synthetic'):t('实验点','Samples')):'');
     hint=icon('point',15)+t('点击图内任意位置调整探测点','Click the map to move the probe');
-    stats=stat(t('主导机制','Dominant mechanism'),labels[r.dominant])+stat(t('总应变率','Total strain rate'),scientific(r.total),'s⁻¹')+
+    if (s.mineral!=='olivine') {
+      const scope={
+        quartz:t('围压 300 MPa · 两组实验含水条件不同，叠加仅供比较。','300 MPa · Fits differ in water conditions. Use the sum for comparison only.'),
+        plagioclase:t('围压 300 MPa · 仅限钙长石端元。','300 MPa · Anorthite end member only.'),
+        clinopyroxene:t('干燥热压样品 · 实验围压 300–430 MPa。','Dry hot-pressed samples · 300–430 MPa.'),
+        bridgmanite:t('25 GPa · 1900 K · 低应力区为外推。','25 GPa · 1900 K · Extrapolation at low stress.')
+      }[s.mineral];
+      const outside={
+        quartz:s.T<1273||s.T>1473,
+        plagioclase:s.T<1140||s.T>1480||s.stress<30||s.stress>600,
+        clinopyroxene:s.T<1373||s.T>1523
+      }[s.mineral];
+      const warning=outside ? t('探测点超出实验范围。','Probe outside experimental range.') : '';
+      hint=`<span>${scope} ${warning} <a href="#methods" class="scope">${text.method()} ↓</a></span>`;
+    }
+    stats=stat(t('主导机制','Dominant mechanism'),compact ? keys[r.dominant].label : labels[r.dominant])+stat(t('总应变率','Total strain rate'),scientific(r.total),'s⁻¹')+
       stat(t('主导机制占比','Dominant share'),(100*r.rates[r.dominant]/r.total).toFixed(1)+'%');
-    stats+=`<div class="rates">${labels.map((name,i)=>`<div>${dot(palette[i],name)} <b>${scientific(r.rates[i])} s⁻¹</b></div>`).join('')}</div>`;
+    stats+=`<div class="rates">${labels.map((name,i)=>`<div>${dot(keys[i].color,name)} <b>${scientific(r.rates[i])} s⁻¹</b></div>`).join('')}</div>`;
   } else if (tab==='grains') {
     const rows=s.rows||sample, f=fabric(rows,s.bins,s.sector);
     fig=distributions(s,f,t,compact);
@@ -568,7 +677,8 @@ function probe(e) {
   const x=(e.clientX-box.left)/box.width, y=(e.clientY-box.top)/box.height;
   if (x<0 || x>1 || y<0 || y>1) return;
   selected().d=+pretty(10**(4*x));
-  selected().stress=+pretty(10**(2-3*y));
+  const {minLogStress:lower,maxLogStress:upper}=stressDomain(states.map.mineral);
+  selected().stress=+pretty(10**(upper-(upper-lower)*y));
   draw();
 }
 
@@ -581,12 +691,15 @@ function changeLanguage() {
 function bind() {
   $('reset').onclick=()=>{
     stop();
-    states[tab]=structuredClone(defaults[tab]);
+    if(tab==='map') {
+      const {mineral}=states.map;
+      states.map=maps[mineral]=newMap(mineral);
+    } else states[tab]=structuredClone(defaults[tab]);
     page();
   };
   $('zoom').onclick=()=>{
     const modal=$('expanded');
-    modal.innerHTML=`<div class="bar"><h2>${text.tool()}</h2>${close()}</div>
+    modal.innerHTML=`<div class="bar"><h2>${text.tool()} · ${text.badge()}</h2>${close()}</div>
       <div class="toolbar">${$('legend').innerHTML}</div>
       <div id="bigchart">${$('chart').innerHTML}</div><div id="bigstats"></div>`;
     $('bigchart').onclick=probe;
@@ -600,7 +713,7 @@ function bind() {
   };
   const s=selected();
   for(const key of Object.keys(controls)) {
-    if (!(key in s)) continue;
+    if (!(key in s) || !$(key)) continue;
     const number=$(key), range=$('range-'+key);
     range.oninput=()=>{
       stop();
@@ -622,6 +735,14 @@ function bind() {
     number.onkeydown=e=>{if(e.key==='Enter') number.blur();};
   }
   if(tab==='map'){
+    $('mineral').onchange=e=>{
+      states.map=maps[e.target.value];
+      history.replaceState(null,'','#'+states.map.mineral);
+      page();
+      $('mineral').focus({preventScroll:true});
+    };
+    if ($('n')) $('n').onchange=e=>{s.n=Number(e.target.value);page();};
+    if ($('water')) $('water').onchange=e=>{s.water=e.target.value;page();};
     $('chart').onclick=probe;
     $('contours').onchange=e=>{s.contours=e.target.checked; draw();};
   }
@@ -655,7 +776,7 @@ function importDialog() {
   const map=tab==='map';
   const modal=$('import');
   const example=map?'GrainSize,Stress\n5,2\n35,16\n180,9\n4000,75':'diameter_um,angle_deg\n'+sample.map(row=>row.join(',')).join('\n');
-  const desc=map?t('粒径 1–10000 μm，差应力 0.1–100 MPa','Diameter 1–10000 μm, stress 0.1–100 MPa'):
+  const desc=map?t('粒径 1–10000 μm，差应力','Diameter 1–10000 μm, stress')+` ${stressLimits().join('–')} MPa`:
     t('粒径 0.001–10⁶ μm，长轴角度 0–180°','Diameter 0.001–10⁶ μm, long-axis angle 0–180°');
   modal.innerHTML=`<div class="bar"><h2>${map?text.overlay():text.upload()}</h2>${close()}</div>
     <p>${desc}</p>
@@ -682,7 +803,7 @@ function importDialog() {
   $('apply').onclick=()=>{
     try {
       if ($('pairs').value.length>5e6) throw Error('many');
-      const rows=readSamples($('pairs').value,tab);
+      const rows=readSamples($('pairs').value,tab,states.map.mineral);
       selected().rows=rows;
       selected().example=$('pairs').value.trim()===example;
       modal.close();
@@ -716,14 +837,16 @@ function csv(s) {
   }
   if(tab==='map'){
     const model=creep(s);
-    const lines=['source,T_K,P_GPa,diameter_um,stress_MPa,diffusion_s-1,gbs_s-1,dislocation_s-1,total_s-1,dominant'];
+    const rates=model.laws.map(({id})=>id+'_s-1');
+    const lines=[['source','T_K','P_GPa','diameter_um','stress_MPa',...rates,'total_s-1','dominant','mineral','water','fH2O_MPa','dislocation_n','confinement_range_MPa'].join(',')];
+    const material=s.mineral==='plagioclase'?'anorthite':s.mineral;
     function add(source,d,stress) {
       const r=model.at(d,stress);
-      lines.push([source,s.T,s.P,d,stress,...r.rates,r.total,laws[r.dominant].id].join(','));
+      lines.push([source,s.T,model.pressure,d,stress,...r.rates,r.total,model.laws[r.dominant].id,material,s.water||(['olivine','clinopyroxene'].includes(material)?'dry':''),s.f??'',s.n??'',material==='clinopyroxene'?'300-430':''].join(','));
     }
     add('probe',s.d,s.stress);
     for(const [d,sigma] of s.rows) add(s.example?'synthetic':'sample',d,sigma);
-    for(let j=0;j<=150;j++) for(let i=0;i<=200;i++) add('grid',10**(i/50),10**(j/50-1));
+    for(let j=0;j<=50*(model.maxLogStress-model.minLogStress);j++) for(let i=0;i<=200;i++) add('grid',10**(i/50),10**(j/50+model.minLogStress));
     return lines.join('\n');
   }
   if(tab==='grains'){
@@ -739,19 +862,19 @@ function csv(s) {
 function download(blob,format) {
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
-  a.download='AIMER-'+tab+'.'+format.toLowerCase();
+  a.download=['AIMER',tab,...(tab==='map'?[states.map.mineral,states.map.water,states.map.n&&'n'+states.map.n]:[])].filter(Boolean).join('-')+'.'+format.toLowerCase();
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 }
 async function save(type) {
   const s=selected();
   if(type==='CSV') return download(new Blob([csv(s)],{type:'text/csv;charset=utf-8'}),type);
-  const svg=$('chart').firstElementChild.cloneNode(true);
-  const w=svg.width.baseVal.value,h=svg.height.baseVal.value;
+  const svg=tab==='map' ? new DOMParser().parseFromString(mechanism(s,creep(s),t,false,mapBadge(s)), 'image/svg+xml').documentElement : $('chart').firstElementChild.cloneNode(true);
+  const w=Number(svg.getAttribute('width')),h=Number(svg.getAttribute('height'));
   const v=tab==='strength'?`${s.mode} · μ=${s.friction} · λ=${s.pore} · log ε̇=${s.exponent} · ${s.moho}/${s.base} km · ${s.tm} °C`:
     tab==='vpsc'?`${vpscPath(s.path)} · ${vpscCase(vpscData(s)[s.active][0].length===7)} · ${t('步','Step ')}${s.step} · Svm (${t('模型单位','model units')})`:
     tab==='ebsd'?`Phase ${s.phase} · ${axes[s.axis]} · n = ${(s.data||demo).phases.get(s.phase).length} · ${s.resolution} × ${s.resolution}`:
-    tab==='map'?`T = ${s.T} K    P = ${s.P} GPa    d = ${s.d} μm    σ = ${s.stress} MPa`:
+    tab==='map'?`${s.T} K · ${s.mineral==='clinopyroxene'?'300–430 MPa':creep(s).pressure+' GPa'}${s.f?' · fH₂O = '+s.f+' MPa':''}${s.n?' · n = '+s.n:''} · d = ${s.d} μm · σ = ${s.stress} MPa`:
     tab==='grains'?`n = ${(s.rows||sample).length}    Δθ = ${s.sector}°`:
     `γ = ${s.gamma}    ${t('垂直缩短','Y shortening')} = ${s.shortening}%`;
   const legend=[...$('legend').children].map((e,i)=>`<rect x="15" y="${h+68+21*i}" width="11" height="11" fill="${e.firstElementChild.style.background}"/><text x="34" y="${h+78+21*i}">${e.textContent}</text>`).join('');
@@ -780,7 +903,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('export')) $('exp
 for(const modal of document.querySelectorAll('dialog'))modal.addEventListener('close',()=>modal.replaceChildren());
 function navigate() {
   const id=location.hash.slice(1);
-  if(tabs.includes(id)) {
+  const switchTool=tabs.includes(id)||mineralRoute(id);
+  if (mineralRoute(id) && (tab!=='map' || states.map!==maps[id])) {
+    stop();
+    states.map=maps[id];
+    tab='map';
+    page();
+  } else if(tabs.includes(id)) {
     if(tab!==id){stop();tab=id;page();}
   } else if (id==='methods' && $('methods')) {
     $('methods').open=true;
@@ -789,8 +918,9 @@ function navigate() {
     stop();tab='map';
     page();
   }
+  if(switchTool && $('lab').getBoundingClientRect().top<0) $('lab').scrollIntoView();
 }
 window.addEventListener('hashchange',navigate);
-screenSize.addEventListener('change',()=>{if(tab!=='griggs')draw();});
+screenSize.addEventListener('change',()=>{if(tab!=='griggs'&&!isApparatus())draw();});
 page();
 navigate();

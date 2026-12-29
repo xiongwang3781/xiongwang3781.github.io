@@ -1847,3 +1847,6 @@ ul, ol {
     gap: 2px;
   }
 }
+
+#products-heading {margin-bottom: 18px; font-weight: 500;}
+.is-external .visual-frame {cursor: default;}

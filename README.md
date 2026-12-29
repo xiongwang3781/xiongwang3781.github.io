@@ -19,7 +19,7 @@ xiongwang3781.github.io/
 ├── data/
 │   ├── profile.json             # Bio, research areas, grants, appointments, education
 │   ├── publications.json        # Journal papers & open datasets
-│   └── products.json            # AIMER and high-pressure apparatus 3D models
+│   └── products.json            # One featured entry for the AIMER platform
 ├── products/                    # Each product lives in its own isolated folder
 │   ├── hthp-3d-suite/           # HTHP 3D Models (Griggs / Multi-Anvil) + GIFs
 │   ├── griggs-data-reduction/   # Preview asset for Griggs_CUGW_blank.html
@@ -29,10 +29,10 @@ xiongwang3781.github.io/
 
 ## AIMER · Rock Deformation Lab
 
-The desktop and mobile menus and the product card open [AIMER](AIMER/)
-on the homepage's own domain in a new tab. Keep the two navigation links
-in `index.html` and the product's `appUrl` in `data/products.json` in sync.
-The AIMER header and footer both return to the academic homepage.
+The desktop and mobile menus scroll to the same homepage card. Its single
+launch button opens [AIMER](AIMER/) on this domain. The lab header and
+footer link back to the academic homepage. Original standalone tool URLs
+still work.
 
 Serve `/AIMER/` to run the repository copy. The bilingual lab uses built-in browser modules, SVG
 and Canvas. No MATLAB, package manager, build step or data upload is required.
@@ -40,13 +40,14 @@ The original .m files are preserved for reference. They are not loaded by the la
 
 | Link | Input and interpretation |
 | --- | --- |
-| [Rheology](AIMER/#map) | Dry olivine. Overlay diameter (μm) and differential stress (MPa) as `GrainSize,Stress`. Click the log-log map to inspect the fastest rate and the sum of three mechanisms. |
+| [Rheology](AIMER/#map) | Choose a mineral, then overlay grain diameter (μm) and differential stress (MPa) as `GrainSize,Stress`. Click the map to inspect the fastest mechanism and component rates. |
 | [Rheology · finite strain](AIMER/#strain) | Vertical shortening followed by simple shear, conserving area. The animation interpolates parameters, not physical time. |
 | [Lithospheric strength](AIMER/#strength) | A two-layer teaching model with frictional failure and dislocation creep. Compare normal and reverse faulting, a prescribed geotherm, peak strength and vertically integrated strength. |
 | [Microstructures · EBSD](AIMER/#ebsd) | PyMTEX reads Oxford Instruments Channel 5 `.ctf` files only. Reconstruct grains for scans, export areas and equivalent diameters, and inspect a Cartesian axis on an upper-hemisphere equal-area projection. No symmetry expansion or ODF fitting. Limit of 25 MB and 150,000 indexed points. |
 | [Microstructures · grain shape](AIMER/#grains) | Import `diameter_um,angle_deg` with 2D long axes measured counterclockwise from +X, 0–180°. Each grain counts once. The default 240 grains are synthetic. |
 | [VPSC simulation](AIMER/#vpsc) | Compare four precomputed VPSC8 runs, inspect relative slip activity and view separate hornblende animations. Download the [notebook](AIMER/AIMER-VPSC8.ipynb) to rerun with custom increments. Load its `aimer.csv` here. |
-| [Griggs experiments](AIMER/#griggs) | Open the existing CUGW data reduction studio or 3D apparatus viewer. |
+| [Griggs experiments](AIMER/#griggs) | Open the CUGW data reduction studio or the apparatus workspace. |
+| [3D apparatus](AIMER/#apparatus) | Switch between the 5 GPa Griggs and [18/12 multi-anvil](AIMER/#anvil) assemblies. WebGL required. The multi-anvil viewer loads Tailwind, Three.js and Lucide from external CDNs. |
 
 The first PyMTEX import downloads Pyodide 0.28.3, NumPy, SciPy and the
 [PyMTEX](https://github.com/mtex-toolbox/pymtex) Python wheel (`mtex==1.0.0`)
@@ -64,13 +65,33 @@ modes 1, 3, 4 respectively. The example uses model stress units. See the
 
 Use comma or tab separated measurements. An optional header identifies the
 columns. Files stay in the open page and reloading clears the session. SVG and
-PNG include the current settings. The map CSV contains the probe, overlay rows
-and a regular 201 × 151 grid in log space. Filter by `source` before reusing it.
+PNG include the current settings. The map CSV distinguishes probe, samples and grid using
+`source`. The grid uses 50 intervals per decade. Mineral selection keeps
+separate controls and sample overlays until reload. Deep links select a
+mineral but do not encode probe settings or uploaded data.
 
-The methods panel documents units, equations and simplifications. Unlike the
-fixed 1.5 GPa diffusion term in the original example, the selected pressure
-applies to all three flow laws. The map is exploratory. Check the underlying
-experimental calibrations before drawing quantitative conclusions.
+### Deformation mechanism maps
+
+All maps use 1–10,000 μm grain diameters. Boundaries mark equality of the
+fastest component rates. Dashed contours are rates of the dominant mechanism.
+The probe also reports their estimated sum. The plot domains include
+extrapolations. They omit melting, brittle failure and phase transitions.
+
+| Map | Calibration and interpretation |
+| --- | --- |
+| [Dry olivine](AIMER/#olivine) | Original AIMER parameters. All three terms use the selected pressure. |
+| [Quartz](AIMER/#quartz) | Rutter & Brodie (2004), [grain-size-sensitive](https://doi.org/10.1016/j.jsg.2004.04.006) and [intracrystalline](https://doi.org/10.1016/S0191-8141%2803%2900096-8) fits at 300 MPa confinement. The fits differ in water conditions. Only the latter contains an explicit fugacity factor. Their sum is illustrative. |
+| [Plagioclase](AIMER/#plagioclase) | Dry or wet synthetic anorthite at 300 MPa. [Rybacki & Dresen (2000)](https://doi.org/10.1029/2000JB900223), Table 2. |
+| [Dry clinopyroxene](AIMER/#clinopyroxene) | [Bystricky & Mackwell (2001)](https://doi.org/10.1029/2001JB000333), Eq. 5, hot-pressed aggregate, both terms. The 300–430 MPa pressure range is recorded separately from the empty fixed-pressure field. |
+| [Bridgmanite](AIMER/#bridgmanite) | 25 GPa, 1900 K only. [Tsujino et al. (2022)](https://doi.org/10.1126/sciadv.abm1821), Eqs. 1–2 and Table S2, D111 fits with n = 3 or 3.5. Diffusion combines lattice and grain-boundary terms using [Yamazaki et al. (2000)](https://doi.org/10.1016/S0031-9201%2800%2900135-7). Low-stress rates are extrapolations. |
+
+Quartz and feldspar fits and the hot-pressed clinopyroxene coefficients
+were checked against the [GeoParams compilation](https://github.com/JuliaGeodynamics/GeoParams.jl/tree/bfd43c6bf2e2262a6da90f41e432bb3f1883dc11/src/CreepLaw/Data).
+For bridgmanite, Ω is an independent molar-volume estimate, in m³/mol,
+computed separately from the Table S2 parameters. Reproduce the value offline
+with BurnMan 3.2.0 using `m = burnman.minerals.SLB_2011.mg_perovskite()`,
+then `m.set_state(25e9, 1900)` and `m.molar_volume`. The site runs the
+model directly in JavaScript.
 
 Serve from the repository root as below. Optional model checks use
 `node --test AIMER/models.test.mjs` with a recent Node.js version.

@@ -119,3 +119,94 @@ test('VPSC8 ex09 and simple shear match solver endpoints and preserve mode fract
   }));
   assert.throws(()=>readRun('Evm,Svm,STRAIN,AVACS,MODE1,MODE2,MODE3\n0,4,0,3,1,0,0\n0.1,6,0.1,3,1,1,1'));
 });
+
+test('Quartz GSS and intracrystalline fits at 1323 K, d = 3 μm, σ = 100 MPa',()=>{
+  const config={mineral:'quartz', T:1323, f:300};
+  const model=creep(config);
+  assert.equal(model.pressure,.3);
+  assert.deepEqual(model.laws.map(l=>l.id),['gss','intracrystalline']);
+  const {rates}=model.at(3,100);
+  near(rates[0],9.10775678216683e-9);
+  near(rates[1],8.553435445974576e-7);
+  const halved=creep({...config,f:150}).at(3,100);
+  near(halved.rates[0],rates[0]);
+  near(halved.rates[1],rates[1]/2);
+  near(model.at(6,100).rates[0],rates[0]/4);
+  assert.throws(()=>creep({...config,f:0}), RangeError);
+});
+
+test('Dry and wet anorthite use independent calibrations and no variable pressure',()=>{
+  const config={mineral:'plagioclase',T:1323};
+  for(const [water,diff,disl] of [['dry',1.697823502292218e-6,1.3024543072701612e-7],
+                                 ['wet',3.6013035592451846e-5,3.4987485336189213e-6]]){
+    const model=creep({...config,water});
+    assert.equal(model.pressure,.3);
+    assert.deepEqual(model.laws.map(l=>l.id),['diffusion','dislocation']);
+    const {rates,total}=model.at(3,100);
+    near(rates[0],diff);
+    near(rates[1],disl);
+    near(total,diff+disl);
+    near(model.at(6,100).rates[0],diff/8);
+    near(model.at(6,100).rates[1],disl);
+  }
+});
+
+test('Two-mechanism maps cover the full domain and contours match the fastest rate',()=>{
+  for(const config of [{mineral:'quartz',f:1},{mineral:'quartz',f:300},
+                       {mineral:'plagioclase',water:'wet'},{mineral:'plagioclase',water:'dry'}]){
+    for(const T of [800,1323,1800]){
+      const {regions,at}=creep({...config,T});
+      let area=0;
+      assert.equal(regions.length,2);
+      for(const [index,{polygon,contours}] of regions.entries()){
+        polygon.forEach(([x,y],i)=>{
+          const [u,v]=polygon[(i+1)%polygon.length];
+          area+=(x*v-u*y)/2;
+          const {rates}=at(10**x,10**y);
+          assert.ok(rates[index]>=Math.max(...rates)*(1-1e-10));
+          if((x>0 && x<4)||(y>-1 && y<3))near(rates[0],rates[1]);
+        });
+        for(const {hits,level} of contours) for(const [x,y] of hits){
+          near(Math.max(...at(10**x,10**y).rates),10**level);
+        }
+      }
+      near(area,16);
+    }
+  }
+  assert.deepEqual(readSamples('3,600','map','plagioclase'),[[3,600]]);
+  assert.throws(()=>readSamples('3,600','map'));
+  assert.throws(()=>readSamples('3,1001','map','plagioclase'));
+});
+
+test('Hot-pressed clinopyroxene uses both terms from the mixed fit',()=>{
+  const model=creep({mineral:'clinopyroxene',T:1473});
+  const {rates}=model.at(8,100);
+  near(rates[0],3.4011802284896422e-6);
+  near(rates[1],1.77159216963761e-7);
+  assert.equal(model.at(8,100).dominant,0);
+  assert.equal(model.at(8,500).dominant,1);
+  assert.equal(model.pressure,null);
+});
+
+test('Bridgmanite combines lattice and grain boundary diffusion, with both D111 fits',()=>{
+  for (const [n,expected] of [[3,3.2751420602566877e-16],[3.5,4.198202979301688e-18]]) {
+    const model=creep({mineral:'bridgmanite',n,T:1900});
+    const {rates}=model.at(3000,.1);
+    near(rates[0],1.1030995658522857e-16);
+    near(rates[1],expected);
+    assert.equal(model.pressure,25);
+    assert.equal(model.at(3000,.1).dominant,n===3?1:0);
+    for (const [x,y] of model.regions[1].polygon.slice(0,-2)) {
+      const [diff,dis]=model.at(10**x,10**y).rates;
+      near(diff,dis);
+    }
+    for(const region of model.regions)for(const {hits,level} of region.contours)for(const [x,y] of hits){
+      assert.ok(x>=0 && x<=4 && y>=-3.000001 && y<=3.000001);
+      near(Math.max(...model.at(10**x,10**y).rates),10**level);
+    }
+  }
+  assert.throws(()=>creep({mineral:'bridgmanite',T:1800}),RangeError);
+  assert.throws(()=>creep({mineral:'bridgmanite',T:1900,n:4}),RangeError);
+  assert.deepEqual(readSamples('3000,0.001','map','bridgmanite'),[[3000,.001]]);
+  assert.throws(()=>readSamples('3000,0.001','map','quartz'));
+});

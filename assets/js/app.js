@@ -3,16 +3,14 @@
 
   const UI = {
     en: {
-      'nav.products': 'Products',
+      'nav.products': 'AIMER',
       'nav.research': 'Research',
       'nav.publications': 'Publications',
       'nav.grants': 'Grants',
       'nav.background': 'Background',
       'nav.cv': 'CV',
       'nav.cvFull': 'Public CV (A4 Printable)',
-      'products.kicker': 'INTERACTIVE TOOLS & RESEARCH SHOWCASE',
-      'products.title': 'Scientific Products & Visualizations',
-      'products.subtitle': 'Explore rock rheology in AIMER and examine high-pressure experimental assemblies in 3D.',
+      'products.kicker': 'RESEARCH PLATFORM',
       'research.kicker': 'RESEARCH PROGRAM',
       'research.title': 'Research Focus & Methods',
       'research.subtitle': 'Connecting grain-scale laboratory observations and crystal plasticity physics to continental lithospheric rheology.',
@@ -25,7 +23,7 @@
       'background.title': 'Appointments, Education & Service',
       'background.openCv': 'Open Full Printable CV ↗',
       'modal.openNewTab': 'Open Fullscreen ↗',
-      heroExplore: 'Explore Products ↓',
+      heroExplore: 'About AIMER ↓',
       heroCopyEmail: 'Copy Email',
       heroPublicCv: 'Public CV ↗',
       heroRequestCv: 'Request Full CV',
@@ -58,16 +56,14 @@
       loadError: 'Unable to load JSON data files. Please preview via a local HTTP server (e.g., python -m http.server) or GitHub Pages.'
     },
     zh: {
-      'nav.products': '科研产品',
+      'nav.products': 'AIMER',
       'nav.research': '研究方向',
       'nav.publications': '学术论文',
       'nav.grants': '科研项目',
       'nav.background': '个人履历',
       'nav.cv': '简历',
       'nav.cvFull': '公开简历（A4 可打印）',
-      'products.kicker': 'INTERACTIVE TOOLS & RESEARCH SHOWCASE',
-      'products.title': '科研产品与交互可视化',
-      'products.subtitle': '在 AIMER 中探索岩石流变，通过三维模型了解高温高压实验装置的内部结构。',
+      'products.kicker': '科研平台',
       'research.kicker': 'RESEARCH PROGRAM',
       'research.title': '研究方向与方法体系',
       'research.subtitle': '结合高温高压实验、显微构造分析与数值模拟，连接颗粒尺度变形机制与岩石圈动力学。',
@@ -80,7 +76,7 @@
       'background.title': '工作经历、教育背景与学术服务',
       'background.openCv': '查看完整可打印简历 ↗',
       'modal.openNewTab': '新标签全屏打开 ↗',
-      heroExplore: '浏览科研产品 ↓',
+      heroExplore: '了解 AIMER ↓',
       heroCopyEmail: '复制邮箱',
       heroPublicCv: '在线简历 ↗',
       heroRequestCv: '邮件索取完整 CV',
@@ -334,6 +330,7 @@
   function renderProductCard(item, isFeatured, mediaRight) {
     const classes = ['product-card'];
     if (isFeatured) classes.push('is-featured');
+    if (item.type === 'external') classes.push('is-external');
     if (isFeatured && mediaRight) classes.push('media-right');
     if (item.previewPair && item.previewPair.length > 1) classes.push('has-pair');
 
@@ -370,11 +367,10 @@
     } else if (item.type === 'external') {
       visualHtml = `
         <div class="product-visual">
-          <a class="visual-frame" href="${esc(item.appUrl)}" target="_blank" rel="noopener noreferrer">
+          <div class="visual-frame">
             <span class="visual-badge">${esc(t(item.badge))}</span>
             ${renderVisualMedia(item.preview, t(item.title), item.poster)}
-            <span class="visual-expand-hint">${esc(t(item.launchLabel))} ↗</span>
-          </a>
+          </div>
         </div>
       `;
     } else if (item.type === 'gallery') {
@@ -1112,7 +1108,7 @@
 
     try {
       const [profile, publications, products] = await Promise.all([
-        fetch('data/profile.json?v=showcase2').then((r) => {
+        fetch('data/profile.json?v=aimer-lab4').then((r) => {
           if (!r.ok) throw new Error('profile.json');
           return r.json();
         }),
@@ -1120,7 +1116,7 @@
           if (!r.ok) throw new Error('publications.json');
           return r.json();
         }),
-        fetch('data/products.json?v=showcase2').then((r) => {
+        fetch('data/products.json?v=aimer-lab4').then((r) => {
           if (!r.ok) throw new Error('products.json');
           return r.json();
         })

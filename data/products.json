@@ -1,8 +1,7 @@
 {
   "categories": [
     { "id": "all", "label": { "en": "All Products", "zh": "全部产品" } },
-    { "id": "rock-lab", "label": { "en": "Rock Deformation", "zh": "岩石变形" } },
-    { "id": "3d-apparatus", "label": { "en": "3D Apparatus", "zh": "3D 实验装置" } }
+    { "id": "rock-lab", "label": { "en": "Rock Deformation", "zh": "岩石变形" } }
   ],
   "items": [
     {
@@ -14,70 +13,24 @@
       "launchLabel": { "en": "Launch AIMER", "zh": "打开 AIMER" },
       "title": { "en": "AIMER · Rock Deformation Lab", "zh": "AIMER · 岩石变形实验室" },
       "summary": {
-        "en": "Model rock rheology and plot lithospheric strength profiles. Process EBSD scans in CTF format with PyMTEX, compare VPSC8 simulations and analyze Griggs experiments.",
-        "zh": "模拟岩石流变，绘制岩石圈强度剖面。用 PyMTEX 分析 CTF 格式的 EBSD 数据，对比 VPSC8 模拟结果，处理 Griggs 流变仪实验数据。"
+        "en": "Compare deformation mechanisms in olivine, quartz, plagioclase, clinopyroxene and bridgmanite. Explore the internal structure of the Griggs and multi-anvil assemblies in 3D.",
+        "zh": "比较橄榄石、石英、斜长石、单斜辉石和布里奇曼石的变形机制，查看 Griggs 流变仪和大压机八面体组装件的三维结构。"
       },
-      "tags": ["Rheology", "Strength", "PyMTEX · EBSD", "VPSC8", "Griggs"],
-      "preview": "AIMER/preview.jpg",
-      "appUrl": "AIMER/",
-      "links": [
-        {
-          "label": { "en": "AIMER on GitHub", "zh": "查看 GitHub 仓库" },
-          "href": "https://github.com/xiongwang3781/xiongwang3781.github.io/tree/main/AIMER"
-        }
-      ]
-    },
-    {
-      "id": "hthp-3d-suite",
-      "category": "3d-apparatus",
-      "type": "interactive",
-      "featured": true,
-      "badge": { "en": "Interactive WebGL 3D Models", "zh": "交互式 3D WebGL 模型" },
-      "year": "2026",
-      "title": {
-        "en": "3D Models of High-Pressure, High-Temperature Apparatus",
-        "zh": "高温高压实验装置三维模型"
-      },
-      "summary": {
-        "en": "Take apart the CUGW 5 GPa Griggs apparatus and the 18/12 multi-anvil assembly to see how the sample, heater and thermocouple fit together.",
-        "zh": "拆解 CUGW 5 GPa Griggs 流变仪和 18/12 大压机八面体组装件，查看样品、加热器与热电偶的相对位置。"
-      },
-      "tags": ["Three.js", "Griggs 5 GPa", "Multi-Anvil 18/12", "Axial & 45° Shear", "Teaching & Publication"],
-      "preview": "products/hthp-3d-suite/griggs_axial_compression.gif?v=20261224b",
-      "previewPair": [
-        {
-          "src": "products/hthp-3d-suite/griggs_axial_compression.gif?v=20261224b",
-          "label": { "en": "Axial Compression", "zh": "轴向压缩" }
-        },
-        {
-          "src": "products/hthp-3d-suite/griggs_simple_shear.gif?v=20261224b",
-          "label": { "en": "Simple Shear (45°, ~400 μm)", "zh": "简单剪切（45°，~400 μm）" }
-        }
-      ],
-      "previewFit": "contain",
-      "appUrl": "products/hthp-3d-suite/cugw_5_gpa_griggs_3d.html",
-      "subApps": [
-        {
-          "label": { "en": "Griggs 5 GPa", "zh": "Griggs 流变仪 (5 GPa)" },
-          "url": "products/hthp-3d-suite/cugw_5_gpa_griggs_3d.html"
-        },
-        {
-          "label": { "en": "Multi-Anvil 18/12", "zh": "大压机八面体 (18/12)" },
-          "url": "products/hthp-3d-suite/18_12_multi_anvil_18_12_3d_1.html"
-        }
-      ],
       "highlights": {
         "en": [
-          "Follow the 12-step Griggs assembly sequence and inspect all 34 parts.",
-          "Switch between full and cutaway views to examine the 45° thermocouple joint.",
-          "Explore the multi-anvil temperature field and export high-resolution PNG images."
+          "Plot lithospheric strength profiles and simulate finite strain.",
+          "Analyze EBSD scans in CTF format with PyMTEX and compare VPSC8 simulations.",
+          "Process Griggs experiments and compare stress–strain curves."
         ],
         "zh": [
-          "按 12 步动画组装 Griggs 流变仪，逐件查看 34 个零件。",
-          "切换完整视图和剖面视图，观察 45° 热电偶接头的内部结构。",
-          "查看大压机组装件的温度场，导出高清 PNG 图像。"
+          "绘制岩石圈强度剖面，模拟有限应变。",
+          "用 PyMTEX 分析 CTF 格式的 EBSD 数据，对比 VPSC8 模拟结果。",
+          "处理 Griggs 实验数据，比较多组应力–应变曲线。"
         ]
-      }
+      },
+      "tags": ["Rheology", "PyMTEX · EBSD", "VPSC8", "Griggs", "3D"],
+      "preview": "AIMER/preview.jpg?v=minerals1",
+      "appUrl": "AIMER/"
     }
   ]
 }
