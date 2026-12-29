@@ -1,8 +1,15 @@
 // Run the Python package on this device. Only runtime files are fetched.
-const runtime = 'https://cdn.jsdelivr.net/pyodide/v0.28.3/full/';
-const wheel = 'https://files.pythonhosted.org/packages/09/fc/c347fe710a3bc70aa7fae818b588781d79de887c859297db44edc69fdad1/mtex-1.0.0-py3-none-any.whl';
+const cdn = 'https://cdn.jsdelivr.net/pyodide/v0.28.3/full/';
+const pypi = 'https://files.pythonhosted.org/packages/09/fc/c347fe710a3bc70aa7fae818b588781d79de887c859297db44edc69fdad1/mtex-1.0.0-py3-none-any.whl';
 const digest = '25acfeb9a2de2460d76bc2a84705a51fd4fed070d3340cf50fbebdd38f370d59';
 async function boot() {
+  // A portable Pages deployment can carry its own Python and wheel files.
+  const local = new URL('./runtime/',self.location.href).href;
+  const bundled = await fetch(local+'pyodide-lock.json',{method:'HEAD'})
+    .then(r=>r.ok && !r.headers.get('content-type')?.includes('text/html'))
+    .catch(()=>false);
+  const runtime = bundled ? local : cdn;
+  const wheel = bundled ? runtime+'mtex-1.0.0-py3-none-any.whl' : pypi;
   importScripts(runtime+'pyodide.js');
   const py=await loadPyodide({indexURL:runtime});
   const [archive,script]=await Promise.all([

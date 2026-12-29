@@ -1101,6 +1101,9 @@
       const saved = localStorage.getItem('xw-homepage-lang');
       if (saved === 'zh' || saved === 'en') {
         state.lang = saved;
+      } else {
+        // The lab and homepage share the first visit's language, too.
+        localStorage.setItem('xw-homepage-lang', state.lang);
       }
     } catch (_) {}
 
@@ -1116,7 +1119,7 @@
           if (!r.ok) throw new Error('publications.json');
           return r.json();
         }),
-        fetch('data/products.json?v=aimer2').then((r) => {
+        fetch('data/products.json?v=aimer3').then((r) => {
           if (!r.ok) throw new Error('products.json');
           return r.json();
         })

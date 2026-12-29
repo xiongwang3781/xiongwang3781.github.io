@@ -29,11 +29,10 @@ xiongwang3781.github.io/
 
 ## AIMER · Rock Deformation Lab
 
-The desktop and mobile menus and the product card open the
-[public AIMER lab](https://aimer-rock-lab.star-dust.chatgpt.site/) in a new tab.
-When changing the destination, update both links in `index.html` and the
-product's `appUrl` in `data/products.json`. The hosted lab links back to the
-[academic homepage](https://xiongwang3781.github.io/) in its header and footer.
+The desktop and mobile menus and the product card open [AIMER](AIMER/)
+on the homepage's own domain in a new tab. Keep the two navigation links
+in `index.html` and the product's `appUrl` in `data/products.json` in sync.
+The AIMER header and footer both return to the academic homepage.
 
 Serve `/AIMER/` to run the repository copy. The bilingual lab uses built-in browser modules, SVG
 and Canvas. No MATLAB, package manager, build step or data upload is required.
@@ -51,7 +50,8 @@ The original .m files are preserved for reference. They are not loaded by the la
 
 The first PyMTEX import downloads Pyodide 0.28.3, NumPy, SciPy and the
 [PyMTEX](https://github.com/mtex-toolbox/pymtex) Python wheel (`mtex==1.0.0`)
-from jsDelivr and PyPI. Serve over HTTPS or localhost for the worker's integrity
+from the optional `AIMER/runtime/` directory if bundled, or from jsDelivr and PyPI
+when the local runtime is absent. Serve over HTTPS or localhost for the integrity
 check. Try the built-in two-grain CTF at 10° and five pixels to reproduce two
 48 μm² regions. PyMTEX applies its default CTF reference frame correction.
 
