@@ -1,10 +1,24 @@
 // AIMER. Stress in MPa, grain diameter in μm, temperature in K and pressure in GPa.
 // A is specific to this unit convention. E in kJ/mol, V in cm³/mol.
+// Warren & Hansen (2023), Table 1. HZK11 diffusion paired with dry GBS.
 export const laws = [
   {id: 'diffusion', A: 10**7.6, n: 1, p: 3, E: 375, V: 6},
   {id: 'gbs', A: 10**4.8, n: 2.9, p: .7, E: 445, V: 15},
   {id: 'dislocation', A: 1.1e5, n: 3.5, p: 0, E: 530, V: 15},
 ];
+
+// Both tables use C_OH in H per 10^6 Si. WH23 updates the FTIR calibration
+// (Eq. 5) and the diffusion activation volume. Keep the two fits separate.
+const wetOlivine = {
+  WH23: [
+    {id:'diffusion', A:2.9e5, n:1, p:3, r:1, E:335, V:1.9},
+    {id:'dislocation', A:20, n:3.5, p:0, r:1.2, E:480, V:11}
+  ],
+  HK03: [
+    {id:'diffusion', A:1e6, n:1, p:3, r:1, E:335, V:4},
+    {id:'dislocation', A:90, n:3.5, p:0, r:1.2, E:480, V:11}
+  ]
+};
 
 // Rutter & Brodie (2004), JSG 26, 2011–2023 and 259–270.
 // Water fugacity (MPa) enters only the intracrystalline term.
@@ -30,11 +44,27 @@ const clinopyroxene = [
   {id:'dislocation', A:10**10.8, n:4.7, p:0, E:760}
 ];
 
+// Orthoenstatite, Bruijn & Skemer (2014), Table 1 and Eqs. 5, 8.
+// The tabulated C(T) already includes the Arrhenius term. As in the
+// authors' data release, use T = °C + 273 and R = 8.31446.
+function orthopyroxene(T, constraint) {
+  if (![1473,1523].includes(T) || !['rheological','microstructural'].includes(constraint))
+    throw RangeError('Orthopyroxene calibration');
+  const rheology = constraint==='rheological';
+  const C = rheology ? (T===1473 ? 1.9e-6 : 7e-6) : (T===1473 ? 1.42e-6 : 7.11e-6);
+  return [
+    {id:'diffusion', C, n:1, p:rheology ? 3 : 2.49},
+    {id:'dislocation', A:6.92e8, n:2.9, p:0, E:600}
+  ];
+}
+
 export const mapDefaults = {
   olivine: {T:1223, P:1.5, d:200, stress:10},
+  'wet-olivine': {T:1223, P:1.5, d:200, stress:10, COH:1000, calibration:'WH23'},
   quartz: {T:1323, f:300, d:5, stress:10},
   plagioclase: {T:1323, water:'dry', d:3, stress:100},
   clinopyroxene: {T:1473, d:8, stress:100},
+  orthopyroxene: {T:1523, d:70, stress:7, constraint:'rheological', contourMode:'total'},
   bridgmanite: {T:1900, n:3, d:3000, stress:.1}
 };
 
@@ -43,23 +73,35 @@ export function stressDomain(mineral) {
   return {minLogStress:-1, maxLogStress:mineral==='olivine'?2:3};
 }
 
-export function creep({mineral='olivine', T, P, f=300, water='dry', n=3}) {
+export function creep({mineral='olivine', T, P, f=300, water='dry', n=3, COH,
+                       calibration='WH23', constraint='rheological', contourMode}) {
   if (mineral==='bridgmanite') return bridgmanite(T,n);
-  const set = {olivine:laws, quartz, clinopyroxene, plagioclase:anorthite[water]}[mineral];
-  if (!set || !(T>0) || (mineral==='quartz' && !(f>0)) ||
-      (mineral==='olivine' && !(P>=0))) throw RangeError('Invalid creep conditions');
-  const pressure = mineral==='olivine' ? P : mineral==='clinopyroxene' ? null : .3;
+  const wet = mineral==='wet-olivine', opx = mineral==='orthopyroxene';
+  const totalContours = opx && contourMode!=='dominant';
+  const olivine = mineral==='olivine' || wet;
+  const set = opx ? orthopyroxene(T,constraint) : {
+    olivine:laws, 'wet-olivine':wetOlivine[calibration], quartz, clinopyroxene, plagioclase:anorthite[water]
+  }[mineral];
+  const hydration = wet ? COH : mineral==='quartz' ? f : 1;
+  if (!Array.isArray(set) || !Number.isFinite(T) || T<=0 || !Number.isFinite(hydration) || hydration<=0 ||
+      (olivine && (!Number.isFinite(P) || P<0))) throw RangeError('Invalid creep conditions');
+  const pressure = olivine ? P : opx ? .45 : mineral==='clinopyroxene' ? null : .3;
+  const R = opx ? 8.31446 : 8.314;
   const {minLogStress,maxLogStress} = stressDomain(mineral);
   const maxContour = mineral==='olivine' ? -9 : -3;
   // Each log strain rate is an affine plane over log10(d), log10(stress).
-  const planes = set.map(({A, E, V=0, n, p, r=0}) => {
-    const k = Math.log10(A * f**r) - (E + (pressure??0) * V) * 1000 / (8.314 * T * Math.LN10);
+  const planes = set.map(({A, C, E, V=0, n, p, r=0}) => {
+    const k = C!==undefined ? Math.log10(C) :
+      Math.log10(A * hydration**r) - (E + (pressure??0) * V) * 1000 / (R * T * Math.LN10);
     return ([x, y]) => k + n * y - p * x;
   });
   function at(d, stress) {
     const point = [Math.log10(d), Math.log10(stress)];
     const rates = planes.map(f => 10 ** f(point));
-    return {rates, total: rates.reduce((a,b) => a+b), dominant: rates.indexOf(Math.max(...rates))};
+    const result = {rates, total: rates.reduce((a,b) => a+b), dominant: rates.indexOf(Math.max(...rates))};
+    // At the current stress, solve for d where the two power laws are equal.
+    if (wet || opx) result.criticalDiameter = d * (rates[0]/rates[1])**(1/set[0].p);
+    return result;
   }
   // Clip the viewing rectangle to where this mechanism is faster than every other mechanism.
   const regions = planes.map((f, i) => {
@@ -68,13 +110,37 @@ export function creep({mineral='olivine', T, P, f=300, water='dry', n=3}) {
       if (f !== g) polygon = clip(polygon, point => f(point)-g(point));
     }
     const contours = [];
-    for (let level = -18; level <= maxContour; level++) {
+    if (!totalContours) for (let level = -18; level <= maxContour; level++) {
       const hits = crossings(polygon, point => f(point)-level);
       if (hits.length === 2) contours.push({level, hits});
     }
     return {polygon, contours, id: set[i].id};
   });
-  return {at, regions, laws:set, pressure, minLogStress, maxLogStress, maxContour};
+  // Draw the continuous total-rate curves after both fields have been filled.
+  if (totalContours) regions[1].contours = opxContours(planes,set[0].p,minLogStress,maxLogStress);
+  return {at, regions, laws:set, pressure, minLogStress, maxLogStress, maxContour, R};
+}
+
+// Bruijn & Skemer (2014), Fig. 3. At fixed d the sum increases strictly
+// with stress. Each of the five published levels reaches the right edge
+// at both calibration temperatures and for both estimates of C(T).
+function opxContours([diff,dis],p,lo,hi) {
+  return [-12,-10,-8,-6,-4].map(level=>{
+    const target=10**level;
+    // At minimum stress, solve C(T) σ d^-p = target − ε̇_dis for log10(d).
+    const start=Math.max(0,(diff([0,lo])-Math.log10(target-10**dis([0,lo])))/p);
+    const hits=Array.from({length:129},(_,i)=>{
+      const x=start+(4-start)*i/128;
+      let a=lo,b=hi;
+      for(let j=0;j<42;j++){
+        const y=(a+b)/2;
+        if(10**diff([x,y])+10**dis([x,y])<target) a=y;
+        else b=y;
+      }
+      return [x,(a+b)/2];
+    });
+    return {level,hits};
+  });
 }
 
 // Tsujino et al. (2022), eqs. 1–2, D111 fits in Table S2. The diffusion

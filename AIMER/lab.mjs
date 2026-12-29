@@ -1,4 +1,4 @@
-import {creep, fabric, strain, mapDefaults, stressDomain, readSamples} from './models.mjs?v=minerals1';
+import {creep, fabric, strain, mapDefaults, stressDomain, readSamples} from './models.mjs?v=hydration1';
 import {mechanism, distributions, deformation, pretty, scientific, mechanismKey, strengthFigure, poleFigure, vpscFigure} from './figures.mjs?v=minerals1';
 import {runs} from './olivine.mjs';
 import {envelope, pole, readCtf, readRun} from './research.mjs';
@@ -31,9 +31,12 @@ try {
 } catch { /* Storage may be disabled. */ }
 const t = (zh,en) => lang === 'zh' ? zh : en;
 const minerals = () => ({
-  olivine: t('干橄榄石','Dry olivine'), quartz: t('石英','Quartz'),
+  olivine: t('干橄榄石','Dry olivine'),
+  'wet-olivine': t('湿橄榄石','Wet olivine'),
+  quartz: t('石英','Quartz'),
   plagioclase: t('斜长石（钙长石端元）','Plagioclase (anorthite)'),
   clinopyroxene: t('干单斜辉石','Dry clinopyroxene'),
+  orthopyroxene: t('斜方辉石','Orthopyroxene'),
   bridgmanite: t('布里奇曼石','Bridgmanite')
 });
 const mapBadge = s => s.mineral==='plagioclase'
@@ -116,6 +119,7 @@ const controls = {
   resolution:[() => t('投影网格数','Grid size'),'',24,144,6],
   T:[() => t('温度','Temperature'),'K',800,1800,1],
   f:[() => t('水逸度 fH₂O','Water fugacity'),'MPa',1,600,1],
+  COH:[() => t('含水量','Water content'),'H/10⁶ Si',1,10000,1],
   P:[() => t('压力','Pressure'),'GPa',0,6,.1],
   d:[() => t('晶粒直径','Grain diameter'),'μm',1,10000,'log'],
   stress:[() => t('差应力','Differential stress'),'MPa',.1,100,'log'],
@@ -219,6 +223,24 @@ function vpscMethods(){
   <p>${t('Evm 和 Svm 直接读取 STR_STR.OUT，滑移活动来自 ACT_PH1.OUT。Svm 使用模型单位。示例的热弹性参数未经橄榄石标定，请勿直接外推到天然岩石。图下方的角闪石动画属于另一组模拟。','Evm and Svm come from STR_STR.OUT and activities from ACT_PH1.OUT. Svm uses model units. The thermal and elastic constants are placeholders. Avoid extrapolation to natural rocks. The hornblende animations below are independent simulations.')}</p>`;
 }
 
+function choice(key,label,options,current=selected()[key]) {
+  return `<div class="water"><label for="${key}">${label}</label>
+    <select id="${key}">${Object.entries(options).map(([value,name])=>
+      `<option value="${value}" ${String(current)===value?'selected':''}>${name}</option>`).join('')}</select></div>`;
+}
+const constraints = () => ({
+  rheological:t('流变学约束','Rheological'),
+  microstructural:t('显微构造约束','Microstructural')
+});
+function contourControl(s) {
+  if (s.contourMode) return `<label class="toggle">${t('等值线','Contours')}
+    <select id="contourMode">
+      <option value="total" ${s.contours&&s.contourMode==='total'?'selected':''}>${t('总应变率','Total rate')}</option>
+      <option value="dominant" ${s.contours&&s.contourMode==='dominant'?'selected':''}>${t('主导机制应变率','Dominant rate')}</option>
+      <option value="off" ${s.contours?'':'selected'}>${t('关闭','Off')}</option>
+    </select></label>`;
+  return `<label class="toggle"><input type="checkbox" id="contours" ${s.contours?'checked':''}>${t('等值线','Contours')}</label>`;
+}
 function settings() {
   const s = selected();
   const sub = (txt) => `<h3>${txt}</h3>`;
@@ -234,18 +256,23 @@ function settings() {
       <select id="mineral">${Object.entries(minerals()).map(([key,label])=>
         `<option value="${key}" ${s.mineral===key?'selected':''}>${label}</option>`).join('')}</select></div>`;
     let conditions = field('T');
-    if(s.mineral==='olivine') conditions+=field('P');
+    if('P' in s) conditions+=field('P');
+    if(s.mineral==='wet-olivine') conditions+=
+      choice('calibration',t('含水量标定','Water calibration'),{
+        WH23:references.WH23[1], HK03:references.HK03[1]
+      })+field('COH');
+    if(s.mineral==='orthopyroxene') conditions=
+      choice('opxT',t('温度 · 450 MPa','T · 450 MPa'),{1473:'1200 °C',1523:'1250 °C'},s.T)+
+      choice('constraint',t('扩散蠕变约束','Constraint'),constraints());
     if(s.mineral==='quartz') conditions+=field('f');
-    if(s.mineral==='plagioclase') conditions+=
-      `<div class="water"><label for="water">${t('含水条件','Water content')}</label>
-      <select id="water"><option value="dry">${t('干','Dry')} · 0.004 wt%</option>
-      <option value="wet" ${s.water==='wet'?'selected':''}>${t('湿','Wet')} · 0.07 wt%</option></select></div>`;
+    if(s.mineral==='plagioclase') conditions+=choice('water',t('含水条件','Water content'),{
+      dry:t('干','Dry')+' · 0.004 wt%', wet:t('湿','Wet')+' · 0.07 wt%'
+    });
     if(s.mineral==='clinopyroxene') conditions+=
       `<div class="fixed"><strong>${t('热压集合体','Hot-pressed aggregate')}</strong>${muted(t('实验围压','Confinement')+' 300–430 MPa')}</div>`;
     if(s.mineral==='bridgmanite') conditions=
-      `<div class="fixed"><strong>1900 K · 25 GPa</strong>${muted(t('下地幔顶部','Top of lower mantle'))}</div>
-      <div class="water"><label for="n">${t('位错蠕变应力指数','Stress exponent')}</label>
-      <select id="n"><option value="3">n = 3</option><option value="3.5" ${s.n===3.5?'selected':''}>n = 3.5</option></select></div>`;
+      `<div class="fixed"><strong>1900 K · 25 GPa</strong>${muted(t('下地幔顶部','Top of lower mantle'))}</div>`+
+      choice('n',t('位错蠕变应力指数','Stress exponent'),{3:'n = 3',3.5:'n = 3.5'});
     return mineral+conditions+sub(t('探测点','Probe point'))+field('d')+field('stress')+importBtn+remove;
   }
   if (tab==='grains') return `
@@ -395,6 +422,7 @@ function additionalMethods(id) {
     <p>${t('采用无黏聚力、最优取向断层的摩擦准则。伸展强度为 (1 − 1/K)σ′ᵥ，挤压强度为 (K − 1)σ′ᵥ。μ 为摩擦系数，λ 为孔隙流体压力与岩压之比。','Cohesionless, optimally oriented faults give (1 − 1/K)σ′ᵥ in extension and (K − 1)σ′ᵥ in compression. μ is friction and λ the pore pressure fraction of lithostatic pressure.')}</p>
     <p class="math">σ = [ ε̇ exp(Q / RT) / A ]¹⁄ⁿ</p>
     <p>${t('应力单位 MPa，T 用 K。地壳采用石英位错蠕变示例（Hirth 等，2001），取固定水逸度 100 MPa，合并后 A = 10⁻⁹·²，n = 4，Q = 135 kJ/mol。地幔采用机制图中的干橄榄石位错蠕变，P 取岩压。','Stress in MPa, T in K. Illustrative quartz dislocation creep (Hirth et al., 2001) assumes fixed water fugacity of 100 MPa, giving effective A = 10⁻⁹·², n = 4 and Q = 135 kJ/mol. The mantle uses dry olivine dislocation creep from the mechanism map with lithostatic P.')}</p>
+    <p>${cite('10.1007/s005310000152','Hirth et al. (2001)')} · ${referenceLink(references.WH23,t('表 1','Table 1'))}</p>
     <p>${t('每千米取摩擦和蠕变强度的较小值。莫霍面上下分别取值，分段梯形积分。地壳脆韧转换深度取蠕变首次控制强度处，无交点显示横线。未计入应变软化、矿物混合或局部热异常。','Take the lower strength at 1 km spacing and integrate by trapezoids separately across each layer. Crustal BDT is the first creep-limited depth, or a dash when absent. No strain softening, mineral mixing or local thermal anomalies.')}</p>`;
 }
 
@@ -451,7 +479,7 @@ function page() {
   </div>`;
   $('main').innerHTML=`
     <div class="banner"><div class="wrap">
-      <div class="eyebrow"><i></i>AIMER &nbsp; / &nbsp; GEOSCIENCE</div>
+      <div class="eyebrow" lang="en"><i></i><span><b>AI</b> for <b>M</b>icrostructure <b>E</b>volution and <b>R</b>heology</span></div>
       <h1>${text.title()}</h1>
       <p>${t('探索矿物尺度的显微构造与岩石的宏观流变行为。','Explore how grain-scale fabrics relate to the flow of rocks.')}</p>
     </div></div>
@@ -475,7 +503,7 @@ function page() {
             </div>
           </div>
           <div class="figure">
-            <div class="toolbar"><div id="legend"></div>${tab==='map'?`<label class="toggle"><input type="checkbox" id="contours" ${selected().contours?'checked':''}>${t('等值线','Contours')}</label>`:''}</div>
+            <div class="toolbar"><div id="legend"></div>${tab==='map'?contourControl(selected()):''}</div>
             <div id="chart"></div><div id="hint"></div>
           </div>
           <div id="stats"></div>
@@ -487,7 +515,10 @@ function page() {
       ${tab==='vpsc'?vpscGallery(selected()):''}
       <section id="resources"><h2>${text.resources()}</h2>${resources()}</section>
     </div>`;
-  document.querySelector('footer').innerHTML=`<div class="wrap"><a href="../" target="_top">AIMER &nbsp; / &nbsp; Xiong Wang</a><a href="https://github.com/xiongwang3781/xiongwang3781.github.io/tree/main/AIMER" target="_blank" rel="noopener">GitHub ↗</a><span>${icon('lock',15)}${t('导入的数据仅在本机处理','Imported data stays on this device')}</span></div>`;
+  document.querySelector('footer').innerHTML=`<div class="wrap"><a href="../" target="_top">AIMER &nbsp; / &nbsp; Xiong Wang</a>
+    <span><em lang="fr">aimer</em> ${t('法语动词，意为“爱、喜欢”','French verb meaning “to love, to like”')}</span>
+    <a href="https://github.com/xiongwang3781/xiongwang3781.github.io/tree/main/AIMER" target="_blank" rel="noopener">GitHub ↗</a>
+    <span>${icon('lock',15)}${t('导入的数据仅在本机处理','Imported data stays on this device')}</span></div>`;
   $('language').onclick=changeLanguage;
   if(tab!=='griggs'&&!isApparatus()) { bind(); draw(); }
 }
@@ -499,11 +530,53 @@ function toolSwitcher() {
 
 
 const cite = (doi,name) => `<a href="https://doi.org/${doi}" target="_blank" rel="noopener">${name} ↗</a>`;
+const references = {
+  WH23:['10.1146/annurev-earth-031621-063756','Warren &amp; Hansen (2023)'],
+  HK03:['10.1029/138GM06','Hirth &amp; Kohlstedt (2003)'],
+  BS14:['10.1002/2014GL060607','Bruijn &amp; Skemer (2014)'],
+  RB04gss:['10.1016/j.jsg.2004.04.006','Rutter &amp; Brodie (2004)'],
+  RB04ic:['10.1016/S0191-8141(03)00096-8','Rutter &amp; Brodie (2004)'],
+  RD00:['10.1029/2000JB900223','Rybacki &amp; Dresen (2000)'],
+  BM01:['10.1029/2001JB000333','Bystricky &amp; Mackwell (2001)'],
+  T22:['10.1126/sciadv.abm1821','Tsujino et al. (2022)'],
+  Y00:['10.1016/S0031-9201(00)00135-7','Yamazaki et al. (2000)']
+};
+const mapReferences = s => ({
+  olivine:['WH23'], 'wet-olivine':[s.calibration], quartz:['RB04gss','RB04ic'], plagioclase:['RD00'],
+  clinopyroxene:['BM01'], orthopyroxene:['BS14'], bridgmanite:['T22','Y00']
+})[s.mineral].map(id=>references[id]);
+const referenceLink = ([doi,author],detail) => cite(doi,author+' · '+detail);
+
+function opxMethods(s,model) {
+  const [diff,dis] = model.laws;
+  return `<p>${cite(...references.BS14)} · ${t('表 1、式 3、5、8 及图 3','Table 1, Eqs. 3, 5, 8 and Fig. 3')} ·
+    <a href="https://espm.wustl.edu/files/2016/11/Bruijn-2014-2gm8yus.pdf" target="_blank" rel="noopener">${t('作者存档','Author copy')} ↗</a> ·
+    <a href="https://espm.wustl.edu/publications/#:~:text=Grain-size%20sensitive%20rheology%20of%20orthopyroxene" target="_blank" rel="noopener">${t('配套数据','Supporting data')} ↗</a></p>
+    <p>${t('斜方顽火辉石（En₉₁）集合体，围压 450 MPa。位错蠕变取自文中引用的 Lawlis（1998）。作者假设粒径敏感项为扩散蠕变，分别用低应力流变数据和动态重结晶粒径压差计约束它，两种估计各自独立。','Orthoenstatite aggregates (En₉₁), 450 MPa. The dislocation law is from Lawlis (1998) as reported by Bruijn &amp; Skemer. They interpret grain-size-sensitive flow as diffusion creep and infer its rate separately from low-stress experiments and a recrystallized grain-size piezometer.')}</p>
+    <p class="math">ε̇<sub>diff</sub> = C(T) σ d<sup>−p</sup> &nbsp;·&nbsp; ε̇<sub>dis</sub> = A σ<sup>n</sup> exp[−1000 H / (RT)]</p>
+    <p><b>${constraints()[s.constraint]} · ${s.T-273} °C</b> · C(T) = ${scientific(diff.C)} μmᵖ MPa⁻¹ s⁻¹ · p = ${diff.p}</p>
+    <p>A = ${scientific(dis.A)} MPa⁻ⁿ s⁻¹ · n = ${dis.n} · H = ${dis.E} kJ/mol · σ (MPa) · d (μm) · R = ${model.R} J/(mol·K)</p>
+    <p>${t('按表 1 的中心值计算，按式 8 以 μm 代入粒径，显微构造法取 p = 2.49。颜色表示主导机制，临界粒径对应两种机制等速的边界。默认虚线按原文图 3 绘制两项之和（10⁻¹² 至 10⁻⁴ s⁻¹，间隔两个数量级）。可切换为主导机制的应变率，在边界处总应变率为单项的两倍。','Calculations use central estimates from Table 1 and Eq. 8 with d in μm and p = 2.49 for the microstructural approach. Colors indicate the faster mechanism. The critical diameter marks equal rates. By default, dashed lines follow Fig. 3 and show the sum every two decades from 10⁻¹² to 10⁻⁴ s⁻¹. Switch to the dominant rate to compare. At the boundary the sum is twice the dominant rate.')}</p>
+    <p>${t('C(T) 已包含温度效应。仅使用表列的 1200、1250 °C 两组系数，沿用作者数据文件中的 1473、1523 K 近似值。1250 °C、7 MPa 时，流变学和显微构造约束的临界粒径分别约为 46 和 100 μm。','C(T) includes the temperature dependence. Only the tabulated 1200 and 1250 °C slices are available, using 1473 and 1523 K as in the authors’ data files. At 1250 °C and 7 MPa, the rheological and microstructural estimates of critical grain size are about 46 and 100 μm, respectively.')}</p>`;
+}
+
+function olivineSource(s) {
+  const source=`${cite(...mapReferences(s)[0])} · ${t('表 1','Table 1')}`;
+  if (s.mineral==='olivine') return `${source}
+    <p>${t('干橄榄石扩散项采用 HZK11，与位错调节的晶界滑移项配套。晶界滑移的活化体积按表注取位错蠕变的值。','The HZK11 dry diffusion law is paired with dislocation-accommodated grain-boundary sliding. The activation volume for sliding is assumed equal to that for dislocation creep as in the table notes.')}</p>`;
+  return `${source}
+    <p>${s.calibration==='WH23'
+      ? t('采用 ppm H/Si 两行。作者按式 5 更新了含水量标定（β = 3.5），扩散项采用新的活化体积 1.9 cm³/mol。','Uses the ppm H/Si rows. Equation 5 updates the water calibration (β = 3.5). Diffusion uses the revised activation volume of 1.9 cm³/mol.')
+      : t('采用恒定 C<sub>OH</sub> 两行。表注 c、e 的算例为 1673 K、1 GPa、1000 H/10⁶ Si、10 000 μm、0.3 MPa，扩散和位错应变率分别约为 7.8 × 10⁻¹⁵ 和 2.5 × 10⁻¹² s⁻¹。','Uses the constant C<sub>OH</sub> rows. Table notes c and e give diffusion and dislocation rates of about 7.8 × 10⁻¹⁵ and 2.5 × 10⁻¹² s⁻¹ at 1673 K, 1 GPa, 1000 H/10⁶ Si, 10 000 μm and 0.3 MPa.')}</p>
+    <p>${t('C<sub>OH</sub> 为每百万个 Si 原子对应的氢原子数。请按样品的含水量标定选用参数，切换时保留输入数值，不自动换算。勿直接输入水逸度或 H₂O 质量浓度。仅计算两项湿蠕变，低含水量下可能高估强度，未模拟干湿过渡。','C<sub>OH</sub> counts hydrogen atoms per million Si atoms. Match the calibration to your sample. Switching keeps the numeric input unchanged. Water fugacity and ppm by weight H₂O require separate conversions. These two wet terms can overestimate strength at low water content. The dry–wet transition is outside this model.')}</p>
+    <p>${t('基础实验在 1473–1573 K、围压 100–450 MPa 下进行。图中超出该范围的结果涉及外推。','The underlying experiments used 1473–1573 K and 100–450 MPa confinement. Results beyond this range involve extrapolation.')} · ${cite('10.1029/2000JB900179','Mei &amp; Kohlstedt (2000a)')} · ${cite('10.1029/2000JB900180','Mei &amp; Kohlstedt (2000b)')}</p>`;
+}
+
 function mapMethods(s) {
   if (s.mineral==='bridgmanite') {
     const {logA,H}=creep(s);
-    return `<p>${cite('10.1126/sciadv.abm1821','Tsujino et al. (2022) · '+t('式 1–2、表 S2','Eqs. 1–2, Table S2'))} ·
-      ${cite('10.1016/S0031-9201(00)00135-7','Yamazaki et al. (2000)')}</p>
+    return `<p>${referenceLink(references.T22,t('式 1–2、表 S2','Eqs. 1–2, Table S2'))} ·
+      ${cite(...references.Y00)}</p>
       <p>${t('只计算 25 GPa、1900 K。扩散项合并晶格与晶界扩散，位错项选用 D111 实验的两套拟合之一。切换应力指数时同步改变 A 和 H。','Fixed at 25 GPa and 1900 K. Lattice and grain-boundary diffusion add. The stress exponent selects one of two D111 dislocation fits, including the matching A and H.')}</p>
       <p class="math">ε̇<sub>diff</sub> = 42 σ Ω (Dₗ + π δD<sub>gb</sub> / d) / (RTd²)</p>
       <p>σ (Pa) · d (m) · Dₗ = 1.6 × 10⁻¹⁹ m²/s · δD<sub>gb</sub> = 2.0 × 10⁻²⁵ m³/s</p>
@@ -512,24 +585,28 @@ function mapMethods(s) {
       <p>σ (GPa) · n = ${s.n} · log₁₀ A = ${logA} (GPa⁻ⁿ s⁻¹) · H = ${H} kJ/mol · R = 8.314 J/(mol·K)</p>
       <p>${t('界线为两项等速处，虚线为主导机制应变率（10⁻²⁰ 至 10⁻⁴ s⁻¹，每两个数量级一条），总应变率取两项之和。低应力区为外推，未纳入纯攀移蠕变。','The boundary marks equal rates. Dashed lines mark the dominant rate every two decades from 10⁻²⁰ to 10⁻⁴ s⁻¹. The total sums both terms. Low-stress predictions extrapolate and exclude pure climb creep.')}</p>`;
   }
-  const {laws} = creep(s);
-  const ol = s.mineral==='olivine', q = s.mineral==='quartz';
-  const source = ol
-    ? t('沿用原 AIMER 干橄榄石脚本（脚本标注 Warren &amp; Hansen, 2023），三项均使用所选压力。','Original AIMER dry olivine script, attributed there to Warren &amp; Hansen (2023). All three terms use the selected pressure.')
-    : q ? `${cite('10.1016/j.jsg.2004.04.006','Rutter &amp; Brodie (2004) · '+t('粒径敏感蠕变','Grain-size-sensitive flow'))} ·
-      ${cite('10.1016/S0191-8141(03)00096-8','Rutter &amp; Brodie (2004) · '+t('晶内塑性','Intracrystalline flow'))}
+  const model = creep(s);
+  const wet = s.mineral==='wet-olivine', ol = s.mineral==='olivine'||wet, q = s.mineral==='quartz';
+  const convention = `<p>${t('颜色表示应变率最大的机制，分界线上两种机制等速。虚线为主导机制的等应变率线，总应变率按各项相加估算。','Colors show the fastest mechanism. Rates are equal on the boundary. Dashed lines give the dominant rate. The estimated total sums the component rates.')} 10⁻¹⁸ – ${model.maxContour===-9?'10⁻⁹':'10⁻³'} s⁻¹</p>`;
+  const limits = `<p>${t('图域包含实验范围外的外推值，未考虑相变、熔融或脆性破坏。','The map includes extrapolations and omits phase changes, melting and brittle failure.')}</p>`;
+  const example = wet ? t('载入 HK03 表 1 算例','Load HK03 Table 1 example') :
+    t('载入 1250 °C、7 MPa 算例','Load 1250 °C, 7 MPa example');
+  const loadExample = action('literature',example,'reset','outline');
+  if (s.mineral==='orthopyroxene') return opxMethods(s,model)+loadExample+limits;
+  const source = ol ? olivineSource(s)
+    : q ? `${referenceLink(references.RB04gss,t('粒径敏感蠕变','Grain-size-sensitive flow'))} ·
+      ${referenceLink(references.RB04ic,t('晶内塑性','Intracrystalline flow'))}
       <p>${t('两组石英集合体实验的围压均为 300 MPa，但含水条件不同。粒径敏感项固定 n = 1、p = 2，无显式水逸度项。仅晶内塑性项乘以水逸度 fH₂O，默认 300 MPa。晶内塑性实验温度为 1273–1473 K。两项并列用于比较，叠加结果未经联合标定。','Both quartz studies used 300 MPa confining pressure but different water conditions. The grain-size-sensitive fit fixes n = 1 and p = 2. Only the intracrystalline term depends explicitly on water fugacity fH₂O (default 300 MPa). The intracrystalline experiments spanned 1273–1473 K. The two laws were fitted separately and their sum has no joint calibration.')}</p>`
-    : s.mineral==='clinopyroxene' ? `${cite('10.1029/2001JB000333','Bystricky &amp; Mackwell (2001) · '+t('式 5','Eq. 5'))}
+    : s.mineral==='clinopyroxene' ? `${referenceLink(references.BM01,t('式 5','Eq. 5'))}
       <p>${t('干燥热压单斜辉石集合体（Ca₁.₀Mg₀.₈Fe₀.₂Si₂O₆），实验围压 300–430 MPa，温度 1100–1250 °C。两项采用热压样品的混合蠕变拟合，位错项 log₁₀ A = 10.8。天然粗粒样品另有拟合。此图不适用于斜方辉石。','Dry hot-pressed clinopyroxenite (Ca₁.₀Mg₀.₈Fe₀.₂Si₂O₆), 300–430 MPa confinement and 1100–1250 °C. The mixed fit uses log₁₀ A = 10.8 for dislocation creep. Natural coarse-grained samples have a distinct fit. These laws exclude orthopyroxene.')}</p>`
-    : `${cite('10.1029/2000JB900223','Rybacki &amp; Dresen (2000) · '+t('表 2','Table 2'))}
+    : `${referenceLink(references.RD00,t('表 2','Table 2'))}
       <p>${t('合成钙长石集合体，围压 300 MPa，实验温度 1140–1480 K、差应力 30–600 MPa。干、湿样含水量分别为 0.004 和 0.07 wt%，平均粒径约 2.7 和 3.4 μm。扩散蠕变取 p = 3。此端元参数不能代表所有斜长石成分。','Synthetic anorthite, 300 MPa confinement, 1140–1480 K and 30–600 MPa differential stress. Dry and wet samples contained 0.004 and 0.07 wt% water with mean sizes of 2.7 and 3.4 μm, respectively. Diffusion uses p = 3. These end-member laws do not span the plagioclase solid solution.')}</p>`;
-  return `<p>${t('颜色表示应变率最大的机制，分界线上两种机制等速。虚线为主导机制的等应变率线，总应变率按各项相加估算。','Colors show the fastest mechanism. Rates are equal on the boundary. Dashed lines give the dominant rate. The estimated total sums the component rates.')} 10⁻¹⁸ – ${ol?'10⁻⁹':'10⁻³'} s⁻¹</p>
-    <p class="math">ε̇ᵢ = Aᵢ σⁿ d⁻ᵖ ${q?'fH₂Oʳ ':''}exp[−1000 ${ol?'(E + PV)':'E'} / (RT)]</p>
-    <table><thead><tr><th>${t('机制','Mechanism')}</th><th>log₁₀ A</th><th>n</th><th>p</th><th>E</th>${ol?'<th>V</th>':q?'<th>r</th>':''}</tr></thead>
-    <tbody>${laws.map(({id,A,n,p,E,V,r})=>`<tr><td>${mechanismKey(t,id).name}</td><td>${+Math.log10(A).toFixed(6)}</td><td>${n}</td><td>${p}</td><td>${E}</td>${ol?`<td>${V}</td>`:q?`<td>${r||0}</td>`:''}</tr>`).join('')}</tbody></table>
-    <p>σ (MPa) · d (μm) · T (K) · E (kJ/mol) · ${ol?'P (GPa) · V (cm³/mol) · ':q?'fH₂O (MPa) · ':''}R = 8.314 J/(mol·K) · A (${q?'MPa⁻⁽ⁿ⁺ʳ⁾':'MPa⁻ⁿ'} μmᵖ s⁻¹)</p>
-    <div>${source}</div>
-    <p>${t('图域包含实验范围外的外推值，未考虑相变、熔融或脆性破坏。','The map includes extrapolations and omits phase changes, melting and brittle failure.')}</p>`;
+  return convention+`
+    <p class="math">ε̇ᵢ = Aᵢ σⁿ d⁻ᵖ ${wet?'C<sub>OH</sub>ʳ ':q?'fH₂Oʳ ':''}exp[−1000 ${ol?'(E + PV)':'E'} / (RT)]</p>
+    <div class="table-scroll"><table><thead><tr><th>${t('机制','Mechanism')}</th><th>${wet?'A':'log₁₀ A'}</th><th>n</th><th>p</th><th>E</th>${ol?'<th>V</th>':''}${q||wet?'<th>r</th>':''}</tr></thead>
+    <tbody>${model.laws.map(({id,A,n,p,E,V,r})=>`<tr><td>${mechanismKey(t,id).name}</td><td>${wet?A:+Math.log10(A).toFixed(6)}</td><td>${n}</td><td>${p}</td><td>${E}</td>${ol?`<td>${V}</td>`:''}${q||wet?`<td>${r||0}</td>`:''}</tr>`).join('')}</tbody></table></div>
+    <p>σ (MPa) · d (μm) · T (K) · E (kJ/mol) · ${ol?'P (GPa) · V (cm³/mol) · ':q?'fH₂O (MPa) · ':''}R = ${model.R} J/(mol·K) · A (${q?'MPa⁻⁽ⁿ⁺ʳ⁾':'MPa⁻ⁿ'} μmᵖ ${wet?'(H/10⁶ Si)⁻ʳ ':''}s⁻¹)</p>
+    <div>${source}</div>`+(wet?loadExample:'')+limits;
 }
 
 function methods() {
@@ -571,18 +648,26 @@ function draw() {
     hint=icon('point',15)+t('点击图内任意位置调整探测点','Click the map to move the probe');
     if (s.mineral!=='olivine') {
       const scope={
+        'wet-olivine':t(`${s.calibration} · 含水量按 H/10⁶ Si 输入，低含水量下慎用。`,`${s.calibration} · Enter H/10⁶ Si. Use caution at low water content.`),
+        orthopyroxene:t(`斜方顽火辉石 · 450 MPa · ${constraints()[s.constraint]}，扩散项为估算值。`,`Orthoenstatite · 450 MPa · ${constraints()[s.constraint]} estimate of diffusion creep.`),
         quartz:t('围压 300 MPa · 两组实验含水条件不同，叠加仅供比较。','300 MPa · Fits differ in water conditions. Use the sum for comparison only.'),
         plagioclase:t('围压 300 MPa · 仅限钙长石端元。','300 MPa · Anorthite end member only.'),
         clinopyroxene:t('干燥热压样品 · 实验围压 300–430 MPa。','Dry hot-pressed samples · 300–430 MPa.'),
         bridgmanite:t('25 GPa · 1900 K · 低应力区为外推。','25 GPa · 1900 K · Extrapolation at low stress.')
       }[s.mineral];
       const outside={
+        'wet-olivine':s.T<1473||s.T>1573||s.P<.1||s.P>.45,
         quartz:s.T<1273||s.T>1473,
         plagioclase:s.T<1140||s.T>1480||s.stress<30||s.stress>600,
         clinopyroxene:s.T<1373||s.T>1523
       }[s.mineral];
-      const warning=outside ? t('探测点超出实验范围。','Probe outside experimental range.') : '';
+      const warning=outside ? t('探测点超出基础实验范围。','Probe outside the original experiments.') : '';
       hint=`<span>${scope} ${warning} <a href="#methods" class="scope">${text.method()} ↓</a></span>`;
+      if (r.criticalDiameter!==undefined) {
+        const value=r.criticalDiameter;
+        const shown=value<1||value>1e4?scientific(value):pretty(value);
+        hint=`<span><strong>${t('临界粒径','Critical diameter')} ${shown} μm</strong> · σ = ${s.stress} MPa<br>${hint}</span>`;
+      }
     }
     stats=stat(t('主导机制','Dominant mechanism'),compact ? keys[r.dominant].label : labels[r.dominant])+stat(t('总应变率','Total strain rate'),scientific(r.total),'s⁻¹')+
       stat(t('主导机制占比','Dominant share'),(100*r.rates[r.dominant]/r.total).toFixed(1)+'%');
@@ -735,16 +820,40 @@ function bind() {
     number.onkeydown=e=>{if(e.key==='Enter') number.blur();};
   }
   if(tab==='map'){
+    if ($('literature')) $('literature').onclick=()=>{
+      // Preserve all imported points. Use a probe between the two Opx boundaries.
+      Object.assign(s,s.mineral==='wet-olivine'
+        ? {T:1673,P:1,COH:1000,d:10000,stress:.3,calibration:'HK03'}
+        : {T:1523,d:70,stress:7,contours:true,contourMode:'total'});
+      history.replaceState(null,'','#'+s.mineral);
+      page();
+      $('methods').open=true;
+      $('chart').scrollIntoView({block:'center'});
+    };
     $('mineral').onchange=e=>{
       states.map=maps[e.target.value];
       history.replaceState(null,'','#'+states.map.mineral);
       page();
       $('mineral').focus({preventScroll:true});
     };
-    if ($('n')) $('n').onchange=e=>{s.n=Number(e.target.value);page();};
-    if ($('water')) $('water').onchange=e=>{s.water=e.target.value;page();};
+    for (const id of ['n','water','calibration','opxT','constraint']) {
+      if (!$(id)) continue;
+      const key=id==='opxT'?'T':id;
+      $(id).onchange=e=>{
+        s[key]=typeof s[key]==='number'?Number(e.target.value):e.target.value;
+        const open=$('methods').open;
+        page();
+        $('methods').open=open;
+        $(id).focus({preventScroll:true});
+      };
+    }
     $('chart').onclick=probe;
-    $('contours').onchange=e=>{s.contours=e.target.checked; draw();};
+    if ($('contours')) $('contours').onchange=e=>{s.contours=e.target.checked; draw();};
+    if ($('contourMode')) $('contourMode').onchange=e=>{
+      s.contours=e.target.value!=='off';
+      if (s.contours) s.contourMode=e.target.value;
+      draw();
+    };
   }
   if(tab==='grains') $('sector').onchange=e=>{s.sector=Number(e.target.value);draw();};
   if(tab==='strength') $('mode').onchange=e=>{s.mode=e.target.value;draw();};
@@ -838,11 +947,15 @@ function csv(s) {
   if(tab==='map'){
     const model=creep(s);
     const rates=model.laws.map(({id})=>id+'_s-1');
-    const lines=[['source','T_K','P_GPa','diameter_um','stress_MPa',...rates,'total_s-1','dominant','mineral','water','fH2O_MPa','dislocation_n','confinement_range_MPa'].join(',')];
-    const material=s.mineral==='plagioclase'?'anorthite':s.mineral;
+    const lines=[['source','T_K','P_GPa','diameter_um','stress_MPa',...rates,'total_s-1','dominant','mineral','water','fH2O_MPa','dislocation_n','confinement_range_MPa','COH_H_per_1e6_Si','water_calibration','opx_constraint','critical_diameter_um','flow_law_doi'].join(',')];
+    const material=({plagioclase:'anorthite','wet-olivine':'olivine',orthopyroxene:'orthoenstatite'})[s.mineral]||s.mineral;
+    const water=s.water || (s.COH?'wet':['olivine','clinopyroxene','orthoenstatite'].includes(material)?'dry':'');
+    const dislN=s.n??model.laws.find(l=>l.id==='dislocation')?.n;
+    const doi=mapReferences(s).map(([doi])=>doi).join('|');
     function add(source,d,stress) {
       const r=model.at(d,stress);
-      lines.push([source,s.T,model.pressure,d,stress,...r.rates,r.total,model.laws[r.dominant].id,material,s.water||(['olivine','clinopyroxene'].includes(material)?'dry':''),s.f??'',s.n??'',material==='clinopyroxene'?'300-430':''].join(','));
+      lines.push([source,s.T,model.pressure,d,stress,...r.rates,r.total,model.laws[r.dominant].id,
+        material,water,s.f,dislN,material==='clinopyroxene'?'300-430':'',s.COH,s.calibration,s.constraint,r.criticalDiameter,doi].join(','));
     }
     add('probe',s.d,s.stress);
     for(const [d,sigma] of s.rows) add(s.example?'synthetic':'sample',d,sigma);
@@ -862,7 +975,9 @@ function csv(s) {
 function download(blob,format) {
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
-  a.download=['AIMER',tab,...(tab==='map'?[states.map.mineral,states.map.water,states.map.n&&'n'+states.map.n]:[])].filter(Boolean).join('-')+'.'+format.toLowerCase();
+  const s=states.map;
+  const suffix=tab==='map'?[s.mineral,s.water,s.n&&'n'+s.n,s.calibration,s.COH&&'H'+s.COH,s.constraint,s.constraint&&(s.T-273)+'C']:[];
+  a.download=['AIMER',tab,...suffix].filter(Boolean).join('-')+'.'+format.toLowerCase();
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 }
@@ -874,11 +989,16 @@ async function save(type) {
   const v=tab==='strength'?`${s.mode} · μ=${s.friction} · λ=${s.pore} · log ε̇=${s.exponent} · ${s.moho}/${s.base} km · ${s.tm} °C`:
     tab==='vpsc'?`${vpscPath(s.path)} · ${vpscCase(vpscData(s)[s.active][0].length===7)} · ${t('步','Step ')}${s.step} · Svm (${t('模型单位','model units')})`:
     tab==='ebsd'?`Phase ${s.phase} · ${axes[s.axis]} · n = ${(s.data||demo).phases.get(s.phase).length} · ${s.resolution} × ${s.resolution}`:
-    tab==='map'?`${s.T} K · ${s.mineral==='clinopyroxene'?'300–430 MPa':creep(s).pressure+' GPa'}${s.f?' · fH₂O = '+s.f+' MPa':''}${s.n?' · n = '+s.n:''} · d = ${s.d} μm · σ = ${s.stress} MPa`:
+    tab==='map'?`${s.T} K · ${s.mineral==='clinopyroxene'?'300–430 MPa':creep(s).pressure+' GPa'}${s.f?' · fH₂O = '+s.f+' MPa':''}${s.n?' · n = '+s.n:''}${s.COH?' · '+s.COH+' H/10⁶ Si':''}${s.constraint?' · '+constraints()[s.constraint]:''} · d = ${s.d} μm · σ = ${s.stress} MPa`:
     tab==='grains'?`n = ${(s.rows||sample).length}    Δθ = ${s.sector}°`:
     `γ = ${s.gamma}    ${t('垂直缩短','Y shortening')} = ${s.shortening}%`;
   const legend=[...$('legend').children].map((e,i)=>`<rect x="15" y="${h+68+21*i}" width="11" height="11" fill="${e.firstElementChild.style.background}"/><text x="34" y="${h+78+21*i}">${e.textContent}</text>`).join('');
-  const note=tab==='map' && s.contours?t('虚线 · 主导机制应变率 (s⁻¹)','Dashed lines · dominant rate (s⁻¹)'):'';
+  const sources=tab==='map' ? mapReferences(s) : [];
+  const note=tab==='map' ? [
+    s.contours && (s.contourMode==='total' ? t('虚线 · 总应变率 (s⁻¹)','Dashed lines · total rate (s⁻¹)') :
+      t('虚线 · 主导机制应变率 (s⁻¹)','Dashed lines · dominant rate (s⁻¹)')),
+    ...sources.map(([doi,author])=>sources.length===1?author+' · '+doi:doi)
+  ].filter(Boolean).join(' · '):'';
   const header=`<text x="14" y="23" font-weight="600" font-size="16">${text.tool()} · ${text.badge()}</text><text x="14" y="44">${v}</text>`;
   const H=h+95+$('legend').childElementCount*21;
   const outer=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${H}" viewBox="0 0 ${w} ${H}" font-family="Arial, sans-serif" font-size="13" fill="#163340"><rect width="100%" height="100%" fill="white"/>${header}<g transform="translate(0 54)">${new XMLSerializer().serializeToString(svg)}</g>${legend}<text x="14" y="${H-12}">${note}</text></svg>`;

@@ -1,7 +1,7 @@
 // Run from repository root with node --test AIMER/models.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {creep, fabric, strain, readSamples} from './models.mjs';
+import {creep, fabric, strain, readSamples, mapDefaults} from './models.mjs';
 
 const near = (value, expected) => assert.ok(Math.abs(value-expected) <= 1e-10 * (Math.abs(expected)||1), `${value} vs ${expected}`);
 
@@ -13,6 +13,76 @@ test('Reference dry olivine rates at 1223 K and 1.5 GPa, including all three reg
   assert.deepEqual([at(1,.1),probe,at(10000,100)].map(p=>p.dominant),[0,1,2]);
   const higher=creep({T:1223,P:2.5}).at(200,10);
   near(higher.rates[0]/probe.rates[0],Math.exp(-6000/(8.314*1223)));
+});
+
+test('Wet olivine reproduces the constant-content examples in HK03 Table 1, notes c and e',()=>{
+  const s={mineral:'wet-olivine',T:1673,P:1,COH:1000,calibration:'HK03'};
+  const {rates,total}=creep(s).at(10000,.3);
+  near(rates[0],7.806090169792148e-15);
+  near(rates[1],2.4748138964055293e-12);
+  assert.deepEqual(rates.map(x=>+x.toPrecision(2)),[7.8e-15,2.5e-12]);
+  near(total,rates[0]+rates[1]);
+  assert.deepEqual(creep({...s,f:5}).at(10000,.3).rates,rates);
+  for(const COH of [0,-1,NaN,Infinity,undefined]) assert.throws(()=>creep({...s,COH}),RangeError);
+  assert.throws(()=>creep({...s,calibration:'unknown'}),RangeError);
+  assert.throws(()=>creep({...s,P:-1}),RangeError);
+});
+
+test('WH23 ppm H/Si uses its own A and V and the tabulated water exponents',()=>{
+  const s={mineral:'wet-olivine',...mapDefaults['wet-olivine']};
+  const m=creep(s);
+  assert.equal(s.calibration,'WH23');
+  const {rates,criticalDiameter}=m.at(200,10);
+  near(rates[0],1.3462561962051498e-12);
+  near(rates[1],1.5653925279467125e-13);
+  near(criticalDiameter,409.76181226412155);
+  const doubled=creep({...s,COH:2*s.COH}).at(200,10);
+  near(doubled.rates[0]/rates[0],2);
+  near(doubled.rates[1]/rates[1],2**1.2);
+  const deeper=creep({...s,P:s.P+1}).at(200,10);
+  near(deeper.rates[0]/rates[0],Math.exp(-1900/(8.314*s.T)));
+  near(deeper.rates[1]/rates[1],Math.exp(-11000/(8.314*s.T)));
+  assert.equal(m.at(criticalDiameter*.99,10).dominant,0);
+  assert.equal(m.at(criticalDiameter*1.01,10).dominant,1);
+});
+
+test('Orthoenstatite reproduces Bruijn & Skemer Table 1 and the 7 MPa comparison',()=>{
+  const s={mineral:'orthopyroxene',...mapDefaults.orthopyroxene};
+  for(const [T,constraint,C,diameter] of [
+    [1473,'rheological',1.90e-6,50.481300521566666],
+    [1473,'microstructural',1.42e-6,100.27097552700053],
+    [1523,'rheological',7.00e-6,45.61181602484424],
+    [1523,'microstructural',7.11e-6,100.37091714777925]
+  ]) {
+    const m=creep({...s,T,constraint});
+    assert.equal(m.pressure,.45);
+    near(m.at(1,1).rates[0],C);
+    const point=m.at(70,7);
+    near(point.rates[1],T===1473?1.0338559615265031e-10:5.163735497325793e-10);
+    near(point.criticalDiameter,diameter);
+    const boundary=m.at(diameter,7);
+    near(boundary.rates[0],boundary.rates[1]);
+    near(boundary.total,2*point.rates[1]);
+    assert.equal(point.dominant,constraint==='rheological'?1:0);
+  }
+  assert.throws(()=>creep({...s,T:1500}),RangeError);
+  assert.throws(()=>creep({...s,constraint:'unknown'}),RangeError);
+});
+
+test('Orthoenstatite Fig. 3 contours follow the sum through both mechanism fields',()=>{
+  for (const T of [1473,1523]) for (const constraint of ['rheological','microstructural']) {
+    const {regions,at}=creep({mineral:'orthopyroxene',T,constraint});
+    const contours=regions.flatMap(r=>r.contours);
+    assert.deepEqual(contours.map(c=>c.level),[-12,-10,-8,-6,-4]);
+    for (const {level,hits} of contours) {
+      assert.ok(hits[0][0]===0 || Math.abs(hits[0][1]+1)<1e-10);
+      near(hits.at(-1)[0],4);
+      for (const [x,y] of hits) {
+        assert.ok(x>=0 && x<=4 && y>=-1 && y<=3);
+        near(at(10**x,10**y).total,10**level);
+      }
+    }
+  }
 });
 
 test('Map polygons cover the log domain and contours represent the fastest rate',()=>{
@@ -153,8 +223,13 @@ test('Dry and wet anorthite use independent calibrations and no variable pressur
 
 test('Two-mechanism maps cover the full domain and contours match the fastest rate',()=>{
   for(const config of [{mineral:'quartz',f:1},{mineral:'quartz',f:300},
+                       {mineral:'wet-olivine',COH:1,P:0,calibration:'HK03'},
+                       {mineral:'wet-olivine',COH:10000,P:6,calibration:'WH23'},
+                       {mineral:'orthopyroxene',constraint:'rheological',contourMode:'dominant'},
+                       {mineral:'orthopyroxene',constraint:'microstructural',contourMode:'dominant'},
+                       {mineral:'clinopyroxene'},
                        {mineral:'plagioclase',water:'wet'},{mineral:'plagioclase',water:'dry'}]){
-    for(const T of [800,1323,1800]){
+    for(const T of config.mineral==='orthopyroxene'?[1473,1523]:[800,1323,1800]){
       const {regions,at}=creep({...config,T});
       let area=0;
       assert.equal(regions.length,2);

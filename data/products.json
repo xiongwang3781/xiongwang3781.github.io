@@ -13,23 +13,23 @@
       "launchLabel": { "en": "Launch AIMER", "zh": "打开 AIMER" },
       "title": { "en": "AIMER · Rock Deformation Lab", "zh": "AIMER · 岩石变形实验室" },
       "summary": {
-        "en": "Compare deformation mechanisms in olivine, quartz, plagioclase, clinopyroxene and bridgmanite. Explore the internal structure of the Griggs and multi-anvil assemblies in 3D.",
-        "zh": "比较橄榄石、石英、斜长石、单斜辉石和布里奇曼石的变形机制，查看 Griggs 流变仪和大压机八面体组装件的三维结构。"
+        "en": "AI for Microstructure Evolution and Rheology. Compare deformation mechanisms in dry and wet olivine, quartz, plagioclase, clinopyroxene, orthopyroxene and bridgmanite.",
+        "zh": "AI for Microstructure Evolution and Rheology。比较干、湿橄榄石及石英、斜长石、单斜辉石、斜方辉石和布里奇曼石的变形机制。"
       },
       "highlights": {
         "en": [
           "Plot lithospheric strength profiles and simulate finite strain.",
           "Analyze EBSD scans in CTF format with PyMTEX and compare VPSC8 simulations.",
-          "Process Griggs experiments and compare stress–strain curves."
+          "Process Griggs experiments and explore Griggs and multi-anvil assemblies in 3D."
         ],
         "zh": [
           "绘制岩石圈强度剖面，模拟有限应变。",
           "用 PyMTEX 分析 CTF 格式的 EBSD 数据，对比 VPSC8 模拟结果。",
-          "处理 Griggs 实验数据，比较多组应力–应变曲线。"
+          "处理 Griggs 实验数据，查看流变仪和大压机组装件的三维模型。"
         ]
       },
       "tags": ["Rheology", "PyMTEX · EBSD", "VPSC8", "Griggs", "3D"],
-      "preview": "AIMER/preview.jpg?v=minerals1",
+      "preview": "AIMER/preview.jpg?v=hydration1",
       "appUrl": "AIMER/"
     }
   ]
