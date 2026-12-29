@@ -44,6 +44,7 @@ The original .m files are preserved for reference. They are not loaded by the la
 | Link | Input and interpretation |
 | --- | --- |
 | [Rheology](AIMER/#map) | Overlay diameter (μm) and differential stress (MPa) as `GrainSize,Stress`. For calcite use `GrainSize,EquivalentStress` in the same units. Click the map to inspect the fastest mechanism and component rates. |
+| [Flow Law](AIMER/#flow-law) | Search the parameter table, inspect an equation and its sources, or compare up to five terms. Use the parameter plot to explore stress exponent n and activation energy Q. |
 | [Rheology · finite strain](AIMER/#strain) | Vertical shortening followed by simple shear, conserving area. The animation interpolates parameters, not physical time. |
 | [Lithospheric strength](AIMER/#strength) | A two-layer teaching model with frictional failure and dislocation creep. Compare normal and reverse faulting, a prescribed geotherm, peak strength and vertically integrated strength. |
 | [Microstructures · EBSD](AIMER/#ebsd) | PyMTEX reads Oxford Instruments Channel 5 `.ctf` files only. Reconstruct grains for scans, export areas and equivalent diameters, and inspect a Cartesian axis on an upper-hemisphere equal-area projection. No symmetry expansion or ODF fitting. Limit of 25 MB and 150,000 indexed points. |
@@ -73,6 +74,53 @@ probe, samples and grid using `source`. The `flow_law_doi` column identifies
 the source or sources (separated by `|`). The grid uses 50 intervals per decade. Mineral selection keeps
 separate controls and sample overlays until reload. Deep links select a
 mineral but do not encode probe settings or uploaded data.
+
+### Flow Law
+
+The [catalogue](AIMER/#flow-law) covers the terms used in all ten mechanism maps
+and both ductile layers of the strength profile. It also includes additional
+mineral and whole-rock fits. The 107 rows cover 19 mineral and 11 rock categories,
+with 57 distinct DOI records. Alternative fits, estimates, extrapolation scenarios,
+model inputs, inversions and proxies have separate entries. The collection is
+selective. Check the linked experiments before using a fit in a model.
+
+* Compare strain rates at a common stress, or switch to temperature versus
+  flow stress at a prescribed strain rate. The plots keep each term separate.
+  Intersections indicate equal rates for a pair and do not establish dominance.
+* Select a row to see its formula, coefficient units, stress definition, recorded
+  bounds and sources. Use MPa for stress, μm for size, K for temperature, GPa for
+  pressure, kJ/mol for Q or H and cm³/mol for V. Water fugacity in MPa and OH
+  content in H per 10⁶ Si are separate variables. The prefactor A depends on these
+  units and the exponents. A missing term is distinct from a measured zero.
+* Dashed curves mark extrapolation beyond **recorded** bounds or assumed scenarios.
+  Some ranges are incomplete. Fixed-temperature fits appear as single points in
+  the temperature sweep. The Fangshan dolomite transition remains blank. The
+  n–Q plot excludes H, C(T), diffusion-coefficient and exponential formulations.
+* The [garnet amphibolite example](AIMER/#flow-law?example=amp-wang) uses
+  [Wang et al. (2023), Eq. 1](https://doi.org/10.1029/2022GL102320), a bulk
+  experimental fit. The [southern Tibet plagioclase](AIMER/#flow-law?example=wang-s1-2&view=stress)
+  and [endmember](AIMER/#flow-law?example=wang-s1-1&view=stress) examples use
+  [Wang et al. (2026)](https://doi.org/10.1130/G54469.1),
+  [supplementary Table S1, v1](https://doi.org/10.1130/GEOL.S.33006923.v1).
+  The Hbl row follows that table. The separate GRL fit has different A and Q.
+* The stress–rate view offers 106 observations at their tabulated temperatures
+  and within the visible stress range. These are comparison data from the
+  underlying studies. They do not provide an independent validation.
+
+| Example | Points | Source and treatment |
+| --- | ---: | --- |
+| [Diopside](AIMER/#flow-law?example=di-dry-dis) | 27 | [Jiang et al. (2026), Table 1](https://doi.org/10.3390/min16030232), water-saturated runs |
+| [Anhydrite](AIMER/#flow-law?example=anh) | 17 | [Dorner et al. (2014), Table 1](https://doi.org/10.5194/se-5-805-2014), converted indentation reference values |
+| [Gabbro](AIMER/#flow-law?example=gab) | 62 | [Zhou et al. (2012), Table 1](https://doi.org/10.1029/2011JB008646), time-corrected values excluding flags c, d and missing pairs |
+
+The catalogue exports filtered parameters as CSV and deduplicated references as
+RIS. The comparison exports SVG, 3× PNG and CSV including the probe, provenance,
+units, flags and visible observations. **Copy comparison link** stores the
+selection and conditions in the URL fragment. Uploaded files are excluded.
+The [equations](AIMER/flow-laws.mjs), [references](AIMER/sources.mjs),
+[observations](AIMER/flow-samples.mjs) and [plot functions](AIMER/flow-plot.mjs)
+are local ES modules. Entries checked against GeoParams.jl link to the specific
+revision and source line.
 
 ### Deformation mechanism maps
 
@@ -223,7 +271,7 @@ then `m.set_state(25e9, 1900)` and `m.molar_volume`. The site runs the
 model directly in JavaScript.
 
 Serve from the repository root as below. Optional model checks use
-`node --test AIMER/models.test.mjs` with a recent Node.js version.
+`node --test AIMER/*.test.mjs` with a recent Node.js version.
 
 ## How to Add a New Product in 2 Steps
 

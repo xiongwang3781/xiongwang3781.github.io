@@ -1,3 +1,6 @@
+import {laws, strengthQuartz} from './models.mjs?v=flow1';
+const mantleLaw=laws.find(l=>l.id==='dislocation');
+
 // Differential strength in MPa at 1 km intervals, depth in km.
 // A power law written for stress in MPa is inverted at a prescribed rate.
 export function envelope({moho,base,tm,friction,pore,exponent,mode}) {
@@ -12,7 +15,8 @@ export function envelope({moho,base,tm,friction,pore,exponent,mode}) {
     // Use both rheologies at the interface so no fictitious averaging across the jump occurs.
     const layers=z===moho?['crust','mantle']:[z<moho?'crust':'mantle'];
     for (const layer of layers) {
-      const [A,n,Q]=layer==='crust' ? [10**-11.2*100,4,135000] : [1.1e5,3.5,530000+15*lith];
+      const law=layer==='crust'?strengthQuartz:mantleLaw;
+      const A=law.A*100**(law.r??0), n=law.n, Q=law.E*1000+(law.V??0)*lith;
       const ductile=Math.exp((exponent*Math.LN10-Math.log(A)+Q/(8.314*(temp+273.15)))/n);
       const strength=Math.min(brittle,ductile);
       const previous=rows.at(-1);

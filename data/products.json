@@ -18,11 +18,13 @@
       },
       "highlights": {
         "en": [
+          "Browse cited mineral and rock parameters in Flow Law and compare creep curves.",
           "Plot lithospheric strength profiles and simulate finite strain.",
           "Analyze EBSD scans in CTF format with PyMTEX and compare VPSC8 simulations.",
           "Process Griggs experiments and explore Griggs and multi-anvil assemblies in 3D."
         ],
         "zh": [
+          "在 Flow Law 中查阅矿物与岩石的流变参数、文献，对比流动律曲线。",
           "绘制岩石圈强度剖面，模拟有限应变。",
           "用 PyMTEX 分析 CTF 格式的 EBSD 数据，对比 VPSC8 模拟结果。",
           "处理 Griggs 实验数据，查看流变仪和大压机组装件的三维模型。"

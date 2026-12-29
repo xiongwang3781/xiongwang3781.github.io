@@ -9,7 +9,7 @@ export const laws = [
 
 // Both tables use C_OH in H per 10^6 Si. WH23 updates the FTIR calibration
 // (Eq. 5) and the diffusion activation volume. Keep the two fits separate.
-const wetOlivine = {
+export const wetOlivine = {
   WH23: [
     {id:'diffusion', A:2.9e5, n:1, p:3, r:1, E:335, V:1.9},
     {id:'dislocation', A:20, n:3.5, p:0, r:1.2, E:480, V:11}
@@ -22,12 +22,14 @@ const wetOlivine = {
 
 // Rutter & Brodie (2004), JSG 26, 2011–2023 and 259–270.
 // Water fugacity (MPa) enters only the intracrystalline term.
-const quartz = [
+export const quartz = [
   {id:'gss', A:10**(-.4), n:1, p:2, E:220},
   {id:'intracrystalline', A:10**(-4.93), n:2.97, p:0, E:242, r:1}
 ];
+// Hirth et al. (2001). The strength profile fixes water fugacity at 100 MPa.
+export const strengthQuartz = {A:10**-11.2,n:4,p:0,r:1,E:135};
 // Rybacki & Dresen (2000), Table 2. Fixed confining pressure, no P·V term.
-const anorthite = {
+export const anorthite = {
   dry: [
     {id:'diffusion', A:10**12.1, n:1, p:3, E:467},
     {id:'dislocation', A:10**12.7, n:3, p:0, E:648}
@@ -39,14 +41,14 @@ const anorthite = {
 };
 
 // Bystricky & Mackwell (2001), eq. 5. Both terms are for hot-pressed Cpx.
-const clinopyroxene = [
+export const clinopyroxene = [
   {id:'diffusion', A:10**15.1, n:1, p:3, E:560},
   {id:'dislocation', A:10**10.8, n:4.7, p:0, E:760}
 ];
 
 // Water-saturated Sleaford Bay Cpx. Bürgmann & Dresen (2008), supplemental
 // Table 1, MPa/μm convention for Hier-Majumder et al. (2005) and Chen et al. (2006).
-const wetCpx = [
+export const wetCpx = [
   {id:'diffusion', A:10**6.1, n:1, p:3, r:1.4, E:340, V:14},
   {id:'dislocation', A:10**6.7, n:2.7, p:0, r:3, E:670, V:0}
 ];
@@ -54,7 +56,7 @@ export const cpxFugacity = new Map([[.15,140],[.30,280]]); // P (GPa) → fH₂O
 
 // Boneh et al. (2021), Table S1. Water is implicit in the dislocation fit.
 // These are three extrapolation scenarios, not measured activation volumes.
-function wetOpx(V) {
+export function wetOpx(V) {
   if (![10,20,30].includes(V)) throw RangeError('Wet orthopyroxene activation volume');
   return [
     {id:'diffusion', A:32, n:1, p:3, r:.7, E:200, V:14},
@@ -65,7 +67,7 @@ function wetOpx(V) {
 // Orthoenstatite, Bruijn & Skemer (2014), Table 1 and Eqs. 5, 8.
 // The tabulated C(T) already includes the Arrhenius term. As in the
 // authors' data release, use T = °C + 273 and R = 8.31446.
-function orthopyroxene(T, constraint) {
+export function orthopyroxene(T, constraint) {
   if (![1473,1523].includes(T) || !['rheological','microstructural'].includes(constraint))
     throw RangeError('Orthopyroxene calibration');
   const rheology = constraint==='rheological';
@@ -172,13 +174,13 @@ export function creep({mineral='olivine', T, P, f, water='dry', n=3, COH, opxV, 
 // Gilgannon & Herwegh (2025), Table 5 and Eqs. 6–11. d in μm, equivalent
 // stress in MPa. XMg is the molar fraction of MgCO3, not a percentage.
 export const calciteTerms = [
-  {A:3.40e7, n:1, p:3, u:.8},
-  {A:4e-8, n:7, p:3, u:-2.7},
-  {A:2.16e-8, n:7, p:0, u:-.6}
+  {A:3.40e7, n:1, p:3, u:.8, E:200},
+  {A:4e-8, n:7, p:3, u:-2.7, E:200},
+  {A:2.16e-8, n:7, p:0, u:-.6, E:200}
 ];
 function calcite(T,XMg) {
   if (!Number.isFinite(XMg) || XMg<.001 || XMg>.17) throw RangeError('Calcite Mg fraction');
-  const R=8.314, E=200; // Shared activation energy assumed in the paper.
+  const R=8.314, E=calciteTerms[0].E; // Shared activation energy assumed in the paper.
   const [diff,fine,coarse]=calciteTerms.map(({A,u})=>A*XMg**u*Math.exp(-E*1000/(R*T)));
   const {minLogStress:lo,maxLogStress:hi}=stressDomain('calcite');
   // At 30 and 200 μm we include both terms. The paper uses strict inequalities.
@@ -267,17 +269,20 @@ function opxContours([diff,dis],p,lo,hi) {
 // Tsujino et al. (2022), eqs. 1–2, D111 fits in Table S2. The diffusion
 // coefficients are for this P–T slice only. Ω approximated using the SLB 2011
 // MgSiO3 molar volume at 25 GPa and 1900 K (BurnMan 3.2.0).
+export const bridgmaniteFits = [{n:3,logA:7.1,H:385},{n:3.5,logA:8.5,H:432}];
+export const bridgmaniteDiffusion = {D:1.6e-19,deltaD:2e-25,omega:2.3306843112737527e-5};
+export function bridgmaniteAtOneMPa(d) {
+  const {D,deltaD,omega}=bridgmaniteDiffusion, m=d*1e-6;
+  return 42e6*omega/(8.314*1900*m*m)*(D+Math.PI*deltaD/m);
+}
 function bridgmanite(T,n) {
   if (T!==1900 || ![3,3.5].includes(n)) throw RangeError('Bridgmanite calibration');
   const {minLogStress:lo,maxLogStress:hi}=stressDomain('bridgmanite');
-  const [logA,H]=n===3 ? [7.1,385] : [8.5,432];
+  const {logA,H}=bridgmaniteFits.find(l=>l.n===n);
   const rt=8.314*T;
   // Rates at 1 MPa. Equations 1 and 2 use GPa and Pa respectively.
   const dis=10**(logA-3*n)*Math.exp(-1000*H/rt);
-  const diff=d=>{
-    const m=d*1e-6;
-    return 42e6*2.3306843112737527e-5/(rt*m*m)*(1.6e-19+Math.PI*2e-25/m);
-  };
+  const diff=bridgmaniteAtOneMPa;
   function at(d,stress) {
     const a=diff(d)*stress, b=dis*stress**n;
     return {rates:[a,b],total:a+b,dominant:a>=b?0:1};

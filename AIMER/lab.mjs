@@ -1,13 +1,15 @@
-import {creep, fabric, strain, mapDefaults, stressDomain, readSamples, temperatureLimits, cpxFugacity, calciteTerms} from './models.mjs?v=pyroxene1';
+import {creep, fabric, strain, mapDefaults, stressDomain, readSamples, temperatureLimits, cpxFugacity, calciteTerms} from './models.mjs?v=flow1';
 import {mechanism, distributions, deformation, pretty, scientific, mechanismKey, strengthFigure, poleFigure, vpscFigure} from './figures.mjs?v=pyroxene1';
 import {runs} from './olivine.mjs';
-import {envelope, pole, readCtf, readRun} from './research.mjs';
+import {envelope, pole, readCtf, readRun} from './research.mjs?v=flow1';
+import {sources} from './sources.mjs?v=flow1';
+import {flowBanner,mountFlow,compareMap,compareStrength,resizeComparison,restoreComparison} from './flow-ui.mjs?v=flow1';
 
 const $ = id => document.getElementById(id);
 const newMap = mineral => ({mineral, ...mapDefaults[mineral], contours:true, rows:[]});
 const maps = Object.fromEntries(Object.keys(mapDefaults).map(id=>[id,newMap(id)]));
 const defaults = {
-  map: newMap('olivine'),
+  map: newMap('olivine'), 'flow-law':{},
   grains: {bins:14, sector:10, rows:null},
   strain: {gamma:1, shortening:0, grid:10},
   strength: {moho:35, base:130, tm:600, friction:.6, pore:.4, exponent:-15, mode:'normal'},
@@ -63,7 +65,7 @@ const text = {
 };
 function toolsList(){
   return {
-    map:t('变形机制图','Mechanism map'),strain:t('有限应变模拟','Finite strain'),
+    'flow-law':'Flow Law',map:t('变形机制图','Mechanism map'),strain:t('有限应变模拟','Finite strain'),
     grains:t('粒径与取向统计','Grain size and fabric'),ebsd:t('EBSD 取向投影','EBSD pole projection'),
     vpsc:t('VPSC8 多晶模拟','VPSC8 simulation'),
     strength:t('岩石圈强度剖面','Lithospheric strength'),griggs:t('Griggs 实验','Griggs lab'),
@@ -72,6 +74,7 @@ function toolsList(){
 }
 const topics = () => [
   ['map',t('岩石流变','Rheology'),['map','strain']],
+  ['flow','Flow Law',['flow-law']],
   ['strength',t('岩石圈强度','Strength'),['strength']],
   ['grains',t('显微构造与 EBSD','Microstructures & EBSD'),['ebsd','grains']],
   ['vpsc',t('VPSC 模拟','VPSC'),['vpsc']],
@@ -79,6 +82,7 @@ const topics = () => [
   ['apparatus',t('实验装置 3D','3D apparatus'),['apparatus','anvil']]
 ];
 const paths = {
+  flow:'M3 3v18h18M6 16l15-5M6 19 19 3',
   lab:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
   book:'M12 6C9 4 6 4 2 5v14q6-2 10 0 4-2 10 0V5q-6-1-10 1v13',
   layers:'m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
@@ -480,7 +484,7 @@ function griggs() {
 function page() {
   stop();
   document.documentElement.lang=t('zh-CN','en');
-  document.title='AIMER · '+text.title();
+  document.title='AIMER · '+(tab==='flow-law'?'Flow Law':text.title());
   $('header').innerHTML=`<div class="wrap bar">
     <a class="brand" href="./"><img width="35" height="35" alt="" src="mark.svg">AIMER</a>
     <nav><a class="active" href="#lab">${t('工作台','Workspace')}</a>
@@ -494,14 +498,14 @@ function page() {
   $('main').innerHTML=`
     <div class="banner"><div class="wrap">
       <div class="eyebrow" lang="en"><i></i><span><b>AI</b> for <b>M</b>icrostructure <b>E</b>volution and <b>R</b>heology</span></div>
-      <h1>${text.title()}</h1>
-      <p>${t('探索矿物尺度的显微构造与岩石的宏观流变行为。','Explore how grain-scale fabrics relate to the flow of rocks.')}</p>
+      ${tab==='flow-law'?flowBanner(t):`<h1>${text.title()}</h1>
+      <p>${t('探索矿物尺度的显微构造与岩石的宏观流变行为。','Explore how grain-scale fabrics relate to the flow of rocks.')}</p>`}
     </div></div>
     <div class="tabbar" id="lab"><div class="wrap">
       ${topics().map(([id,name,ids])=>`<a href="#${ids[0]}" data-tab="${ids[0]}" ${ids.includes(tab)?'aria-current="page"':''}>${icon(id,20)}${name}</a>`).join('')}
     </div></div>
     <div class="wrap body">
-      ${isApparatus()?apparatus():tab==='griggs'?griggs():`<div class="workspace">
+      ${tab==='flow-law'?'<div id="flow-root"></div>':isApparatus()?apparatus():tab==='griggs'?griggs():`<div class="workspace">
         <aside>
           <div class="panel-title"><h2>${icon('settings',19)}${t('参数设置','Parameters')}</h2>${action('reset',text.reset(),'reset')}</div>
           ${toolSwitcher()}
@@ -524,7 +528,7 @@ function page() {
         </section>
       </div>
       <details id="methods" class="info"><summary>${icon('book',20)}${text.method()}${icon('down',18)}</summary>
-        <div class="prose">${methods()}</div>
+        <div class="prose">${tab==='map'||tab==='strength'?'<a id="flow-transfer" class="outline" href="#flow-law">'+icon('flow')+t('在 Flow Law 中对比这些流动律','Compare these terms in Flow Law')+' ↗</a>':''}${methods()}</div>
       </details>`}
       ${tab==='vpsc'?vpscGallery(selected()):''}
       <section id="resources"><h2>${text.resources()}</h2>${resources()}</section>
@@ -534,7 +538,9 @@ function page() {
     <a href="https://github.com/xiongwang3781/xiongwang3781.github.io/tree/main/AIMER" target="_blank" rel="noopener">GitHub ↗</a>
     <span>${icon('lock',15)}${t('导入的数据仅在本机处理','Imported data stays on this device')}</span></div>`;
   $('language').onclick=changeLanguage;
-  if(tab!=='griggs'&&!isApparatus()) { bind(); draw(); }
+  if(tab==='flow-law') mountFlow($('flow-root'),{t,icon,action,solo,notify,download,saveFigure});
+  else if(tab!=='griggs'&&!isApparatus()) { bind(); draw(); }
+  if($('flow-transfer')) $('flow-transfer').onclick=()=>tab==='map'?compareMap(selected()):compareStrength(selected());
 }
 
 function toolSwitcher() {
@@ -544,24 +550,8 @@ function toolSwitcher() {
 
 
 const cite = (doi,name) => `<a href="https://doi.org/${doi}" target="_blank" rel="noopener">${name} ↗</a>`;
-const references = {
-  WH23:['10.1146/annurev-earth-031621-063756','Warren &amp; Hansen (2023)'],
-  HK03:['10.1029/138GM06','Hirth &amp; Kohlstedt (2003)'],
-  BS14:['10.1002/2014GL060607','Bruijn &amp; Skemer (2014)'],
-  RB04gss:['10.1016/j.jsg.2004.04.006','Rutter &amp; Brodie (2004)'],
-  RB04ic:['10.1016/S0191-8141(03)00096-8','Rutter &amp; Brodie (2004)'],
-  RD00:['10.1029/2000JB900223','Rybacki &amp; Dresen (2000)'],
-  BM01:['10.1029/2001JB000333','Bystricky &amp; Mackwell (2001)'],
-  HM05:['10.1029/2004JB003414','Hier-Majumder et al. (2005)'],
-  CH06:['10.1029/2005JB003885','Chen et al. (2006)'],
-  BD08:['10.1146/annurev.earth.36.031207.124326','Bürgmann &amp; Dresen (2008)'],
-  ZH17:['10.1002/2017JB014400','Zhang et al. (2017)'],
-  ZH20:['10.1029/2019GL085895','Zhang et al. (2020)'],
-  BC21:['10.3390/min11090995','Boneh et al. (2021)'],
-  GH25:['10.5194/se-16-877-2025','Gilgannon &amp; Herwegh (2025)'],
-  T22:['10.1126/sciadv.abm1821','Tsujino et al. (2022)'],
-  Y00:['10.1016/S0031-9201(00)00135-7','Yamazaki et al. (2000)']
-};
+const references = Object.fromEntries(Object.entries(sources).map(([id,{doi,author}])=>
+  [id,[doi,author.replaceAll('&','&amp;')]]));
 const mapReferences = s => ({
   olivine:['WH23'], 'wet-olivine':[s.calibration], quartz:['RB04gss','RB04ic'], plagioclase:['RD00'],
   clinopyroxene:['BM01'], 'wet-clinopyroxene':['HM05','CH06','BD08'],
@@ -1073,13 +1063,13 @@ function csv(s) {
   return 'gamma,shortening_percent,Fxx,Fxy,Fyx,Fyy,major,minor,ratio,axis_deg\n'+
     [s.gamma,s.shortening,f.a,f.h,0,f.b,f.major,f.minor,f.ratio,f.angle].join(',');
 }
-function download(blob,format) {
+function download(blob,format,name) {
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
   const s=states.map;
   const suffix=tab==='map'?[s.mineral,s.water,s.n&&'n'+s.n,s.calibration,s.COH&&'H'+s.COH,s.constraint,
     s.constraint&&(s.T-273)+'C',s.mineral==='wet-clinopyroxene'&&s.P*1000+'MPa',s.opxV&&'V'+s.opxV,s.XMg&&'X'+s.XMg]:[];
-  a.download=['AIMER',tab,...suffix].filter(Boolean).join('-')+'.'+format.toLowerCase();
+  a.download=['AIMER',tab,...suffix,name].filter(Boolean).join('-')+'.'+format.toLowerCase();
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 }
@@ -1119,6 +1109,9 @@ async function save(type) {
   const header=`<text x="14" y="23" font-weight="600" font-size="16">${text.tool()} · ${text.badge()}</text><text x="14" y="44">${v}</text>`;
   const H=h+95+$('legend').childElementCount*21;
   const outer=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${H}" viewBox="0 0 ${w} ${H}" font-family="Arial, sans-serif" font-size="13" fill="#163340"><rect width="100%" height="100%" fill="white"/>${header}<g transform="translate(0 54)">${new XMLSerializer().serializeToString(svg)}</g>${legend}<text x="14" y="${H-12}">${note}</text></svg>`;
+  return saveFigure(outer,type);
+}
+async function saveFigure(outer,type) {
   const blob=new Blob([outer],{type:'image/svg+xml;charset=utf-8'});
   if(type==='SVG')return download(blob,type);
   const img=new Image();
@@ -1126,8 +1119,8 @@ async function save(type) {
   try {
     await img.decode();
     const canvas=document.createElement('canvas');
-    canvas.width=w*3; canvas.height=H*3;
-    canvas.getContext('2d').drawImage(img,0,0,w*3,H*3);
+    canvas.width=img.naturalWidth*3; canvas.height=img.naturalHeight*3;
+    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
     download(await new Promise(resolve=>canvas.toBlob(resolve)),type);
   } finally {URL.revokeObjectURL(img.src);}
 }
@@ -1139,7 +1132,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('export')) $('export').open=false;});
 for(const modal of document.querySelectorAll('dialog'))modal.addEventListener('close',()=>modal.replaceChildren());
 function navigate() {
-  const id=location.hash.slice(1);
+  const hash=location.hash.slice(1),shared=hash.startsWith('flow-law?');
+  const id=shared?'flow-law':hash;
   const switchTool=tabs.includes(id)||mineralRoute(id);
   if (mineralRoute(id) && (tab!=='map' || states.map!==maps[id])) {
     stop();
@@ -1147,7 +1141,9 @@ function navigate() {
     tab='map';
     page();
   } else if(tabs.includes(id)) {
-    if(tab!==id){stop();tab=id;page();}
+    if(shared && !restoreComparison(hash.slice('flow-law?'.length)))
+      notify(t('对比链接无效，已保留当前选择。','Invalid comparison link. Current selection retained.'));
+    if(tab!==id||shared){stop();tab=id;page();}
   } else if (id==='methods' && $('methods')) {
     $('methods').open=true;
     $('methods').scrollIntoView();
@@ -1158,6 +1154,6 @@ function navigate() {
   if(switchTool && $('lab').getBoundingClientRect().top<0) $('lab').scrollIntoView();
 }
 window.addEventListener('hashchange',navigate);
-screenSize.addEventListener('change',()=>{if(tab!=='griggs'&&!isApparatus())draw();});
-page();
+screenSize.addEventListener('change',()=>{if(tab==='flow-law')resizeComparison();else if(tab!=='griggs'&&!isApparatus())draw();});
+if(!initialHash.startsWith('flow-law?')) page();
 navigate();
