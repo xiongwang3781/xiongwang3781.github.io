@@ -13,8 +13,8 @@
       "launchLabel": { "en": "Launch AIMER", "zh": "打开 AIMER" },
       "title": { "en": "AIMER · Rock Deformation Lab", "zh": "AIMER · 岩石变形实验室" },
       "summary": {
-        "en": "AI for Microstructure Evolution and Rheology. Compare deformation mechanisms in dry and wet olivine, quartz, plagioclase, clinopyroxene, orthopyroxene and bridgmanite.",
-        "zh": "AI for Microstructure Evolution and Rheology。比较干、湿橄榄石及石英、斜长石、单斜辉石、斜方辉石和布里奇曼石的变形机制。"
+        "en": "AI for Microstructure Evolution and Rheology. Compare dry and wet olivine, clinopyroxene and orthopyroxene. Explore deformation mechanisms in calcite, quartz, plagioclase and bridgmanite.",
+        "zh": "AI for Microstructure Evolution and Rheology。比较橄榄石、单斜辉石和斜方辉石在干、湿条件下的变形机制，探索方解石、石英、斜长石和布里奇曼石的流变行为。"
       },
       "highlights": {
         "en": [

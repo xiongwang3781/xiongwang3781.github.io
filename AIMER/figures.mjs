@@ -40,7 +40,7 @@ export function mechanism(s, model, t, compact, mineralLabel) {
       const [[xa,ya]] = hits, [xb,yb]=hits.at(-1);
       plot += `<polyline stroke="#294b54" stroke-dasharray="5 4" opacity=".58" points="${hits.map(([u,v])=>[x(u),y(v)]).join(' ')}"/>`;
       // Label both ends of the composite contour family, with fewer ticks on mobile.
-      if (i===0 && (!compact || level%4===0) && Math.min(ya,yb)<minLogStress+.01 && Math.abs(xa-xb)>.08) {
+      if ((i===0 || model.cutoffs) && (!compact || level%4===0) && Math.min(ya,yb)<minLogStress+.01 && Math.abs(xa-xb)>.08) {
         const xx = x(ya<yb?xa:xb);
         if (xx>left+20 && xx<left+w-14) labels.push(label(xx-4,top+h-11,'10'+sup(level),compact?10:12,
           'stroke="#abded4" stroke-width="4" paint-order="stroke"'));
@@ -54,6 +54,13 @@ export function mechanism(s, model, t, compact, mineralLabel) {
       }
     });
     // Place names inside the region even when the P–T slice changes topology.
+    if (model.cutoffs) {
+      // The composite calcite law has two discrete switches and nonconvex fields.
+      const txt=key.label;
+      labels.push(label(left+w*(i ? .74 : .18),top+h*(i ? .22 : .84),txt,compact?14:17,
+        `font-weight="600" stroke="${key.halo}" stroke-width="5" paint-order="stroke"`));
+      return;
+    }
     const [cx,cy] = s.mineral==='bridgmanite'
       ? [left+w*(i ? .68 : .25),top+h*(i ? .21 : .76)]
       : [0,1].map(k => points.reduce((sum,p)=>sum+p[k],0)/points.length);
@@ -86,8 +93,13 @@ export function mechanism(s, model, t, compact, mineralLabel) {
     if (j!==minLogStress && j!==maxLogStress) plot += line(left,yy,left+w,yy,'#ffffffaa');
     plot += label(left-10,yy+5,j<-1?'10'+sup(j):10**j,compact?13:14,'text-anchor="end"');
   }
+  for (const d of model.cutoffs||[]) {
+    plot+=line(px(d),top,px(d),top+h,'#8b531a',1.5,'stroke-dasharray="7 3 1 3"');
+    labels.push(label(px(d),top+15,d,compact?11:13,'stroke="#fff6df" stroke-width="4" paint-order="stroke"','#794611'));
+  }
+  const ylabel=s.mineral==='calcite'?t('等效应力 σ (MPa)','Equivalent stress σ (MPa)'):t('差应力 σ (MPa)','Differential stress σ (MPa)');
   plot += labels.join('')+label(left+w/2,top+h+46,t('晶粒直径 d (μm)','Grain diameter d (μm)'),15)+
-    label(0,0,t('差应力 σ (MPa)','Differential stress σ (MPa)'),15,`transform="translate(16 ${top+h/2}) rotate(-90)"`);
+    label(0,0,ylabel,15,`transform="translate(16 ${top+h/2}) rotate(-90)"`);
   plot += `<rect id="plot" x="${left}" y="${top}" width="${w}" height="${h}" stroke="#395761" stroke-width="1.3"/>`;
   plot += s.rows.map(([d,sigma]) => `<circle cx="${px(d)}" cy="${py(sigma)}" r="3.8" fill="#b73b34" stroke="white"/>`).join('');
   const xx=px(s.d), yy=py(s.stress);

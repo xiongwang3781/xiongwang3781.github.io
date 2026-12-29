@@ -114,6 +114,8 @@ small {font-size:14px;font-weight:500}
 .prose {padding:0 24px 20px;line-height:1.8;color:#36505c;overflow:auto}
 .prose p {margin:10px 0}
 .prose .outline {margin:14px 0}
+.comparison {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.comparison .outline {margin:0}
 .table-scroll {overflow:auto}
 .table-scroll table {white-space:nowrap}
 .math {font:18px/1.6 Georgia,serif;color:var(--teal)}
@@ -296,13 +298,14 @@ label:has(+#simfile:focus-visible) {outline:3px solid #d18a3b}
 
 .mineral {grid-column:1/-1;display:flex;align-items:center;gap:12px;margin-bottom:18px}
 .mineral label,.water label {font-size:14px;font-weight:550}
-.mineral select {flex:1;margin:0;font-size:14px}
+.mineral select {flex:1;min-width:0;margin:0;font-size:14px}
 .water,.fixed {margin-bottom:18px}
 .fixed {padding:12px;background:#f3f8f8;border-radius:8px;font-size:14px}
 .water {min-width:0}
 .water select {font-size:14px;margin-bottom:0}
 .input:has(#COH) {white-space:nowrap}
 .input #COH {min-width:0;width:55px}
+.input #XMg {width:76px}
 #hint strong {font-weight:600;color:var(--teal);font-size:13px}
 .prose a,.scope {color:var(--teal);text-decoration:underline;text-underline-offset:3px}
 #hint {line-height:1.7;text-align:center}
@@ -319,7 +322,7 @@ label:has(+#simfile:focus-visible) {outline:3px solid #d18a3b}
   .water:has(#calibration),.control:has(#COH) {grid-column:1/-1}
   .control:has(#COH) {grid-template-columns:1fr auto}
   .input #COH {text-align:right}
-  .water:has(#constraint) select {padding-left:6px;padding-right:22px;background-position:right 4px center;font-size:13px}
+  .water:has(#constraint,#cpxP,#opxV) select {padding-left:6px;padding-right:22px;background-position:right 4px center;font-size:13px}
   .water:has(#opxT) label,.water:has(#constraint) label {font-size:13px}
   .viewer .panel-title {flex-direction:column;align-items:stretch;padding-bottom:12px}
   .viewer .switcher {max-width:none;margin-bottom:4px}
@@ -333,5 +336,6 @@ label:has(+#simfile:focus-visible) {outline:3px solid #d18a3b}
   #stats:has(.rates) small {font-size:12px}
 }
 @media(max-width:360px) {
+  .water:has(#cpxP,#opxV) select {font-size:12px;padding-left:4px}
   :lang(en) .water:has(#constraint) select {font-size:12px;padding-left:4px}
 }

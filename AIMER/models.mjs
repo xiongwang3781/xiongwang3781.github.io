@@ -44,6 +44,24 @@ const clinopyroxene = [
   {id:'dislocation', A:10**10.8, n:4.7, p:0, E:760}
 ];
 
+// Water-saturated Sleaford Bay Cpx. Bürgmann & Dresen (2008), supplemental
+// Table 1, MPa/μm convention for Hier-Majumder et al. (2005) and Chen et al. (2006).
+const wetCpx = [
+  {id:'diffusion', A:10**6.1, n:1, p:3, r:1.4, E:340, V:14},
+  {id:'dislocation', A:10**6.7, n:2.7, p:0, r:3, E:670, V:0}
+];
+export const cpxFugacity = new Map([[.15,140],[.30,280]]); // P (GPa) → fH₂O (MPa)
+
+// Boneh et al. (2021), Table S1. Water is implicit in the dislocation fit.
+// These are three extrapolation scenarios, not measured activation volumes.
+function wetOpx(V) {
+  if (![10,20,30].includes(V)) throw RangeError('Wet orthopyroxene activation volume');
+  return [
+    {id:'diffusion', A:32, n:1, p:3, r:.7, E:200, V:14},
+    {id:'dislocation', A:9.97e10, n:3, p:0, r:0, E:603-.3*V, V}
+  ];
+}
+
 // Orthoenstatite, Bruijn & Skemer (2014), Table 1 and Eqs. 5, 8.
 // The tabulated C(T) already includes the Arrhenius term. As in the
 // authors' data release, use T = °C + 273 and R = 8.31446.
@@ -64,8 +82,16 @@ export const mapDefaults = {
   quartz: {T:1323, f:300, d:5, stress:10},
   plagioclase: {T:1323, water:'dry', d:3, stress:100},
   clinopyroxene: {T:1473, d:8, stress:100},
+  'wet-clinopyroxene': {T:1400, P:.3, d:30, stress:100},
   orthopyroxene: {T:1523, d:70, stress:7, constraint:'rheological', contourMode:'total'},
+  'wet-orthopyroxene': {T:1593.15, opxV:20, d:20, stress:80},
+  calcite: {T:1073, XMg:.00925, d:50, stress:15},
   bridgmanite: {T:1900, n:3, d:3000, stress:.1}
+};
+
+export const temperatureLimits = {
+  'wet-clinopyroxene':[1373,1421], // intersection of both experimental intervals
+  calcite:[673,1108] // Fig. 5 illustration to the hottest Carrara run in the supplement
 };
 
 export function stressDomain(mineral) {
@@ -73,19 +99,40 @@ export function stressDomain(mineral) {
   return {minLogStress:-1, maxLogStress:mineral==='olivine'?2:3};
 }
 
-export function creep({mineral='olivine', T, P, f=300, water='dry', n=3, COH,
+export function creep({mineral='olivine', T, P, f, water='dry', n=3, COH, opxV, XMg,
                        calibration='WH23', constraint='rheological', contourMode}) {
   if (mineral==='bridgmanite') return bridgmanite(T,n);
+  const bounds=temperatureLimits[mineral];
+  if (!Number.isFinite(T) || T<=0 || (bounds && (T<bounds[0] || T>bounds[1])))
+    throw RangeError('Invalid temperature');
+  if (mineral==='calcite') return calcite(T,XMg);
   const wet = mineral==='wet-olivine', opx = mineral==='orthopyroxene';
+  const hydrousCpx = mineral==='wet-clinopyroxene', hydrousOpx = mineral==='wet-orthopyroxene';
   const totalContours = opx && contourMode!=='dominant';
   const olivine = mineral==='olivine' || wet;
-  const set = opx ? orthopyroxene(T,constraint) : {
+  let pressure=olivine ? P : opx ? .45 : mineral==='clinopyroxene' ? null : .3;
+  let fugacity=mineral==='quartz' ? (f??300) : undefined;
+  let set = {
     olivine:laws, 'wet-olivine':wetOlivine[calibration], quartz, clinopyroxene, plagioclase:anorthite[water]
   }[mineral];
-  const hydration = wet ? COH : mineral==='quartz' ? f : 1;
-  if (!Array.isArray(set) || !Number.isFinite(T) || T<=0 || !Number.isFinite(hydration) || hydration<=0 ||
+  if (opx) set=orthopyroxene(T,constraint);
+  if (hydrousCpx) {
+    if (!cpxFugacity.has(P)) throw RangeError('Wet clinopyroxene confinement');
+    set=wetCpx;
+    pressure=P;
+    fugacity=cpxFugacity.get(P);
+  }
+  if (hydrousOpx) {
+    if (T!==1593.15 || (P!==undefined && P!==4.6)) throw RangeError('Wet orthopyroxene P–T slice');
+    set=wetOpx(opxV);
+    pressure=4.6;
+    fugacity=100e3; // 100 GPa in Table S1. Zhang et al. (2017), Eq. 2 needs MPa.
+  }
+  if ((hydrousCpx||hydrousOpx) && f!==undefined && f!==fugacity)
+    throw RangeError('Fugacity does not match pressure');
+  const hydration = wet ? COH : (fugacity??1);
+  if (!Array.isArray(set) || !Number.isFinite(hydration) || hydration<=0 ||
       (olivine && (!Number.isFinite(P) || P<0))) throw RangeError('Invalid creep conditions');
-  const pressure = olivine ? P : opx ? .45 : mineral==='clinopyroxene' ? null : .3;
   const R = opx ? 8.31446 : 8.314;
   const {minLogStress,maxLogStress} = stressDomain(mineral);
   const maxContour = mineral==='olivine' ? -9 : -3;
@@ -100,7 +147,8 @@ export function creep({mineral='olivine', T, P, f=300, water='dry', n=3, COH,
     const rates = planes.map(f => 10 ** f(point));
     const result = {rates, total: rates.reduce((a,b) => a+b), dominant: rates.indexOf(Math.max(...rates))};
     // At the current stress, solve for d where the two power laws are equal.
-    if (wet || opx) result.criticalDiameter = d * (rates[0]/rates[1])**(1/set[0].p);
+    if (wet || opx || hydrousCpx || hydrousOpx)
+      result.criticalDiameter = d * (rates[0]/rates[1])**(1/set[0].p);
     return result;
   }
   // Clip the viewing rectangle to where this mechanism is faster than every other mechanism.
@@ -118,7 +166,80 @@ export function creep({mineral='olivine', T, P, f=300, water='dry', n=3, COH,
   });
   // Draw the continuous total-rate curves after both fields have been filled.
   if (totalContours) regions[1].contours = opxContours(planes,set[0].p,minLogStress,maxLogStress);
-  return {at, regions, laws:set, pressure, minLogStress, maxLogStress, maxContour, R};
+  return {at, regions, laws:set, pressure, fugacity, minLogStress, maxLogStress, maxContour, R};
+}
+
+// Gilgannon & Herwegh (2025), Table 5 and Eqs. 6–11. d in μm, equivalent
+// stress in MPa. XMg is the molar fraction of MgCO3, not a percentage.
+export const calciteTerms = [
+  {A:3.40e7, n:1, p:3, u:.8},
+  {A:4e-8, n:7, p:3, u:-2.7},
+  {A:2.16e-8, n:7, p:0, u:-.6}
+];
+function calcite(T,XMg) {
+  if (!Number.isFinite(XMg) || XMg<.001 || XMg>.17) throw RangeError('Calcite Mg fraction');
+  const R=8.314, E=200; // Shared activation energy assumed in the paper.
+  const [diff,fine,coarse]=calciteTerms.map(({A,u})=>A*XMg**u*Math.exp(-E*1000/(R*T)));
+  const {minLogStress:lo,maxLogStress:hi}=stressDomain('calcite');
+  // At 30 and 200 μm we include both terms. The paper uses strict inequalities.
+  function at(d,s) {
+    const diffusion=diff*s/d**3;
+    const fineRate=d<=200 ? fine*s**7/d**3 : 0;
+    const coarseRate=d>=30 ? coarse*s**7 : 0;
+    const dislocation=fineRate+coarseRate;
+    return {rates:[diffusion,dislocation],fineRate,coarseRate,total:diffusion+dislocation,
+            dominant:diffusion>=dislocation?0:1,criticalStress:s*(diffusion/dislocation)**(1/6)};
+  }
+  // The equal-rate stress is independent of T because all three terms share E.
+  // Keep separate polylines at the two model cutoffs. Do not interpolate
+  // through the jumps caused by adding/removing dislocation terms.
+  const cutoffs=[30,200], edges=[1,...cutoffs,10000].map(Math.log10);
+  const boundary=[], contours=[];
+  for(let band=0;band<3;band++){
+    const a=edges[band], b=edges[band+1];
+    function terms(x) {
+      const ld=Math.log10(diff)-3*x;
+      const ls=Math.log10((band<2?fine*10**(-3*x):0)+(band>0?coarse:0));
+      return {x,ld,ls};
+    }
+    // Only the middle band has curvature in log space. In the outer
+    // bands the endpoints and the exact mechanism crossover suffice.
+    const count=band===1?128:1;
+    const nodes=Array.from({length:count+1},(_,i)=>terms(a+(b-a)*i/count));
+    function solve(increasing) {
+      let left=a,right=b;
+      for(let i=0;i<44;i++){
+        const mid=(left+right)/2;
+        if(increasing(terms(mid))<0) left=mid; else right=mid;
+      }
+      return (left+right)/2;
+    }
+    const points=[...nodes];
+    for(let level=-18;level<=-3;level++){
+      // Use the lower of the two stresses at the requested rate. Insert
+      // the corner where they cross in both the contour and the boundary.
+      const line=({ld,ls})=>Math.min(level-ld,(level-ls)/7);
+      if (line(nodes[0])>=hi || line(nodes.at(-1))<=lo) continue;
+      const change=({ld,ls})=>(level-ld)-(level-ls)/7;
+      const hits=nodes.map(node=>[node.x,line(node)]);
+      if (change(nodes[0])<0 && change(nodes.at(-1))>0) {
+        const cross=terms(solve(change));
+        points.push(cross);
+        hits.push([cross.x,line(cross)]);
+      }
+      if (line(nodes[0])<lo) hits.push([solve(node=>line(node)-lo),lo]);
+      if (line(nodes.at(-1))>hi) hits.push([solve(node=>line(node)-hi),hi]);
+      const visible=hits.filter(([,y])=>y>=lo && y<=hi).sort(([x],[u])=>x-u);
+      if (visible.length>=2) contours.push({level,hits:visible});
+    }
+    for (const {x,ld,ls} of points.sort((u,v)=>u.x-v.x)) boundary.push([x,(ld-ls)/6]);
+  }
+  const regions=[
+    {id:'diffusion',polygon:[[0,lo],[4,lo],...boundary.slice().reverse()],contours:[]},
+    {id:'dislocation',polygon:[...boundary,[4,hi],[0,hi]],contours}
+  ];
+  return {at,regions,laws:regions.map(({id},i)=>({id,n:calciteTerms[i].n})),pressure:null,cutoffs,R,E,
+          minLogStress:lo,maxLogStress:hi,maxContour:-3};
 }
 
 // Bruijn & Skemer (2014), Fig. 3. At fixed d the sum increases strictly
@@ -228,7 +349,8 @@ export function readSamples(text, kind, mineral='olivine') {
         const names = parts.map(s => s.toLowerCase().replace(/[ ()_\[\]]/g,'').replace(/[μµ]/g,'u'));
         columns = [
           names.findIndex(s => /^(grainsize|diameter|size|d|粒径|粒度)(um)?$/.test(s)),
-          names.findIndex(s => (map ? /^(stress|differentialstress|sigma|差应力|应力)(mpa)?$/ : /^(angle|orientation|azimuth|角度|取向)(deg|°|度)?$/).test(s))
+          names.findIndex(s => (map ? mineral==='calcite' ? /^(stress|equivalentstress|sigma|等效应力|应力)(mpa)?$/ :
+            /^(stress|differentialstress|sigma|差应力|应力)(mpa)?$/ : /^(angle|orientation|azimuth|角度|取向)(deg|°|度)?$/).test(s))
         ];
         if (columns.includes(-1)) throw Error('header');
         continue;

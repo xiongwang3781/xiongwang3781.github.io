@@ -43,7 +43,7 @@ The original .m files are preserved for reference. They are not loaded by the la
 
 | Link | Input and interpretation |
 | --- | --- |
-| [Rheology](AIMER/#map) | Choose a mineral, then overlay grain diameter (μm) and differential stress (MPa) as `GrainSize,Stress`. Click the map to inspect the fastest mechanism and component rates. |
+| [Rheology](AIMER/#map) | Overlay diameter (μm) and differential stress (MPa) as `GrainSize,Stress`. For calcite use `GrainSize,EquivalentStress` in the same units. Click the map to inspect the fastest mechanism and component rates. |
 | [Rheology · finite strain](AIMER/#strain) | Vertical shortening followed by simple shear, conserving area. The animation interpolates parameters, not physical time. |
 | [Lithospheric strength](AIMER/#strength) | A two-layer teaching model with frictional failure and dislocation creep. Compare normal and reverse faulting, a prescribed geotherm, peak strength and vertically integrated strength. |
 | [Microstructures · EBSD](AIMER/#ebsd) | PyMTEX reads Oxford Instruments Channel 5 `.ctf` files only. Reconstruct grains for scans, export areas and equivalent diameters, and inspect a Cartesian axis on an upper-hemisphere equal-area projection. No symmetry expansion or ODF fitting. Limit of 25 MB and 150,000 indexed points. |
@@ -76,9 +76,10 @@ mineral but do not encode probe settings or uploaded data.
 
 ### Deformation mechanism maps
 
-All maps use 1–10,000 μm grain diameters. Boundaries mark equality of the
-fastest component rates. Dashed contours show the dominant rate except on
-the orthopyroxene map, where the total rate is the default.
+All maps use 1–10,000 μm grain diameters. Mechanism boundaries mark equality
+of the fastest rates. The brown vertical lines on the calcite map mark changes
+of equation. Dashed contours show the dominant rate except on the dry
+orthopyroxene map, where the total rate is the default.
 The probe also reports their estimated sum. The plot domains include
 extrapolations. They omit melting, brittle failure and phase transitions.
 
@@ -89,10 +90,82 @@ extrapolations. They omit melting, brittle failure and phase transitions.
 | [Quartz](AIMER/#quartz) | Rutter & Brodie (2004), [grain-size-sensitive](https://doi.org/10.1016/j.jsg.2004.04.006) and [intracrystalline](https://doi.org/10.1016/S0191-8141%2803%2900096-8) fits at 300 MPa confinement. The fits differ in water conditions. Only the latter contains an explicit fugacity factor. Their sum is illustrative. |
 | [Plagioclase](AIMER/#plagioclase) | Dry or wet synthetic anorthite at 300 MPa. [Rybacki & Dresen (2000)](https://doi.org/10.1029/2000JB900223), Table 2. |
 | [Dry clinopyroxene](AIMER/#clinopyroxene) | [Bystricky & Mackwell (2001)](https://doi.org/10.1029/2001JB000333), Eq. 5, hot-pressed aggregate, both terms. The 300–430 MPa pressure range is recorded separately from the empty fixed-pressure field. |
-| [Orthopyroxene](AIMER/#orthopyroxene) | Orthoenstatite, 450 MPa at 1200 or 1250 °C. [Bruijn & Skemer (2014)](https://doi.org/10.1002/2014GL060607), Table 1, Eqs. 3, 5, 8 and Fig. 3. The two inferred diffusion laws give alternative boundaries. |
+| [Wet clinopyroxene](AIMER/#wet-clinopyroxene) | Water-saturated clinopyroxenite. [Hier-Majumder et al. (2005)](https://doi.org/10.1029/2004JB003414) for diffusion and [Chen et al. (2006)](https://doi.org/10.1029/2005JB003885) for dislocation creep. Coefficients from [Bürgmann & Dresen (2008)](https://doi.org/10.1146/annurev.earth.36.031207.124326), [Supplemental Table 1](https://www.annualreviews.org/deliver/fulltext/ea/36/1/ea.36.burgmann.all.pdf?itemId=/content/suppdata/10.1146/annurev.earth.36.031207.124326/1). |
+| [Dry orthopyroxene](AIMER/#orthopyroxene) | Orthoenstatite, 450 MPa at 1200 or 1250 °C. [Bruijn & Skemer (2014)](https://doi.org/10.1002/2014GL060607), Table 1, Eqs. 3, 5, 8 and Fig. 3. The two inferred diffusion laws give alternative boundaries. |
+| [Wet orthopyroxene](AIMER/#wet-orthopyroxene) | Hydrous enstatite. [Zhang et al. (2017)](https://doi.org/10.1002/2017JB014400) for diffusion and [Zhang et al. (2020)](https://doi.org/10.1029/2019GL085895) for dislocation creep. The extrapolation follows [Boneh et al. (2021)](https://doi.org/10.3390/min11090995), Fig. 11 and [Table S1](https://www.mdpi.com/2075-163X/11/9/995/s1). |
+| [Calcite](AIMER/#calcite) | [Gilgannon & Herwegh (2025)](https://doi.org/10.5194/se-16-877-2025), Tables 4–5 and Eqs. 6–11. Compare composition-dependent diffusion and dislocation creep with two points from the [experimental compilation](https://doi.org/10.5194/se-16-877-2025-supplement). |
 | [Bridgmanite](AIMER/#bridgmanite) | 25 GPa, 1900 K only. [Tsujino et al. (2022)](https://doi.org/10.1126/sciadv.abm1821), Eqs. 1–2 and Table S2, D111 fits with n = 3 or 3.5. Diffusion combines lattice and grain-boundary terms using [Yamazaki et al. (2000)](https://doi.org/10.1016/S0031-9201%2800%2900135-7). Low-stress rates are extrapolations. |
 
-#### Reproducing the wet olivine and orthopyroxene maps
+#### Reproducing the wet pyroxene maps
+
+Each term is ε̇ = A σⁿ d⁻ᵖ fʳ exp[−1000 (E + PV)/(RT)] in s⁻¹. Use differential
+stress σ and water fugacity f in MPa, diameter d in μm, pressure P in GPa,
+temperature T in K, activation energy E in kJ/mol and V in cm³/mol.
+R = 8.314 J/(mol·K). The units of A are MPa⁻⁽ⁿ⁺ʳ⁾ μmᵖ s⁻¹.
+
+| Material and mechanism | A | n | p | r | E | V |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Wet clinopyroxene, diffusion | 10<sup>6.1</sup> | 1 | 3 | 1.4 | 340 | 14 |
+| Wet clinopyroxene, dislocation | 10<sup>6.7</sup> | 2.7 | 0 | 3 | 670 | 0 |
+| Wet orthopyroxene, diffusion | 32 | 1 | 3 | 0.7 | 200 | 14 |
+| Wet orthopyroxene, dislocation | 9.97 × 10¹⁰ | 3 | 0 | 0 | 600 / 597 / 594 | 10 / 20 / 30 |
+
+For Sleaford Bay clinopyroxenite, the two fits are independent. The table
+uses the rounded log₁₀ A values from the compilation. Keep T within the
+overlap of the diffusion (1321–1421 K) and dislocation (1373–1473 K)
+experiments. The latter covered 34–261 MPa differential stress. Select
+the paired confinement and fugacity values (150, 140) or (300, 280) MPa.
+At 1400 K and 100 MPa differential stress, the two pairs predict critical
+diameters of 39.83 and 25.92 μm, respectively.
+
+For orthopyroxene, the calculated slice follows sample H69-15F at 4.6 GPa
+and 1320 °C (1593.15 K). The diffusion experiments covered 3.8–6.3 GPa
+and 1323–1573 K. The dislocation experiments covered 0.3 GPa and
+1373–1473 K. Both terms extrapolate in temperature and the dislocation
+term extrapolates in pressure. Table S1 estimates f ≈ 100 GPa for diffusion,
+entered as 100,000 MPa. The dislocation prefactor already accounts for
+water. Keep the three assumed V values paired with their respective E
+values. The initial V = 20 is the middle scenario. At 80 MPa and 20 μm,
+diffusion gives 2.17 × 10⁻⁶ s⁻¹. The three dislocation rates are
+3.36 × 10⁻⁵, 1.31 × 10⁻⁶ and 5.09 × 10⁻⁸ s⁻¹. The CSV includes
+`assumed_Vdis_cm3_mol`, `fH2O_MPa`, `model_scope` and `critical_diameter_um`.
+
+#### Reproducing the calcite map
+
+The equivalent strain rate for each term is
+ε̇ = A (σ<sub>eq</sub> / 1 MPa)ⁿ (d / 1 μm)⁻ᵖ Xᵘ exp[−200000/(RT)].
+Use the MgCO₃ mole fraction X, e.g. 0.01 for 1 mol%. For torsion,
+σ<sub>eq</sub> = √3 |τ| and ε̇<sub>eq</sub> = |γ̇| / √3. The equivalent stress
+in axisymmetric compression is the magnitude of the differential stress.
+
+| Term | A (s⁻¹) | n | p | u | Active diameter (μm) |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Diffusion | 3.40 × 10⁷ | 1 | 3 | 0.8 | All |
+| Fine dislocation | 4.00 × 10⁻⁸ | 7 | 3 | −2.7 | d ≤ 200 |
+| Coarse dislocation | 2.16 × 10⁻⁸ | 7 | 0 | −0.6 | d ≥ 30 |
+
+The paper leaves the exact cutoffs open. AIMER includes both dislocation
+terms at 30 and 200 μm. Their sum determines the dislocation field and
+the CSV also records each term separately. The critical stress is where
+this sum equals diffusion. All terms share an assumed Q = 200 kJ/mol,
+so changing temperature alone changes rates while preserving this boundary.
+The model has no water or pressure term. The temperature control spans
+673 K (Fig. 5) to 1108 K (Carrara marble, experiment 36LM830 in the
+supplement). The fits use data at 1073 K. Fine synthetic specimens
+had X = 0.07–0.17 and coarse natural material had X = 0.000013–0.023974.
+The control starts at 0.001 following the low-Mg limit in the paper.
+Applying either fit beyond its composition or temperature requires extrapolation.
+
+Two buttons load points from the published compilation at 1073 K
+([Gilgannon & Herwegh, CC BY 4.0](https://doi.org/10.5194/se-16-877-2025-supplement)).
+The last column is computed by AIMER. These are calibration comparisons.
+
+| Experiment | d (μm) | X | σ<sub>eq</sub> (MPa) | Observed (s⁻¹) | Predicted (s⁻¹) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Herwegh et al. (2003)](https://doi.org/10.1016/S0012-821X%2803%2900284-X), Mgcc-60_cd-77 | 14.55 | 0.070 | 50.4 | 4.87 × 10⁻⁵ | 1.47 × 10⁻⁵ |
+| [Rutter (1995)](https://doi.org/10.1029/95JB02500), run 37 | 272 | 0.00925 | 42 | 8.00 × 10⁻⁶ | 1.52 × 10⁻⁵ |
+
+#### Reproducing the wet olivine and dry orthopyroxene maps
 
 Both maps use differential stress σ in MPa, diameter d in μm and rates in
 s⁻¹. The critical diameter at a given stress is where the two rates are

@@ -228,8 +228,11 @@ test('Two-mechanism maps cover the full domain and contours match the fastest ra
                        {mineral:'orthopyroxene',constraint:'rheological',contourMode:'dominant'},
                        {mineral:'orthopyroxene',constraint:'microstructural',contourMode:'dominant'},
                        {mineral:'clinopyroxene'},
+                       {mineral:'wet-clinopyroxene',P:.15,temps:[1373,1421]},
+                       {mineral:'wet-clinopyroxene',P:.3,temps:[1373,1421]},
+                       ...[10,20,30].map(opxV=>({mineral:'wet-orthopyroxene',opxV,temps:[1593.15]})),
                        {mineral:'plagioclase',water:'wet'},{mineral:'plagioclase',water:'dry'}]){
-    for(const T of config.mineral==='orthopyroxene'?[1473,1523]:[800,1323,1800]){
+    for(const T of config.temps??(config.mineral==='orthopyroxene'?[1473,1523]:[800,1323,1800])){
       const {regions,at}=creep({...config,T});
       let area=0;
       assert.equal(regions.length,2);
@@ -261,6 +264,124 @@ test('Hot-pressed clinopyroxene uses both terms from the mixed fit',()=>{
   assert.equal(model.at(8,100).dominant,0);
   assert.equal(model.at(8,500).dominant,1);
   assert.equal(model.pressure,null);
+});
+
+test('Wet clinopyroxene compares independent laws at paired pressure and water fugacity',()=>{
+  // Bürgmann & Dresen (2008) supplemental Table 1, rates in s⁻¹ at 1400 K.
+  const mineral='wet-clinopyroxene', s={mineral,...mapDefaults[mineral]};
+  for(const [P,f,diff,dis,critical] of [
+    [.15,140,8.106755975557345e-7,3.463179187103884e-7,39.83320951252757],
+    [.30,280,1.7862173539607656e-6,2.770543349683107e-6,25.916580930371744]
+  ]) {
+    const model=creep({...s,P}), probe=model.at(30,100);
+    assert.equal(model.pressure,P);
+    assert.equal(model.fugacity,f);
+    near(probe.rates[0],diff);
+    near(probe.rates[1],dis);
+    near(probe.criticalDiameter,critical);
+    near(model.at(critical,100).total,2*dis);
+    assert.equal(probe.dominant,P===.15?0:1);
+  }
+  for (const bad of [{T:1372},{T:1422},{P:.2},{P:300},{P:.3,f:140}])
+    assert.throws(()=>creep({...s,...bad}),RangeError);
+});
+
+test('Wet orthopyroxene reproduces the Boneh et al. Table S1 scenarios at 80 MPa',()=>{
+  const mineral='wet-orthopyroxene',s={mineral,...mapDefaults[mineral]};
+  for(const [opxV,E,dis,critical] of [
+    [10,600,3.363454769180084e-5,8.01833961903831],
+    [20,597,1.3088589192625557e-6,23.661850093178302],
+    [30,594,5.09330967144462e-8,69.82532250226542]
+  ]){
+    const model=creep({...s,opxV}), rx=model.at(20,80), relict=model.at(2000,80);
+    assert.equal(model.pressure,4.6);
+    assert.equal(model.fugacity,100000);
+    assert.equal(model.laws[1].E,E);
+    near(rx.rates[0],2.167449291293148e-6);
+    near(rx.rates[1],dis);
+    near(rx.criticalDiameter,critical);
+    assert.equal(rx.dominant,opxV===10?1:0);
+    near(relict.rates[0],rx.rates[0]*1e-6);
+    near(relict.rates[1],dis);
+    near(model.at(critical,80).total,2*dis);
+  }
+  for (const bad of [{opxV:0},{opxV:15},{opxV:undefined},{P:.3},{f:100},{T:1320}])
+    assert.throws(()=>creep({...s,...bad}),RangeError);
+});
+
+test('Calcite Table 5 predictions for published fine and coarse experiments, and a mixed probe',()=>{
+  const s={mineral:'calcite',T:1073,XMg:.00925};
+  const fine=creep({...s,XMg:.07}).at(14.55,50.4); // Herwegh et al., Mgcc-60_cd-77
+  near(fine.total,1.474130711653252e-5);
+  assert.equal(fine.coarseRate,0);
+  const {at,pressure}=creep(s), coarse=at(272,42); // Rutter, run 37
+  assert.equal(pressure,null);
+  near(coarse.total,1.51699622934647e-5);
+  near(coarse.coarseRate,1.516965511070036e-5);
+  assert.equal(coarse.fineRate,0);
+  const probe=at(50,15);
+  near(probe.rates[0],1.7661822344317638e-8);
+  near(probe.fineRate,3.1093390132187834e-9);
+  near(probe.coarseRate,1.1242670630922823e-8);
+  near(probe.rates[1],probe.fineRate+probe.coarseRate);
+  near(probe.criticalStress,15.52786421983263);
+  const doubled=creep({...s,XMg:s.XMg*2}).at(50,15);
+  near(doubled.rates[0]/probe.rates[0],2**.8);
+  near(doubled.fineRate/probe.fineRate,2**-2.7);
+  near(doubled.coarseRate/probe.coarseRate,2**-.6);
+  for(const bad of [{T:672},{T:1109},{XMg:0},{XMg:.0001},{XMg:.171},{XMg:undefined}])
+    assert.throws(()=>creep({...s,...bad}),RangeError);
+});
+
+test('Calcite includes both dislocation terms at 30 and 200 μm, with common thermal scaling',()=>{
+  const s={mineral:'calcite',...mapDefaults.calcite};
+  const {at}=creep(s), cold=creep({...s,T:673});
+  for(const d of [1,29.999,30,100,200,200.001,10000]){
+    const probe=at(d,10);
+    assert.equal(probe.fineRate>0,d<=200);
+    assert.equal(probe.coarseRate>0,d>=30);
+    near(cold.at(d,10).criticalStress,probe.criticalStress);
+    near(cold.at(d,10).total/probe.total,Math.exp(-200000/8.314*(1/673-1/1073)));
+    const [diff,dis]=at(d,probe.criticalStress).rates;
+    near(diff,dis);
+    assert.equal(at(d,probe.criticalStress*.999).dominant,0);
+    assert.equal(at(d,probe.criticalStress*1.001).dominant,1);
+  }
+  assert.deepEqual(readSamples('equivalent_stress_MPa,diameter_um\n42,272','map','calcite'),[[272,42]]);
+  assert.deepEqual(readSamples('粒径,等效应力\n1,5','map','calcite'),[[1,5]]);
+  assert.throws(()=>readSamples('d,差应力\n20,30','map','calcite'));
+  assert.throws(()=>readSamples('d,等效应力\n20,30','map','wet-clinopyroxene'));
+});
+
+test('Calcite fields cover the domain and no contour interpolates across a grain-size switch',()=>{
+  for(const XMg of [.001,.00925,.07,.17]) for(const T of [673,1073,1108]){
+    const {regions,at,cutoffs}=creep({mineral:'calcite',XMg,T});
+    const edges=cutoffs.map(Math.log10);
+    const interior=x=>edges.every(e=>Math.abs(x-e)>1e-12);
+    let area=0;
+    for(const {polygon,contours} of regions){
+      polygon.forEach(([x,y],i)=>{
+        assert.ok(x>=0 && x<=4 && y>=-1 && y<=3);
+        const [u,v]=polygon[(i+1)%polygon.length];
+        area+=(x*v-u*y)/2;
+        if(y>-1 && y<3 && interior(x)) near(10**y,at(10**x,1).criticalStress);
+      });
+      for(const {hits,level} of contours){
+        const left=hits[0][0],right=hits.at(-1)[0];
+        assert.ok(edges.every(e=>e<=left+1e-12||e>=right-1e-12));
+        for(const [i,[x,y]] of hits.entries()){
+          assert.ok(y>=-1 && y<=3);
+          if(interior(x)) near(Math.max(...at(10**x,10**y).rates),10**level);
+          if(i>0) {
+            const [u,v]=hits[i-1];
+            const mid=at(10**((x+u)/2),10**((y+v)/2));
+            assert.ok(Math.abs(Math.max(...mid.rates)/10**level-1)<.0001);
+          }
+        }
+      }
+    }
+    near(area,16);
+  }
 });
 
 test('Bridgmanite combines lattice and grain boundary diffusion, with both D111 fits',()=>{
