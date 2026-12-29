@@ -47,7 +47,7 @@ The original .m files are preserved for reference. They are not loaded by the la
 | [Microstructures · grain shape](AIMER/#grains) | Import `diameter_um,angle_deg` with 2D long axes measured counterclockwise from +X, 0–180°. Each grain counts once. The default 240 grains are synthetic. |
 | [VPSC simulation](AIMER/#vpsc) | Compare four precomputed VPSC8 runs, inspect relative slip activity and view separate hornblende animations. Download the [notebook](AIMER/AIMER-VPSC8.ipynb) to rerun with custom increments. Load its `aimer.csv` here. |
 | [Griggs experiments](AIMER/#griggs) | Open the CUGW data reduction studio or the apparatus workspace. |
-| [3D apparatus](AIMER/#apparatus) | Switch between the 5 GPa Griggs and [18/12 multi-anvil](AIMER/#anvil) assemblies. WebGL required. The multi-anvil viewer loads Tailwind, Three.js and Lucide from external CDNs. |
+| [3D apparatus](AIMER/#apparatus) | Switch between the 5 GPa Griggs and [18/12 multi-anvil](AIMER/#anvil) assemblies. WebGL required. The multi-anvil viewer uses local Three.js r128, precompiled Tailwind 3.4.17 CSS and inline Lucide 0.460.0 icons. See the [license notices](products/hthp-3d-suite/anvil-assets/LICENSES.txt). |
 
 The first PyMTEX import downloads Pyodide 0.28.3, NumPy, SciPy and the
 [PyMTEX](https://github.com/mtex-toolbox/pymtex) Python wheel (`mtex==1.0.0`)
