@@ -646,6 +646,10 @@ ul, ol {
   margin-bottom: 24px;
 }
 
+.filter-bar[hidden] {
+  display: none;
+}
+
 .filter-bar.compact {
   margin-bottom: 0;
 }

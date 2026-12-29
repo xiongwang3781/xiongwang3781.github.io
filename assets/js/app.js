@@ -12,7 +12,7 @@
       'nav.cvFull': 'Public CV (A4 Printable)',
       'products.kicker': 'INTERACTIVE TOOLS & RESEARCH SHOWCASE',
       'products.title': 'Scientific Products & Visualizations',
-      'products.subtitle': 'Explore rock deformation with AIMER, interactive 3D apparatus models, Griggs data reduction and VPSC fabric animations.',
+      'products.subtitle': 'Explore rock rheology in AIMER and examine high-pressure experimental assemblies in 3D.',
       'research.kicker': 'RESEARCH PROGRAM',
       'research.title': 'Research Focus & Methods',
       'research.subtitle': 'Connecting grain-scale laboratory observations and crystal plasticity physics to continental lithospheric rheology.',
@@ -67,7 +67,7 @@
       'nav.cvFull': '公开简历（A4 可打印）',
       'products.kicker': 'INTERACTIVE TOOLS & RESEARCH SHOWCASE',
       'products.title': '科研产品与交互可视化',
-      'products.subtitle': '通过 AIMER 岩石变形实验室、三维实验装置、Griggs 数据处理工具与 VPSC 组构演化演示，探索从矿物颗粒到岩石的变形过程。',
+      'products.subtitle': '在 AIMER 中探索岩石流变，通过三维模型了解高温高压实验装置的内部结构。',
       'research.kicker': 'RESEARCH PROGRAM',
       'research.title': '研究方向与方法体系',
       'research.subtitle': '结合高温高压实验、显微构造分析与数值模拟，连接颗粒尺度变形机制与岩石圈动力学。',
@@ -281,6 +281,7 @@
     const filterEl = document.getElementById('product-filters');
     const stageEl = document.getElementById('products-stage');
 
+    filterEl.hidden = items.length <= 2;
     filterEl.innerHTML = categories
       .map((cat) => {
         const count =
@@ -1111,7 +1112,7 @@
 
     try {
       const [profile, publications, products] = await Promise.all([
-        fetch('data/profile.json').then((r) => {
+        fetch('data/profile.json?v=showcase2').then((r) => {
           if (!r.ok) throw new Error('profile.json');
           return r.json();
         }),
@@ -1119,7 +1120,7 @@
           if (!r.ok) throw new Error('publications.json');
           return r.json();
         }),
-        fetch('data/products.json?v=aimer3').then((r) => {
+        fetch('data/products.json?v=showcase2').then((r) => {
           if (!r.ok) throw new Error('products.json');
           return r.json();
         })

@@ -111,11 +111,11 @@
       }
     },
     {
-      "value": "4",
-      "unit": { "en": "Interactive Tools", "zh": "项交互工具与科研可视化" },
+      "value": "2",
+      "unit": { "en": "Research Tools", "zh": "项科研产品" },
       "detail": {
-        "en": "HTHP 3D Models · Griggs Data Reduction · VPSC8 · AIMER",
-        "zh": "高温高压 3D 模型 · Griggs 数据处理 · VPSC8 · AIMER"
+        "en": "AIMER · 3D Apparatus Models",
+        "zh": "AIMER · 高温高压实验装置三维模型"
       }
     }
   ],

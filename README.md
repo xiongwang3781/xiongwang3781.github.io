@@ -19,7 +19,7 @@ xiongwang3781.github.io/
 ├── data/
 │   ├── profile.json             # Bio, research areas, grants, appointments, education
 │   ├── publications.json        # Journal papers & open datasets
-│   └── products.json            # Interactive 3D tools, animations & open code catalog
+│   └── products.json            # AIMER and high-pressure apparatus 3D models
 ├── products/                    # Each product lives in its own isolated folder
 │   ├── hthp-3d-suite/           # HTHP 3D Models (Griggs / Multi-Anvil) + GIFs
 │   ├── griggs-data-reduction/   # Preview asset for Griggs_CUGW_blank.html
@@ -117,7 +117,7 @@ You do **not** need to edit any HTML, CSS, or JavaScript to add future products:
 }
 ```
 
-> Tip: Supported product types are `"interactive"` (3D/Web app modal), `"external"` (direct link to `appUrl` with a translated `launchLabel`), `"gallery"` (multi-GIF switcher + lightbox), `"media"` (single GIF/image + lightbox), and `"code"` (script list with GitHub links). New categories added to `"categories"` automatically appear in the filter bar.
+> Tip: Supported product types are `"interactive"` (3D/Web app modal), `"external"` (direct link to `appUrl` with a translated `launchLabel`), `"gallery"` (multi-GIF switcher + lightbox), `"media"` (single GIF/image + lightbox), and `"code"` (script list with GitHub links). The category filter appears when the catalog contains more than two products and uses the labels in `"categories"`.
 
 ## Local Preview
 
