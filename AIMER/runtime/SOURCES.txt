@@ -1,0 +1,6 @@
+The browser dependencies included here are unmodified packages from the following projects.
+Pyodide 0.28.3 (MPL 2.0) https://github.com/pyodide/pyodide/tree/0.28.3
+NumPy, SciPy and libopenblas for Pyodide https://cdn.jsdelivr.net/pyodide/v0.28.3/full/
+The Pyodide lock file records package versions and checksums.
+mtex 1.0.0 (GPL 2.0) https://pypi.org/project/mtex/1.0.0/ and https://github.com/mtex-toolbox/pymtex
+The Python wheel contains the source files and license.
