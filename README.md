@@ -24,8 +24,50 @@ xiongwang3781.github.io/
 │   ├── hthp-3d-suite/           # HTHP 3D Models (Griggs / Multi-Anvil) + GIFs
 │   ├── griggs-data-reduction/   # Preview asset for Griggs_CUGW_blank.html
 │   └── vpsc-amphibole/          # VPSC8 hornblende microstructure animations (4 GIFs)
-└── AIMER/                       # Open MATLAB experimental & geodynamic scripts
+└── AIMER/                       # Browser-based Rock Deformation Lab and original scripts
 ```
+
+## AIMER · Rock Deformation Lab
+
+Open `/AIMER/` on the site. The bilingual lab uses built-in browser modules, SVG
+and Canvas. No MATLAB, package manager, build step or data upload is required.
+The original .m files are preserved for reference. They are not loaded by the lab.
+
+| Link | Input and interpretation |
+| --- | --- |
+| [Rheology](AIMER/#map) | Dry olivine. Overlay diameter (μm) and differential stress (MPa) as `GrainSize,Stress`. Click the log-log map to inspect the fastest rate and the sum of three mechanisms. |
+| [Rheology · finite strain](AIMER/#strain) | Vertical shortening followed by simple shear, conserving area. The animation interpolates parameters, not physical time. |
+| [Lithospheric strength](AIMER/#strength) | A two-layer teaching model with frictional failure and dislocation creep. Compare normal and reverse faulting, a prescribed geotherm, peak strength and vertically integrated strength. |
+| [Microstructures · EBSD](AIMER/#ebsd) | PyMTEX reads Channel 5 CTF, EDAX ANG and Bunge tables (`phi1,Phi,phi2,phase`). Reconstruct grains for scans, export areas and equivalent diameters, and inspect a Cartesian axis on an upper-hemisphere equal-area projection. No symmetry expansion or ODF fitting. Limit of 25 MB and 150,000 indexed points. |
+| [Microstructures · grain shape](AIMER/#grains) | Import `diameter_um,angle_deg` with 2D long axes measured counterclockwise from +X, 0–180°. Each grain counts once. The default 240 grains are synthetic. |
+| [VPSC simulation](AIMER/#vpsc) | Compare four precomputed VPSC8 runs, inspect relative slip activity and view separate hornblende animations. Download the [notebook](AIMER/AIMER-VPSC8.ipynb) to rerun with custom increments. Load its `aimer.csv` here. |
+| [Griggs experiments](AIMER/#griggs) | Open the existing CUGW data reduction studio or 3D apparatus viewer. |
+
+The first PyMTEX import downloads Pyodide 0.28.3, NumPy, SciPy and the
+[PyMTEX](https://github.com/mtex-toolbox/pymtex) Python wheel (`mtex==1.0.0`)
+from jsDelivr and PyPI. Serve over HTTPS or localhost for the worker's integrity
+check. Try the built-in two-grain CTF at 10° and five pixels to reproduce two
+48 μm² regions. The optional raw preview reads angles without frame corrections.
+
+The VPSC8 notebook uses Linux, gfortran, NumPy and Matplotlib. It downloads the
+pinned [LANL example](https://github.com/lanl/VPSC_code/tree/99ad39b8a869b600bd100238dbb88ae9ec8261cf/ex09_olivine)
+or reads a local `VPSC_code/` directory. The open case starts from the closed
+case's first saved state. Column positions 1, 2, 3 of the open run represent
+modes 1, 3, 4 respectively. The example uses model stress units. See the
+[VPSC license](AIMER/VPSC-LICENSE.txt).
+
+Use comma or tab separated measurements. An optional header identifies the
+columns. Files stay in the open page and reloading clears the session. SVG and
+PNG include the current settings. The map CSV contains the probe, overlay rows
+and a regular 201 × 151 grid in log space. Filter by `source` before reusing it.
+
+The methods panel documents units, equations and simplifications. Unlike the
+fixed 1.5 GPa diffusion term in the original example, the selected pressure
+applies to all three flow laws. The map is exploratory. Check the underlying
+experimental calibrations before drawing quantitative conclusions.
+
+Serve from the repository root as below. Optional model checks use
+`node --test AIMER/models.test.mjs` with a recent Node.js version.
 
 ## How to Add a New Product in 2 Steps
 

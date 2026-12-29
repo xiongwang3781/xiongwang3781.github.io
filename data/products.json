@@ -4,7 +4,7 @@
     { "id": "3d-apparatus", "label": { "en": "3D Apparatus", "zh": "3D 实验装置" } },
     { "id": "data-tools", "label": { "en": "Data Reduction", "zh": "数据处理工具" } },
     { "id": "modeling", "label": { "en": "Polycrystal Modeling", "zh": "多晶塑性模拟" } },
-    { "id": "open-code", "label": { "en": "Open Scripts", "zh": "开源脚本" } }
+    { "id": "rock-lab", "label": { "en": "Rock Deformation", "zh": "岩石变形" } }
   ],
   "items": [
     {
@@ -159,40 +159,24 @@
     },
     {
       "id": "aimer-scripts",
-      "category": "open-code",
-      "type": "code",
-      "featured": false,
-      "badge": { "en": "Open MATLAB / Geodynamics Code", "zh": "开源 MATLAB 计算脚本" },
-      "year": "2024–2026",
-      "title": {
-        "en": "AIMER Geodynamic & Rheology Computing Scripts",
-        "zh": "AIMER 岩石流变与地球动力学计算脚本库"
-      },
+      "category": "rock-lab",
+      "type": "interactive",
+      "featured": true,
+      "badge": { "en": "Interactive Lab", "zh": "在线实验室" },
+      "modalBadge": "AIMER",
+      "launchLabel": { "en": "Launch AIMER", "zh": "打开 AIMER" },
+      "launchHint": { "en": "Explore AIMER", "zh": "进入实验室" },
+      "title": { "en": "AIMER · Rock Deformation Lab", "zh": "AIMER · 岩石变形实验室" },
       "summary": {
-        "en": "Open-source MATLAB scripts for olivine deformation mechanism mapping, elemental diffusion timescale fitting, and elastic magma-vein modeling (Rubin 1995), hosted directly alongside this site.",
-        "zh": "面向岩石流变与地球动力学教学/科研的开源 MATLAB 脚本集合，涵盖橄榄石变形机制图、元素扩散时间尺度拟合及弹性岩脉力学模型（Rubin 1995）。"
+        "en": "Explore rheology and lithospheric strength, process EBSD scans with PyMTEX, compare VPSC8 simulations and analyze Griggs experiments.",
+        "zh": "模拟橄榄石流变和有限应变，绘制岩石圈强度剖面，用 PyMTEX 处理 EBSD 数据，对比 VPSC8 多晶模拟，查看 Griggs 流变仪三维组装并处理实验记录。"
       },
-      "tags": ["MATLAB", "Deformation Map", "Diffusion Fitting", "Elastic Vein Model"],
-      "codeItems": [
-        {
-          "name": "Deformation_mechanism_map_ol.m",
-          "desc": { "en": "Olivine deformation mechanism map generator", "zh": "橄榄石变形机制图计算与绘制" },
-          "href": "https://github.com/xiongwang3781/xiongwang3781.github.io/blob/main/AIMER/Deformation_mechanism_map_ol.m"
-        },
-        {
-          "name": "Diffusion_time_fitting.m",
-          "desc": { "en": "Elemental diffusion profile & timescale fitting", "zh": "元素扩散剖面与时间尺度拟合" },
-          "href": "https://github.com/xiongwang3781/xiongwang3781.github.io/blob/main/AIMER/Diffusion_time_fitting.m"
-        },
-        {
-          "name": "elastic_vein_model_rubin1995.m",
-          "desc": { "en": "Elastic dike / vein propagation model (Rubin, 1995)", "zh": "弹性岩脉扩展力学模型（Rubin, 1995）" },
-          "href": "https://github.com/xiongwang3781/xiongwang3781.github.io/blob/main/AIMER/elastic_vein_model_rubin1995.m"
-        }
-      ],
+      "tags": ["Rheology", "Strength", "PyMTEX · EBSD", "VPSC8", "Griggs"],
+      "preview": "AIMER/preview.jpg",
+      "appUrl": "AIMER/",
       "links": [
         {
-          "label": { "en": "Browse AIMER on GitHub", "zh": "在 GitHub 查看 AIMER" },
+          "label": { "en": "Source and original scripts", "zh": "源码与原始脚本" },
           "href": "https://github.com/xiongwang3781/xiongwang3781.github.io/tree/main/AIMER"
         }
       ]
