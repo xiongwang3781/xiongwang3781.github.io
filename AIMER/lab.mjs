@@ -2,7 +2,7 @@ import {creep, fabric, strain, laws, readSamples} from './models.mjs';
 import {mechanism, distributions, deformation, pretty, scientific, names, palette, strengthFigure, poleFigure} from './figures.mjs';
 import {runs} from './olivine.mjs';
 import {vpscFigure} from './figures.mjs';
-import {envelope, pole, readEuler, readRun} from './research.mjs';
+import {envelope, pole, readCtf, readRun} from './research.mjs';
 
 const $ = id => document.getElementById(id);
 const defaults = {
@@ -33,7 +33,7 @@ const text = {
     grains:selected().rows && !selected().example ? t('导入数据','Imported') : t('模拟数据','Synthetic data'),
     strain:t('平面应变','Plane strain'), strength:t('分层模型','Two layers'),
     vpsc:selected().path===2?t('导入数据','Imported'):t('橄榄石','Olivine'),
-    ebsd:selected().data?.version?'PyMTEX':selected().data?t('原始角度','Raw angles'):t('模拟数据','Synthetic data'),
+    ebsd:selected().data?'PyMTEX':t('模拟数据','Synthetic data'),
   })[tab],
   method: () => t('计算方法','Methods'), resources: () => t('相关资源','Resources'),
   zoom: () => t('放大图表','Expand figure'), save: () => t('导出','Export'),
@@ -204,7 +204,7 @@ function settings() {
     <select id="mode"><option value="normal">${t('正断层 · 伸展','Normal · extension')}</option><option value="reverse" ${s.mode==='reverse'?'selected':''}>${t('逆断层 · 挤压','Reverse · compression')}</option></select>`+
     ['moho','base','tm','exponent','friction','pore'].map(field).join('');
   if(tab==='vpsc') return vpscSettings(s);
-  if(tab==='ebsd') return ebsdSettings(s,importBtn);
+  if(tab==='ebsd') return ebsdSettings(s);
   const remove = s.rows?.length ? `<div class="loaded">${s.rows.length} ${t('个数据点','observations')}${action('clear',t('移除','Remove'))}</div>`:'';
   if (tab==='map') return field('T')+field('P')+sub(t('探测点','Probe point'))+field('d')+field('stress')+importBtn+remove;
   if (tab==='grains') return `
@@ -256,11 +256,11 @@ function runPyMTEX(args,modal,status) {
   });
 }
 
-function ebsdSettings(s,importBtn) {
+function ebsdSettings(s) {
   const info=s.data||demo;
   const grains=info.grains?.filter(r=>r[0]===s.phase)||[];
   return `<div class="sample"><strong>${info.version?'PyMTEX '+info.version+(info.example?t(' · 示例',' · Example'):''):text.badge()}</strong>
-    ${muted('CTF · ANG · CSV / TSV')}${importBtn}
+    ${muted('Oxford Instruments · Channel 5')}${action('load',t('导入 CTF 文件','Import CTF file'),'upload','outline wide')}
     ${grains.length?`<p>${grains.length} ${t('个重构晶粒','reconstructed grains')}</p>
       ${muted(t('平均等效直径 ','Mean diameter ')+pretty(grains.reduce((sum,r)=>sum+r[3],0)/grains.length)+' μm')}
       ${action('grainSave',t('导出晶粒表','Grain table')+' · CSV','export','outline wide')}`:''}</div>
@@ -268,7 +268,7 @@ function ebsdSettings(s,importBtn) {
     <select id="phase">${[...info.phases.keys()].map(n=>`<option value="${n}" ${n===s.phase?'selected':''}>${n}</option>`).join('')}</select></div>
     <div><label for="axis">${t('晶体坐标轴','Crystal axis')}</label>
     <select id="axis">${axes.map((a,i)=>`<option value="${i}" ${i===s.axis?'selected':''}>${a}</option>`).join('')}</select></div>
-    ${field('resolution')}${muted(t('默认用 PyMTEX 读取取向并重构晶粒。首次导入需联网加载 Python 组件。','PyMTEX reads orientations and reconstructs grains. First import downloads the Python runtime.'))}`;
+    ${field('resolution')}${muted(t('PyMTEX 仅读取 .ctf 文件，可按取向差重构晶粒。首次导入需联网加载 Python 组件。','PyMTEX reads .ctf files only and can reconstruct grains. First import downloads the Python runtime.'))}`;
 }
 function pointAt(row,axis){
   return row.length>3?row.slice(3+2*axis,5+2*axis):pole(row,axis);
@@ -280,101 +280,74 @@ function exampleScan() {
   return new File([header,rows.join('\n'),'\n'],'AIMER-demo.ctf');
 }
 
-function importEuler() {
+function importCtf() {
   const modal=$('import');
-  modal.innerHTML=`<div class="bar"><h2>${t('导入 EBSD 数据','Import EBSD data')}</h2>${close()}</div>
-    <p>${t('选择 CTF、ANG 扫描或欧拉角表格。','Choose a CTF or ANG scan, or an Euler table.')}</p>
-    ${muted(t('表格列名为 phi1、Phi、phi2，可另加 phase 列。最多 15 万个已标定点、25 MB。','Tables require phi1, Phi, phi2 and optional phase. Up to 150,000 indexed points and 25 MB.'))}
-    <input type="file" id="file" accept=".csv,.tsv,.txt,.ang,.ctf" aria-label="EBSD">
+  modal.innerHTML=`<div class="bar"><h2>${t('导入 CTF 文件','Import CTF file')}</h2>${close()}</div>
+    <p>PyMTEX · Oxford Instruments / Channel 5</p>
+    ${muted(t('仅支持 .ctf 文件，最多 15 万个已标定点、25 MB。数据在本机处理。','Only .ctf files, up to 150,000 indexed points and 25 MB. Processing stays on this device.'))}
+    <input type="file" id="file" accept=".ctf" aria-label="Channel 5 CTF">
     ${action('scan',t('试用双晶粒 CTF 示例','Try a two-grain CTF example'),'play')}
-    <label for="engine">${t('处理方式','Engine')}</label>
-    <select id="engine"><option value="python">PyMTEX · mtex 1.0.0</option><option value="raw">${t('原始角度快速预览','Quick preview · raw angles')}</option></select>
-    <div id="grainOptions">
-      <label class="toggle"><input type="checkbox" checked id="rebuild">${t('重构晶粒（仅 CTF / ANG）','Reconstruct grains (CTF / ANG only)')}</label>
-      <div class="criteria">
-        <label>${t('晶界阈值 (°)','Threshold (°)')}<input type="number" required min="1" max="60" id="threshold" value="10"></label>
-        <label>${t('最少像素','Min. pixels')}<input type="number" required min="1" max="1000" id="minPixels" value="5"></label>
-      </div>
+    <label class="toggle"><input type="checkbox" checked id="rebuild">${t('重构晶粒','Reconstruct grains')}</label>
+    <div class="criteria">
+      <label>${t('晶界阈值 (°)','Threshold (°)')}<input type="number" required min="1" max="60" step="any" id="threshold" value="10"></label>
+      <label>${t('最少像素','Min. pixels')}<input type="number" required min="1" max="1000" id="minPixels" value="5"></label>
     </div>
-    <label for="unit">${t('表格角度单位（CTF、ANG 自动识别）','Table units (automatic for CTF and ANG)')}</label>
-    <select id="unit"><option value="deg">${t('度','Degrees')}</option><option value="rad">${t('弧度','Radians')}</option></select>
     <p id="progress" role="status"></p><p id="error" role="alert"></p>
-    <div class="bar">${action('template',t('下载示例 CSV','Sample CSV'))}${action('apply',t('导入并投影','Project'),'upload','primary')}</div>`;
-  $('engine').onchange=()=>$('grainOptions').hidden=$('engine').value!=='python';
-  $('template').onclick=()=>download(new Blob(['phi1,Phi,phi2,phase\n'+demo.phases.get(1).map(r=>r.join(',')+',1').join('\n')],{type:'text/csv'}),'CSV');
+    <div class="bar">${action('template',t('下载示例 CTF','Sample CTF'))}${action('apply',t('导入并投影','Project'),'upload','primary')}</div>`;
+  const input=$('file'), rebuild=$('rebuild'), threshold=$('threshold'), minPixels=$('minPixels');
+  const button=$('apply'), example=$('scan'), error=$('error'), progress=$('progress');
+  const syncFields=()=>{threshold.disabled=minPixels.disabled=!rebuild.checked||button.disabled;};
+  rebuild.onchange=syncFields;
+  input.onchange=()=>{error.textContent='';};
+  $('template').onclick=()=>download(exampleScan(),'CTF');
   $('dismiss').onclick=()=>modal.close();
-  $('scan').onclick=()=>{
-    const transfer=new DataTransfer();
-    transfer.items.add(exampleScan());
-    $('file').files=transfer.files;
-    $('engine').value='python';
-    $('grainOptions').hidden=false;
-    $('rebuild').checked=true;
-    $('threshold').value=10;
-    $('minPixels').value=5;
-    $('apply').click();
-  };
-  $('apply').onclick=async()=>{
-    const file=$('file').files[0],unit=$('unit').value;
-    const button=$('apply'),error=$('error'),progress=$('progress');
-    if(!file) return error.textContent=t('请选择文件。','Choose a file.');
+  example.onclick=()=>processScan(exampleScan(),true);
+  button.onclick=()=>processScan(input.files[0],false);
+
+  async function processScan(file,isExample) {
+    if(!file) return error.textContent=t('请选择 .ctf 文件。','Choose a .ctf file.');
     if(file.size>25e6) return error.textContent=t('文件大于 25 MB。','File exceeds 25 MB.');
-    const usePy=$('engine').value==='python';
-    const kind=file.name.toLowerCase().split('.').pop();
-    const scan=['ang','ctf'].includes(kind);
-    const rebuild=usePy&&scan&&$('rebuild').checked;
-    if(rebuild && (!$('threshold').reportValidity()||!$('minPixels').reportValidity())) return;
-    const threshold=rebuild?+$('threshold').value:0,minPixels=+$('minPixels').value||1;
+    if(rebuild.checked && (!threshold.reportValidity()||!minPixels.reportValidity())) return;
+    const params={threshold:rebuild.checked?Number(threshold.value):0,minPixels:Number(minPixels.value)};
     error.textContent='';
-    const exampleButton=$('scan');
-    button.disabled=exampleButton.disabled=true;
+    button.disabled=example.disabled=input.disabled=rebuild.disabled=true;
+    syncFields();
     try {
-      const source=await file.text();
+      const content=await readCtf(file);
       if(!button.isConnected||!modal.open)return;
-      let data;
-      if(usePy) {
-        let content=source, excluded=0;
-        if(!scan){
-          const table=readEuler(source,unit);
-          excluded=table.excluded;
-          content=JSON.stringify([...table.phases].flatMap(([phase,rows])=>rows.map(r=>[phase,...r])));
-        }
-        progress.textContent=t('正在启动本地 PyMTEX，首次需下载约 32 MB…','Starting local PyMTEX. First load is about 32 MB…');
-        data=await runPyMTEX({kind,content,unit,threshold,minPixels},modal,progress);
-        data.excluded+=excluded;
-        data.phases=new Map();
-        for(const [phase,...row] of data.rows) {
-          if(!data.phases.has(phase))data.phases.set(phase,[]);
-          data.phases.get(phase).push(row);
-        }
-        delete data.rows;
-        Object.assign(data,{threshold,minPixels,example:file.name==='AIMER-demo.ctf'});
-      } else data=readEuler(source,unit);
+      progress.textContent=t('正在启动本地 PyMTEX，首次需下载约 32 MB…','Starting local PyMTEX. First load is about 32 MB…');
+      const data=await runPyMTEX({content,...params},modal,progress);
       if(!button.isConnected||!modal.open)return;
-      states.ebsd.data=data;
+      data.phases=new Map();
+      for(const [phase,...row] of data.rows) {
+        if(!data.phases.has(phase))data.phases.set(phase,[]);
+        data.phases.get(phase).push(row);
+      }
+      delete data.rows;
+      states.ebsd.data=Object.assign(data,params,{example:isExample});
       states.ebsd.phase=data.phases.keys().next().value;
       modal.close();
       page();
     } catch(e) {
       progress.textContent='';
-      error.textContent={
-        empty:t('没有可用的标定点。','No indexed points.'),
-        many:t('已标定点超过 15 万，请先截取子区。','More than 150,000 indexed points. Select a smaller region.'),
-        header:t('未识别欧拉角列，请对照示例 CSV 检查。','Unknown Euler columns. Check the sample CSV.')
-      }[e.message]||(/^\d+$/.test(e.message)?t('请检查文件行号 ','Check file line ')+e.message:
-        t('PyMTEX 未完成。请检查网络和文件头，或选择原始角度预览。','PyMTEX failed. Check the connection and file header or select raw preview. ')+e.message);
-    } finally {button.disabled=exampleButton.disabled=false;}
-  };
+      error.textContent=e.message==='ctf'
+        ? t('请导入原始 .ctf 文件，首行应包含 Channel Text File。','Choose an original .ctf file with Channel Text File on the first line.')
+        : t('PyMTEX 未能读取数据。请检查网络、CTF 文件头和已标定点数。','PyMTEX could not process the scan. Check your connection, CTF header and indexed pixel count. ')+e.message;
+    } finally {
+      button.disabled=example.disabled=input.disabled=rebuild.disabled=false;
+      syncFields();
+    }
+  }
   modal.showModal();
 }
 
 function additionalMethods(id) {
   if (id==='ebsd') return `
     <p><a href="https://github.com/mtex-toolbox/pymtex" target="_blank" rel="noopener"><u>PyMTEX</u></a> · Python mtex 1.0.0 · Pyodide 0.28.3</p>
-    <p>${t('支持标准 Channel 5 CTF（度）、带标准注释头的 EDAX ANG（弧度）和从 MTEX 等工具导出的 Bunge ZXZ 欧拉角表格。数值相编号从 1 起，0 代表未标定。ANG 中 CI 为负的点也被排除。单相表格可省略 phase 列。','Supports standard Channel 5 CTF (degrees), EDAX ANG with a standard comment header (radians) and Bunge ZXZ tables exported from tools such as MTEX. Numeric phase IDs start at 1. Phase 0 and negative ANG confidence indices are excluded. Single-phase tables may omit the phase column.')}</p>
+    <p>${t('仅读取 Oxford Instruments 的 Channel 5 原始 .ctf 文件。欧拉角以度为单位，矿物相编号从 1 起，0 代表未标定。','Only original Oxford Instruments Channel 5 .ctf scans are accepted. Euler angles are in degrees. Phase IDs start at 1 with 0 for unindexed pixels.')}</p>
     <p>${t('使用被动旋转 g 将样品坐标变到晶体坐标。g 的各行分别是晶体笛卡尔基轴在样品系的分量。将所选轴翻转至上半球后作等面积投影。每个网格按像素计数，对数着色。空白表示无点。','The passive matrix g maps sample to crystal coordinates. Its rows give Cartesian crystal axes in sample coordinates. Fold the selected axis to the upper hemisphere and project it onto an equal-area disk. Color encodes log pixel count per bin. Empty bins are blank.')}</p>
     <p class="math">(X, Y) = (x, y) / √(1 + z)</p>
-    <p>${t('请先核对采集坐标系和欧拉角约定。PyMTEX 按格式应用默认参考系校正，使用 calcGrains 按相与取向差重构，按晶粒边界面积计算等效圆直径。快速预览只读原始角度。极图未按对称性扩展。晶体笛卡尔轴不一定等于晶格轴。计数图不代表归一化极密度或 ODF。','Check acquisition axes and Euler conventions first. PyMTEX uses its default vendor corrections and calcGrains for reconstruction. Equivalent diameters follow from the grain polygon area. Raw preview skips correction and reconstruction. No symmetry expansion is applied to the plot. Cartesian axes need not coincide with lattice axes. Counts are neither normalized pole densities nor an ODF.')}</p>`;
+    <p>${t('请先核对采集坐标系和欧拉角约定。PyMTEX 应用 CTF 默认参考系校正，使用 calcGrains 按相与取向差重构，按晶粒边界面积计算等效圆直径。极图未按对称性扩展。晶体笛卡尔轴不一定等于晶格轴。计数图不代表归一化极密度或 ODF。','Check acquisition axes and Euler conventions first. PyMTEX uses its default CTF correction and calcGrains for reconstruction. Equivalent diameters follow from the grain polygon area. No symmetry expansion is applied to the plot. Cartesian axes need not coincide with lattice axes. Counts are neither normalized pole densities nor an ODF.')}</p>`;
   return `
     <p>${t('教学模型。地表 15 °C、岩石圈底 1350 °C，地温按莫霍面分段线性插值。地壳与地幔密度取 2800 和 3300 kg/m³，重力加速度取 9.81 m/s²。垂直应力等于上覆岩层重量。','Illustrative model. The geotherm is linear in each layer from 15 °C at the surface through the Moho temperature to 1350 °C at the base. Densities are 2800 and 3300 kg/m³. Vertical stress is lithostatic with g = 9.81 m/s².')}</p>
     <p class="math">K = (√(1 + μ²) + μ)² · σ′ᵥ = (1 − λ) ρ̄gz</p>
@@ -663,7 +636,7 @@ function bind() {
       const data=grains.filter(r=>r[0]===s.phase).map(r=>[...r,threshold,minPixels].join(','));
       download(new Blob(['phase,pixels,area_um2,diameter_um,threshold_deg,min_pixels\n'+data.join('\n')],{type:'text/csv'}),'CSV');
     };
-    $('load').onclick=importEuler;
+    $('load').onclick=importCtf;
   } else if(tab==='strain'){
     $('play').onclick=animate;
     for (const id of ['simple','pure']) $(id).onclick=()=>{
@@ -739,7 +712,7 @@ function csv(s) {
   }
   if(tab==='ebsd'){
     const head='phase,phi1,Phi,phi2,unit,axis,x_equal_area,y_equal_area,source';
-    return [head,...(s.data||demo).phases.get(s.phase).map(row=>[s.phase,...row.slice(0,3),'deg',axes[s.axis],...pointAt(row,s.axis),s.data?.version?'PyMTEX':s.data?'raw':'synthetic'].join(','))].join('\n');
+    return [head,...(s.data||demo).phases.get(s.phase).map(row=>[s.phase,...row.slice(0,3),'deg',axes[s.axis],...pointAt(row,s.axis),s.data?(s.data.example?'PyMTEX-example':'PyMTEX'):'synthetic'].join(','))].join('\n');
   }
   if(tab==='map'){
     const model=creep(s);

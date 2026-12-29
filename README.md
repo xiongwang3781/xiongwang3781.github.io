@@ -38,7 +38,7 @@ The original .m files are preserved for reference. They are not loaded by the la
 | [Rheology](AIMER/#map) | Dry olivine. Overlay diameter (μm) and differential stress (MPa) as `GrainSize,Stress`. Click the log-log map to inspect the fastest rate and the sum of three mechanisms. |
 | [Rheology · finite strain](AIMER/#strain) | Vertical shortening followed by simple shear, conserving area. The animation interpolates parameters, not physical time. |
 | [Lithospheric strength](AIMER/#strength) | A two-layer teaching model with frictional failure and dislocation creep. Compare normal and reverse faulting, a prescribed geotherm, peak strength and vertically integrated strength. |
-| [Microstructures · EBSD](AIMER/#ebsd) | PyMTEX reads Channel 5 CTF, EDAX ANG and Bunge tables (`phi1,Phi,phi2,phase`). Reconstruct grains for scans, export areas and equivalent diameters, and inspect a Cartesian axis on an upper-hemisphere equal-area projection. No symmetry expansion or ODF fitting. Limit of 25 MB and 150,000 indexed points. |
+| [Microstructures · EBSD](AIMER/#ebsd) | PyMTEX reads Oxford Instruments Channel 5 `.ctf` files only. Reconstruct grains for scans, export areas and equivalent diameters, and inspect a Cartesian axis on an upper-hemisphere equal-area projection. No symmetry expansion or ODF fitting. Limit of 25 MB and 150,000 indexed points. |
 | [Microstructures · grain shape](AIMER/#grains) | Import `diameter_um,angle_deg` with 2D long axes measured counterclockwise from +X, 0–180°. Each grain counts once. The default 240 grains are synthetic. |
 | [VPSC simulation](AIMER/#vpsc) | Compare four precomputed VPSC8 runs, inspect relative slip activity and view separate hornblende animations. Download the [notebook](AIMER/AIMER-VPSC8.ipynb) to rerun with custom increments. Load its `aimer.csv` here. |
 | [Griggs experiments](AIMER/#griggs) | Open the existing CUGW data reduction studio or 3D apparatus viewer. |
@@ -47,7 +47,7 @@ The first PyMTEX import downloads Pyodide 0.28.3, NumPy, SciPy and the
 [PyMTEX](https://github.com/mtex-toolbox/pymtex) Python wheel (`mtex==1.0.0`)
 from jsDelivr and PyPI. Serve over HTTPS or localhost for the worker's integrity
 check. Try the built-in two-grain CTF at 10° and five pixels to reproduce two
-48 μm² regions. The optional raw preview reads angles without frame corrections.
+48 μm² regions. PyMTEX applies its default CTF reference frame correction.
 
 The VPSC8 notebook uses Linux, gfortran, NumPy and Matplotlib. It downloads the
 pinned [LANL example](https://github.com/lanl/VPSC_code/tree/99ad39b8a869b600bd100238dbb88ae9ec8261cf/ex09_olivine)

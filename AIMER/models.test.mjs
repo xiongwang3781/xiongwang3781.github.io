@@ -63,7 +63,7 @@ test('Read CSV, TSV and original column names. Reject invalid units, blank cells
   assert.throws(()=>readSamples('1,0\n2,181','grains'),/^Error: 2$/);
 });
 
-import {envelope,pole,readEuler} from './research.mjs';
+import {envelope,pole,readCtf} from './research.mjs';
 
 test('Moho discontinuity, geothermal endpoints, force and fault regimes',()=>{
   const config={moho:35,base:130,tm:600,friction:.6,pore:.4,exponent:-15,mode:'normal'};
@@ -90,16 +90,17 @@ test('Bunge axes, hemisphere folding and equal-area projection',()=>{
   near(pole([0,60,0],2)[1],-Math.SQRT1_2);
   near(pole([0,120,0],2)[1],Math.SQRT1_2);
 });
-test('Channel 5, ANG and MTEX-style tables use consistent phase and angle conventions',()=>{
-  const ctf=readEuler('Channel Text File\nJobMode Grid\nPhase\tX\tY\tBands\tError\tEuler1\tEuler2\tEuler3\n0\t0\t0\t0\t0\t0\t0\t0\n2\t1\t0\t8\t0\t90\t30\t0');
-  assert.equal(ctf.excluded,1);
-  assert.deepEqual(ctf.phases.get(2),[[90,30,0]]);
-  const ang=readEuler('# GRID: SqrGrid\n1.57079632679 0 0 0 0 10 0.9 1 0 0\n0 0 0 0 0 0 -1 1 0 0');
-  near(ang.phases.get(1)[0][0],90);
-  assert.equal(ang.excluded,1);
-  const csv=readEuler('phi1,Phi,phi2,phase\n120,45,10,1\n110,30,0,3');
-  assert.equal(csv.phases.size,2);
-  assert.throws(()=>readEuler('phi1,Phi,phi2\n0,300,0'));
+test('EBSD accepts Channel 5 CTF only, including uppercase extensions and Windows line endings',async()=>{
+  const scan='Channel Text File\r\nXCells\t12\r\n';
+  for(const name of ['example.ctf','EXAMPLE.CTF']){
+    assert.equal(await readCtf({name,text:async()=>scan}),scan);
+  }
+  for(const name of ['sample.ang','sample.csv','sample.ctf.txt','ctf']){
+    await assert.rejects(readCtf({name,text:async()=>scan}),/^Error: ctf$/);
+  }
+  for(const content of ['# GRID: SqrGrid','phi1,Phi,phi2','Channel Text FileX','']){
+    await assert.rejects(readCtf({name:'misnamed.ctf',text:async()=>content}),/^Error: ctf$/);
+  }
 });
 
 import {runs} from './olivine.mjs';

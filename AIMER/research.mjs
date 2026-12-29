@@ -41,39 +41,12 @@ export function pole([a,b,c],axis) {
   return [x*scale,y*scale];
 }
 
-export function readEuler(text, inputUnit='deg') {
-  const rows=text.replace(/^\uFEFF/,'').split(/\r\n?|\n/);
-  const ctf=rows[0].trim().toLowerCase().startsWith('channel text file');
-  const ang=!ctf && rows.some(s=>/^\s*#\s*(?:grid|phase|tem_pixperum|ncols_odd)\b/i.test(s));
-  let indices, excluded=0;
-  const phases=new Map();
-  if(ang) indices=[0,1,2,7];
-  const unit=ang?'rad':ctf?'deg':inputUnit;
-  let count=0;
-  for (let i=0;i<rows.length;i++) {
-    const line=rows[i].trim();
-    if (!line || line.startsWith('#')) continue;
-    const cols=line.split(/[,;\t]/.test(line)&&!ang?/[,;\t]/:/\s+/).map(v=>v.trim().replace(/^"(.*)"$/,'$1'));
-    if(!indices){
-      if(ctf && !/^phase\s+x\s+y\b/i.test(line)) continue;
-      const names=cols.map(k=>k.replace(/[_ ()°]/g,'').toLowerCase());
-      const first=names.indexOf('euler1');
-      indices=(first>=0?['euler1','euler2','euler3']:['phi1','phi','phi2']).map(k=>names.indexOf(k));
-      indices.push(names.indexOf('phase'));
-      if(indices.slice(0,3).includes(-1)) throw Error('header');
-      continue;
-    }
-    const phase=indices[3]===-1?1:Number(cols[indices[3]]);
-    if (indices[3]>=0 && !cols[indices[3]] || !Number.isSafeInteger(phase) || phase<0) throw Error(String(i+1));
-    if (phase===0 || (ang && Number(cols[6])<0)) {excluded++;continue;}
-    const angles=indices.slice(0,3).map(k=>cols[k]?Number(cols[k])*(unit==='rad'?180/Math.PI:1):NaN);
-    if (angles.some((v,k)=>!Number.isFinite(v) || Math.abs(v)>(k===1?180:360)+.001 || k===1 && v<-.001)) throw Error(String(i+1));
-    if(++count>150000) throw Error('many');
-    if (!phases.has(phase)) phases.set(phase,[]);
-    phases.get(phase).push(angles);
-  }
-  if(!count) throw Error('empty');
-  return {phases,excluded,unit};
+// Check the file before starting the Python runtime. PyMTEX parses the scan.
+export async function readCtf(file) {
+  if(!/\.ctf$/i.test(file.name)) throw Error('ctf');
+  const text=await file.text();
+  if(!/^\uFEFF?Channel Text File[ \t]*(?:\r?\n|$)/.test(text)) throw Error('ctf');
+  return text;
 }
 
 // AIMER notebook output, single-phase runs with three or five active modes.

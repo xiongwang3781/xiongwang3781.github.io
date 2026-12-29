@@ -256,9 +256,10 @@ select {appearance:none;padding-right:32px;background:white url("data:image/svg+
 }
 
 .criteria {display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}
-.criteria label,#grainOptions,.settings>div>label {font-size:14px}
+.criteria label,.settings>div>label {font-size:14px}
 .criteria input[type=number] {display:block;text-align:left;border:1px solid var(--line);padding:7px 10px;width:100%;border-radius:7px;margin-top:6px;background:#f8fafb}
 .criteria input:focus {outline:2px solid var(--teal)}
+.criteria input:disabled {opacity:.5}
 #scan,#template,#progress {color:var(--teal);font-size:14px}
 #scan {margin:0 0 14px}
 #progress:not(:empty) {padding:10px 0}

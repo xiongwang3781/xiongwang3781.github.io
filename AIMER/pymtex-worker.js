@@ -18,13 +18,13 @@ async function boot() {
 }
 let ready;
 self.onmessage=async event=>{
-  const {content,kind,threshold,minPixels,unit}=event.data;
+  const {content,threshold,minPixels}=event.data;
   try {
     const py=await (ready??=boot());
     self.postMessage({status:'processing'});
     const analyze=py.globals.get('analyze');
     try {
-      const data=JSON.parse(analyze(content,kind,threshold,minPixels,unit));
+      const data=JSON.parse(analyze(content,threshold,minPixels));
       self.postMessage({data});
     } finally {analyze.destroy();}
   } catch (e) {
