@@ -366,6 +366,16 @@
           </div>
         </div>
       `;
+    } else if (item.type === 'external') {
+      visualHtml = `
+        <div class="product-visual">
+          <a class="visual-frame" href="${esc(item.appUrl)}" target="_blank" rel="noopener noreferrer">
+            <span class="visual-badge">${esc(t(item.badge))}</span>
+            ${renderVisualMedia(item.preview, t(item.title), item.poster)}
+            <span class="visual-expand-hint">${esc(t(item.launchLabel))} ↗</span>
+          </a>
+        </div>
+      `;
     } else if (item.type === 'gallery') {
       const activeIdx = state.galleryActiveIndex[item.id] ?? 0;
       const activeMedia = item.mediaItems[activeIdx] || item.mediaItems[0];
@@ -455,6 +465,10 @@
       );
       actions.push(
         `<a href="${esc(item.appUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">${esc(ui('openFullscreen'))}</a>`
+      );
+    } else if (item.type === 'external') {
+      actions.push(
+        `<a href="${esc(item.appUrl)}" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer">${esc(t(item.launchLabel))} ↗</a>`
       );
     } else if (item.type === 'gallery') {
       actions.push(
@@ -1102,7 +1116,7 @@
           if (!r.ok) throw new Error('publications.json');
           return r.json();
         }),
-        fetch('data/products.json').then((r) => {
+        fetch('data/products.json?v=aimer2').then((r) => {
           if (!r.ok) throw new Error('products.json');
           return r.json();
         })

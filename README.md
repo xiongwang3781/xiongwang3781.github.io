@@ -29,7 +29,13 @@ xiongwang3781.github.io/
 
 ## AIMER · Rock Deformation Lab
 
-Open `/AIMER/` on the site. The bilingual lab uses built-in browser modules, SVG
+The desktop and mobile menus and the product card open the
+[public AIMER lab](https://aimer-rock-lab.star-dust.chatgpt.site/) in a new tab.
+When changing the destination, update both links in `index.html` and the
+product's `appUrl` in `data/products.json`. The hosted lab links back to the
+[academic homepage](https://xiongwang3781.github.io/) in its header and footer.
+
+Serve `/AIMER/` to run the repository copy. The bilingual lab uses built-in browser modules, SVG
 and Canvas. No MATLAB, package manager, build step or data upload is required.
 The original .m files are preserved for reference. They are not loaded by the lab.
 
@@ -111,7 +117,7 @@ You do **not** need to edit any HTML, CSS, or JavaScript to add future products:
 }
 ```
 
-> Tip: Supported product types are `"interactive"` (3D/Web app modal), `"gallery"` (multi-GIF switcher + lightbox), `"media"` (single GIF/image + lightbox), and `"code"` (script list with GitHub links). New categories added to `"categories"` automatically appear in the filter bar.
+> Tip: Supported product types are `"interactive"` (3D/Web app modal), `"external"` (direct link to `appUrl` with a translated `launchLabel`), `"gallery"` (multi-GIF switcher + lightbox), `"media"` (single GIF/image + lightbox), and `"code"` (script list with GitHub links). New categories added to `"categories"` automatically appear in the filter bar.
 
 ## Local Preview
 

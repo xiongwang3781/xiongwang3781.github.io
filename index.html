@@ -10,6 +10,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/style.css?v=20261224c" />
+  <style>
+    @media (min-width: 961px) and (max-width: 1080px) {
+      .site-nav { gap: 14px; }
+      .header-inner { gap: 12px; }
+    }
+    .site-nav a { white-space: nowrap; }
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -24,7 +31,7 @@
       </a>
 
       <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
-        <a href="AIMER/">AIMER</a>
+        <a href="https://aimer-rock-lab.star-dust.chatgpt.site/" target="_blank" rel="noopener noreferrer">AIMER <span aria-hidden="true">↗</span></a>
         <a href="#products" data-nav="products" data-i18n="nav.products">Products</a>
         <a href="#research" data-nav="research" data-i18n="nav.research">Research</a>
         <a href="#publications" data-nav="publications" data-i18n="nav.publications">Publications</a>
@@ -45,7 +52,7 @@
     </div>
 
     <div class="mobile-nav" id="mobile-nav" hidden>
-      <a href="AIMER/">AIMER</a>
+      <a href="https://aimer-rock-lab.star-dust.chatgpt.site/" target="_blank" rel="noopener noreferrer">AIMER <span aria-hidden="true">↗</span></a>
       <a href="#products" data-i18n="nav.products">Products</a>
       <a href="#research" data-i18n="nav.research">Research</a>
       <a href="#publications" data-i18n="nav.publications">Publications</a>
@@ -214,6 +221,6 @@
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/app.js?v=aimer1"></script>
+  <script src="assets/js/app.js?v=aimer2"></script>
 </body>
 </html>

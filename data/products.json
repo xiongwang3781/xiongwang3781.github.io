@@ -160,12 +160,10 @@
     {
       "id": "aimer-scripts",
       "category": "rock-lab",
-      "type": "interactive",
+      "type": "external",
       "featured": true,
       "badge": { "en": "Interactive Lab", "zh": "在线实验室" },
-      "modalBadge": "AIMER",
       "launchLabel": { "en": "Launch AIMER", "zh": "打开 AIMER" },
-      "launchHint": { "en": "Explore AIMER", "zh": "进入实验室" },
       "title": { "en": "AIMER · Rock Deformation Lab", "zh": "AIMER · 岩石变形实验室" },
       "summary": {
         "en": "Explore rheology and lithospheric strength, process EBSD scans with PyMTEX, compare VPSC8 simulations and analyze Griggs experiments.",
@@ -173,10 +171,10 @@
       },
       "tags": ["Rheology", "Strength", "PyMTEX · EBSD", "VPSC8", "Griggs"],
       "preview": "AIMER/preview.jpg",
-      "appUrl": "AIMER/",
+      "appUrl": "https://aimer-rock-lab.star-dust.chatgpt.site/",
       "links": [
         {
-          "label": { "en": "Source and original scripts", "zh": "源码与原始脚本" },
+          "label": { "en": "AIMER on GitHub", "zh": "查看 GitHub 仓库" },
           "href": "https://github.com/xiongwang3781/xiongwang3781.github.io/tree/main/AIMER"
         }
       ]
