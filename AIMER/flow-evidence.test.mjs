@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {flowLaws,byKey,rankedLaws,publicationYear,derivation,evaluate,initialConditions} from './flow-laws.mjs';
 import {series,curveCSV,parameterCSV,chart} from './flow-plot.mjs';
 import {quartzRuns,experiments} from './flow-samples.mjs';
-import {reviewRows,names} from './flow-review.mjs';
+import {reviewRows,names,resolvedStatus} from './flow-review.mjs';
 import {reading,sources,referenceRIS} from './sources.mjs';
 import {quartzSVG,quartzCSV,reviewCSV} from './flow-evidence.mjs';
 import {restoreComparison,comparisonHash} from './flow-ui.mjs';
@@ -128,8 +128,84 @@ test('Di25Jd75 fails to reproduce all six Table 1 steps and stays out of the mod
 });
 
 test('New comparison presets have stable shareable links',()=>{
-  for(const key of ['qt-ghosh','qt-koch-wet','mo-di']) {
+  for(const key of ['qt-ghosh','qt-koch-wet','mo-di','qt-hansen','grt-wj-alm','gab-he-hot','salt-fr-cool']) {
     assert.ok(restoreComparison('example='+key));
     assert.equal(comparisonHash(),'#flow-law?example='+key);
   }
+});
+
+test('Follow-up keeps the 94 source rows distinct from model, shear and related evidence',()=>{
+  const batch=reviewRows.filter(o=>o.locator);
+  const resolved=batch.filter(o=>resolvedStatus.has(o.status));
+  assert.equal(batch.length,94);
+  assert.equal(batch.filter(o=>o.name==='石英').length,26);
+  assert.deepEqual(resolved.map(o=>o.id),[
+    '2.04','2.09','2.34','2.35','2.37','2.61','2.62','2.63','2.65','2.66','2.76','2.77',
+    '3.02','3.04','3.05','3.26','3.27','3.30'
+  ]);
+  for(const o of batch) {
+    assert.ok(o.notes.every(Boolean)&&o.notes.length===2);
+    if(o.evidenceURL) assert.match(o.evidenceURL,/^https:\/\//);
+    if(o.status==='special') assert.equal(o.law,null);
+    else if(resolvedStatus.has(o.status)) assert.ok(byKey.has(o.law));
+    if(o.status==='checked') {
+      const l=byKey.get(o.law);
+      assert.equal(l.n,o.n);
+      assert.equal(l.E,o.Q);
+      assert.ok(Math.abs(o.A/l.A-1)<.001);
+    }
+  }
+  const csv=reviewCSV(batch);
+  assert.match(csv,/additional_evidence_url/);
+  assert.equal(csv.split('"incomplete"').length-1,76);
+  assert.equal(csv.split('"equation located"').length-1,18);
+  const q=reviewRows.find(o=>o.id==='2.04');
+  const law=byKey.get(q.law);
+  assert.equal(q.A,.316);
+  assert.equal(law.A,.035);
+  assert.equal(law.E,41.3*4.184);
+  assert.ok(evaluate(law,{...initialConditions,T:833.15}).inactive);
+  assert.equal(derivation(byKey.get('qt-li')),'inversion');
+  assert.equal(byKey.get('salt-fr-hot').E,227);
+  for(const key of ['salt-fr-hot','salt-fr-cool'])
+    assert.ok(evaluate(byKey.get(key),{...initialConditions,T:748.15}).inactive);
+});
+
+test('Chopra Table 4.3 separates wet dunite samples and relaxation from constant-rate fits',()=>{
+  for(const [id,logA,n,Q] of [['2.76',2.62,4.48,498],['2.77',3.98,3.35,444],['2.68',3.88,2.44,386]]) {
+    const o=reviewRows.find(r=>r.id===id), l=byKey.get(o.law);
+    assert.ok(l.refs.includes('Ch80'));
+    assert.deepEqual([l.A,l.n,l.E,l.fixedP],[10**logA,n,Q,.3]);
+    assert.ok(Math.abs(o.A/l.A-1)<.001);
+  }
+});
+
+test('Wang & Ji Eq. 3 is invariant under the GPa to MPa and J to kJ conversions',()=>{
+  for(const [id,mu,tm] of [['alm',93,1540],['grs',106,1522],['pyr',98,1670],['sps',96,1470],['uv',85,1560]]) {
+    const l=byKey.get('grt-wj-'+id);
+    const review=reviewRows.find(o=>o.law===l.key);
+    assert.equal(review.status,'derived');
+    assert.ok(Math.abs(review.A-l.A)<1 && Math.abs(review.Q-l.E)<.5);
+    for(const T of l.temperature){
+      const p=evaluate(l,{...initialConditions,T,stress:150});
+      const original=Math.exp(40.1-32*tm/T)*(.15/mu)**3;
+      assert.ok(Math.abs(10**p.logRate/original-1)<1e-12);
+    }
+  }
+});
+
+test('He et al. Table 2 keeps 15 observed rates and separate stress and temperature windows',()=>{
+  for(const [key,n,Q,count] of [['gab-he-mid',6.4,720,7],['gab-he-hot',4.1,699,8]]) {
+    const l=byKey.get(key);
+    assert.deepEqual([l.n,l.E,l.refs[0]],[n,Q,'He03']);
+    const points=experiments(l);
+    assert.equal(points.length,count);
+    for(const o of points) {
+      const p=evaluate(l,{...initialConditions,...o});
+      assert.equal(p.P,o.P);
+      assert.ok(Math.abs(p.logRate-Math.log10(o.rate))<.5,o.run);
+    }
+    assert.ok(evaluate(l,{...initialConditions,T:1248.15,stress:600}).inactive);
+  }
+  assert.equal(byKey.get('gab').E,644);
 });

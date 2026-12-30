@@ -3,8 +3,8 @@
 // Map and strength coefficients are imported to keep the calculators in sync.
 import {laws, wetOlivine, quartz, anorthite, strengthQuartz, clinopyroxene, wetCpx, cpxFugacity,
   orthopyroxene, wetOpx, calciteTerms, bridgmaniteFits, bridgmaniteAtOneMPa, bridgmaniteDiffusion}
-  from './models.mjs?v=flow2';
-import {sources} from './sources.mjs?v=flow2';
+  from './models.mjs?v=flow3';
+import {sources} from './sources.mjs?v=flow3';
 
 export const materials = {
   ol:['橄榄石','Olivine'], qz:['石英','Quartz'], an:['钙长石','Anorthite','plagioclase 斜长石 An100'],
@@ -226,6 +226,13 @@ for(const w of [true,false]) add('qt-koch-'+(w?'wet':'dry'),'qt',w?['湿 · Simp
   ['α 石英稳定域。原文的干样为原样，湿样的水来自围压介质中滑石脱水。采用原文的活化焓和未取整的 n。','α-quartz field. Dry denotes as-received samples. Talc dehydration supplied water to the wet samples. Uses the reported enthalpy and unrounded n.'],
   {enthalpy:true,temperature:[1023.15,1173.15],pressure:[1,1.25],rate:[1e-7,1e-4],
     original:w?'n = 2.61 ± 0.15, H = 145 ± 17 kJ/mol':'n = 2.72 ± 0.19, H = 134 ± 32 kJ/mol'});
+// Hansen reports the energy in kcal/mol, not kJ/mol. Keep his two-temperature fit separate from the EOS abstract.
+add('qt-hansen','qt',['湿 · Quadrant','Wet · Quadrant'],'bulk',power(.035,1.9,41.3*4.184),'H82','p. 140 · Eq. 15 · Tables 18–19',
+  ['真空浸水 0.03 wt%。仅用 660 和 760 °C 的数据拟合。560 °C 的实验偏离该关系。','Vacuum impregnated with 0.03 wt% water. Only the 660 and 760 °C data entered this fit. The 560 °C runs depart from it.'],
+  {temperature:[933.15,1033.15],limitedT:true,fixedP:1,original:'K = 3.5 × 10⁻² MPa⁻¹·⁹ s⁻¹, Q = 41.3 kcal/mol'});
+add('qt-li','qt',['天然 · 崇山剪切带','Natural · Chongshan'],'bulk',power(7.18e-7,4,184),'Li20','Abstract · microboudinage',
+  ['由电气石显微布丁构造和变形史反演石英岩强度。300–450 °C 是天然样品的构造背景。','Quartzite inferred from tourmaline microboudins and deformation history. The 300–450 °C range describes the natural setting.'],
+  {source:'inversion',temperature:[573.15,723.15],original:'A = 7.180 × 10⁻⁷ MPa⁻⁴ s⁻¹'});
 add('qt-hirth','qt',['湿 · 强度剖面','Wet · strength profile'],'dislocation',strengthQuartz,'HT01 BD08','Eq. 2 · Suppl. Table 1',
   ['岩石圈强度剖面固定 fH₂O = 100 MPa。此处用原始 A 并显式乘以水逸度。','The strength profile uses fH₂O = 100 MPa. Here the original A is multiplied by fugacity explicitly.'],
   {strength:true,source:'table'});
@@ -248,8 +255,11 @@ add('qt-melt','qt',['Black Hills · 含熔体','Black Hills · melt'],'bulk',pow
   ['1–2% 熔体，原报告差应力。','1–2% melt, originally reported differential stress.'],{geo:'dis1461'});
 add('qt-corr','qt',['Black Hills · 校正','Black Hills · corrected'],'dislocation',power(5.1e-4,4,223),'HK10 GT95','p. 29',
   ['采用 Holyoke 与 Kronenberg 发表的校正系数。与原拟合共用实验，不可相加。','Published correction by Holyoke and Kronenberg. Shares data with the original fit.'],{geo:'dis1489',fixedP:1.5});
+add('dun-aheim','dun',['湿 · Åheim','Wet · Åheim'],'bulk',power(10**2.62,4.48,498),'Ch80 CP81','Eq. 4.1 · Table 4.3 / Abstract',
+  ['Åheim 湿纯橄岩，平均粒径 900 μm，恒应变率，高应力段。Q 已含压力项。','Wet Åheim dunite, 900 μm mean grain size, high-stress constant-rate fit. Effective Q includes pressure.'],
+  {fixedP:.3,stress:[100,null],original:'log₁₀ A = 2.62 ± 0.18, n = 4.48 ± 0.31, Q = 498 ± 38 kJ/mol (95%)'});
 for (const high of [true,false]) add(high?'dun-high':'dun-low','dun',high?['湿 · 高应力','Wet · high stress']:['湿 · 低应力','Wet · low stress'],
-  'bulk',high?power(10**3.98,3.35,444):power(10**3.88,2.44,386),'CP81','Table IV · Anita Bay',
+  'bulk',high?power(10**3.98,3.35,444):power(10**3.88,2.44,386),'CP81 Ch80','Table IV / Table 4.3 · Anita Bay',
   high?['Anita Bay 纯橄岩，恒应变率实验，约 100 MPa 以上。','Anita Bay, constant-rate tests above about 100 MPa.']:
     ['Anita Bay 纯橄岩，应力松弛实验，约 100 MPa 以下，Q 可能偏高。','Anita Bay, relaxation below about 100 MPa. Q may be high.'],
   {geo:high?'dis1307':'dis1341',fixedP:.3,stress:high?[100,null]:[null,100]});
@@ -263,6 +273,15 @@ for (const md of [true,false]) add(md?'db-md':'db-col','db',md?['干 · Maryland
   'dislocation',power(md?8:190,4.7,485),'M98','p. 980',
   ['两种干辉绿岩采用共同的 n 和 Q，A 反映矿物比例等差异。','The dry diabases share n and Q. Their prefactors reflect differences including modal composition.'],
   md?{geo:'dis255'}:{geo:'dis1659',temperature:[1213,1313],pressure:[.4,.45]});
+add('gab-wilks','gab',['Stillwater · 微辉长岩','Stillwater · microgabbro'],'bulk',power(5e9,3.4,497),'Wi91 WC90','p. 81 · Fig. 19c · Table 1',
+  ['博士论文给出初步稳态拟合。样品含 65% 斜长石、24% 单斜辉石、9% 氧化物及各 1% 黑云母、橄榄石。原图用 H。','Preliminary steady-state fit in the thesis. 65% plagioclase, 24% clinopyroxene, 9% oxides, 1% each biotite and olivine. Energy reported as H.'],
+  {enthalpy:true,temperature:[1023.15,1173.15]});
+add('gab-he-mid','gab',['攀枝花 · 900–950 °C','Panzhihua · 900–950 °C'],'bulk',power(1.5e8,6.4,720),'He03','p. 733 · Eq. 3 · Table 2',
+  ['机械双晶和位错滑移。950 °C 可见少量熔体。摘要和表 2 列 ±61，正文列 ±12，式 3 的中心值为 720 kJ/mol。','Mechanical twinning and glide. Melt detected at 950 °C. The abstract and Table 2 give ±61, the text ±12. Eq. 3 uses 720 kJ/mol.'],
+  {fixedP:.45,temperature:[1173.15,1223.15],limitedT:true,stress:[516.90,1317.35],limitedStress:true,rate:[3.1e-6,1e-4]});
+add('gab-he-hot','gab',['攀枝花 · 1000–1150 °C','Panzhihua · 1000–1150 °C'],'dislocation',power(5.8e12,4.1,699),'He03','p. 733 · Eq. 4 · Table 2',
+  ['位错滑移和攀移，伴少量部分熔融。熔体含量在 1000 °C 低于 0.5%，在 1150 °C 低于 5%。','Glide and climb with minor melting. Melt fractions below 0.5% at 1000 °C and below 5% at 1150 °C.'],
+  {fixedP:.5,temperature:[1273.15,1423.15],limitedT:true,stress:[71.5,731],limitedStress:true,rate:[6.3e-6,1e-4],original:'Q = 699 ± 55 kJ/mol'});
 add('gab','gab',['干 · 约 1% 熔体','Dry · ~1% melt'],'dislocation',power(10**10.3,4,644),'Z12','Eq. 5 · Table 1',
   ['细粒辉长岩，300 MPa 气体围压。系数已校正随时间增加的熔体效应，代表约 1 vol% 熔体。','Fine-grained gabbro at 300 MPa. Fit corrected for progressive melting and referenced to about 1 vol% melt.'],
   {fixedP:.3,temperature:[1223.15,1423.15],stress:[25,510],rate:[6.7e-8,2.3e-4],original:'log₁₀ A = 10.3 ± 0.4, n = 4.0 ± 0.3, Q = 644 ± 75'});
@@ -273,9 +292,15 @@ add('dol-ltp','dol',['房山 · 低温','Fangshan · low T'],'ltp',{lnRate0:-76.
 add('dol-dis','dol',['房山 · 高温','Fangshan · high T'],'dislocation',power(10**3.48,4.75,436),'Li21','Abstract · Regime 2',
   ['房山白云岩，粒径 113 ± 42 μm，有效围压 50–300 MPa。800 °C 以上的高温拟合。500–800 °C 为过渡区。','Fangshan dolomite, 113 ± 42 μm, effective confinement 50–300 MPa. High-temperature fit from 800 °C. Transitional regime at 500–800 °C.'],
   {...fangshan,temperature:[1073.15,1173.15],original:'log₁₀ A = 3.48 ± 1.41, n = 4.75 ± 0.58, Q = 436 ± 54'});
+add('gra-wang12','gra',['基性 · 0.16–0.28 wt% H₂O','Mafic · 0.16–0.28 wt% H₂O'],'dislocation',power(1e-2,3.2,244),'Wa12','Abstract · axial deformation',
+  ['重制样品不含含水矿物，辉石与斜长石含溶解水。原文含 14% 斜方辉石。','Reconstituted rock without hydrous minerals. Pyroxene and plagioclase contain dissolved water. Includes 14% orthopyroxene.'],
+  {pressure:[1.1,1.2],original:'log₁₀ A = −2.0 ± 1.6, n = 3.2 ± 0.4, Q = 244 ± 35 kJ/mol'});
+add('gra-zhou17','gra',['湿 · 1050–1100 °C','Wet · 1050–1100 °C'],'bulk',power(10**1.3,5.7,525),'Zh17','Abstract · MT',
+  ['中温段，晶界迁移重结晶。含水约 0.17 wt%。不能外推到高温部分熔融和反应段。','Intermediate regime, grain boundary migration recrystallization. About 0.17 wt% water. Excludes the hotter melting and reaction regime.'],
+  {fixedP:.3,temperature:[1323.15,1373.15],limitedT:true,original:'log₁₀ A = 1.3, n = 5.7 ± 0.1, Q = 525 ± 34 kJ/mol'});
 add('gra-f','gra',['长英质 · Adirondack','Felsic · Adirondack'],'bulk',power(.008,3.1,243),'WC90','Fig. 6A · Table 2',
   ['天然长英质麻粒岩，稳态数据。','Steady-state data for natural felsic granulite.'],{geo:'dis1573',temperature:[973,1173],fixedP:1});
-add('gra-m','gra',['过渡型 · Pikwitonei','Transitional · Pikwitonei'],'bulk',power(1.4e4,4.2,445),'WC90','Fig. 6B · Table 2',
+add('gra-m','gra',['过渡型 · Pikwitonei','Transitional · Pikwitonei'],'bulk',power(1.4e4,4.2,445),'WC90 Wi91','Fig. 6B · Table 2 / Wilks (1991), Fig. 19b',
   ['过渡型偏基性麻粒岩，作者视为初步拟合。约 800 °C 以上可发生应变软化。','Preliminary fit for transitional mafic granulite. Strain softening occurs above about 800 °C.'],{geo:'dis285',pressure:[.8,1]});
 add('gra-wen','gra',['长英质 · 合成','Felsic · synthetic'],'bulk',power(10**-4.4,4.2,260),'W21','p. 5 · Table 1',
   ['合成样品含 65% 斜长石。采用原刊系数，GeoParams 指出相对表 1 数据预测约快一倍。','Synthetic sample with 65% plagioclase. Published prefactor retained. GeoParams reports rates about twice the Table 1 data.'],
@@ -289,6 +314,24 @@ add('amp-wang','amp',['石榴角闪岩 · 80 wt% Amp','Garnet amphibolite · 80 
 add('ecl','ecl',dry,'bulk',power(10**3.3,3.5,403,0,{V:27.2}),'ZG07','Table 2 · p. 104',
   ['石榴石 50%、绿辉石 40%、石英 10%。含压力修正。','50% garnet, 40% omphacite, 10% quartz. Includes a pressure term.'],
   {temperature:[1300,1700],pressure:[2.5,3.5],rate:[1e-5,5e-4]});
+for(const high of [false,true]) add(high?'salt-fr-hot':'salt-fr-cool','salt',
+  high?['合成 · 晶格扩散控制','Synthetic · lattice controlled']:['合成 · 管道扩散控制','Synthetic · pipe controlled'],
+  'dislocation',high?power(6.57e7,4.4,227):power(5.75,5.7,129),'Fr94','Abstract · uniaxial compression',
+  ['稳态单轴压缩。低温段与高温段分开计算，450–500 °C 之间不插值。','Steady uniaxial compression. The two regimes are evaluated separately without interpolation across the 450–500 °C gap.'],
+  {temperature:high?[773.15,1053.15]:[523.15,723.15],limitedT:true,rate:[1e-7,1e-3]});
+
+// Wang & Ji (1999), Eq. 3: exp(40.1) (σ/μ)^3 exp(−32 Tm/T).
+// Table 2 temperature bounds include only ductile runs with reported steady flow stress.
+for(const [id,zh,en,mu,Tm,temperature] of [
+  ['alm','铁铝榴石','Almandine',93,1540,[1373,1473]],
+  ['grs','钙铝榴石','Grossular',106,1522,[1398,1473]],
+  ['pyr','镁铁铝榴石固溶体','Pyralspite',98,1670,[1473,1528]],
+  ['sps','锰铝榴石','Spessartine',96,1470,[1423,1448]],
+  ['uv','钙铬榴石','Uvarovite',85,1560,[1373,1423]]
+]) add('grt-wj-'+id,'grt',[zh+' · ⟨100⟩',en+' · ⟨100⟩'],'bulk',
+  power(Math.exp(40.1)/(mu*1000)**3,3,32*8.314*Tm/1000),'WJ99','pp. 527, 529, 532 · Tables 1–2 · Eq. 3',
+  ['常压单晶稳态数据共用归一化拟合，表 1 的 μ 和 Tₘ 决定换算值。温度范围只计表 2 给出流动应力的韧性试次。','Common normalized fit to single-crystal steady flow at ambient pressure. Uses μ and Tₘ from Table 1. Range covers ductile runs with flow stresses in Table 2.'],
+  {temperature,original:'ln A₀ = 40.1 ± 5.6, n = 3 ± 0.5, g = 32 ± 2, μ = '+mu+' GPa, Tₘ = '+Tm+' K, A = exp(40.1)/(1000 μ)³, Q = 32 R Tₘ'});
 add('salt-low','salt',['低应力','Low stress'],'bulk',power(8.1e-5,3.4,51.6),'C93','Eq. 12',
   ['Avery Island 盐丘，低应力分支。','Lower-stress branch for Avery Island domal salt.'],{geo:'dis1852'});
 add('salt-high','salt',['高应力','High stress'],'bulk',power(1.6e-4,5.3,68.1),'C93','Eq. 13',

@@ -1,6 +1,6 @@
-import {evaluate,materials,mechanisms,measures,geoURL,derivation} from './flow-laws.mjs?v=flow2';
-import {sources} from './sources.mjs?v=flow2';
-import {experiments} from './flow-samples.mjs?v=flow2';
+import {evaluate,materials,mechanisms,measures,geoURL,derivation} from './flow-laws.mjs?v=flow3';
+import {sources,identifier} from './sources.mjs?v=flow3';
+import {experiments} from './flow-samples.mjs?v=flow3';
 
 export const colors=['#08786e','#c05020','#5253ad','#977012','#ae3474'];
 export const escapeText=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;')
@@ -171,14 +171,14 @@ export function chart(data,s,t,{compact=false,poster=false}={}) {
       +label(28,64,t('单项预测，未求和。虚线表示超出已录入范围或外推情景。不同应力定义及固定实验条件请分别解读。','Individual terms. Dashes denote extrapolation or scenarios. Compare stress definitions and fixed conditions separately.'),'start',`fill="${muted}"`);
     for(const [i,{law,point,color,samples}] of traces.entries()) {
       const y=H+33;
-      const refs=law.refs.map(id=>sources[id].doi);
+      const refs=law.refs.map(id=>identifier(sources[id]));
       const observed=samples.length?'○ '+sampleLabel(law,t)+' · '+samples.length:'';
       const context=[settingsLine(law,point.p),t(...measures[law.measure]),flags(point.p,t),observed].filter(Boolean).join('   /   ');
       out+=stroke(25,H+9,w-25,H+9)+stroke(28,y-5,58,y-5,color,'stroke-width="3"')+marker(43,y-5,color,i)
         +label(70,y,lawName(law,t),'start','font-size="17" font-weight="600"')
         +label(w-26,y,pointValue(point,inverse),'end',`fill="${color}" font-weight="bold" font-size="17"`)
         +label(70,y+22,context,'start')
-        +label(70,y+44,sources[law.refs[0]].author+'    ·    DOI '+refs.slice(0,2).join('  ·  '),'start',`fill="${muted}"`);
+        +label(70,y+44,sources[law.refs[0]].author+'    ·    '+refs.slice(0,2).join('  ·  '),'start',`fill="${muted}"`);
       if(refs.length>2) {
         out+=label(70,y+65,t('相关文献','Related studies')+'    ·    DOI '+refs.slice(2).join('  ·  '),'start',`fill="${muted}"`);
         H+=21;
@@ -195,8 +195,9 @@ export function chart(data,s,t,{compact=false,poster=false}={}) {
 const csvRow=row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',');
 export const csv=rows=>'\uFEFF'+rows.map(csvRow).join('\r\n')+'\r\n';
 const provenance=l=>[l.key,materials[l.material][0],materials[l.material][1],l.kind,derivation(l),
-  ...l.variant,l.mechanism,l.measure,l.refs.map(id=>sources[id].doi).join(' | ')];
-const identity=['id','material_zh','material_en','type','derivation','variant_zh','variant_en','mechanism','stress_convention','doi'];
+  ...l.variant,l.mechanism,l.measure,l.refs.map(id=>sources[id].doi).filter(Boolean).join(' | '),
+  l.refs.map(id=>sources[id].url).filter(Boolean).join(' | ')];
+const identity=['id','material_zh','material_en','type','derivation','variant_zh','variant_en','mechanism','stress_convention','doi','archive_url'];
 export function termUnits(l) {
   if(l.transport) return 'SI';
   if(l.alpha || l.normalized) return 's⁻¹';
@@ -215,7 +216,7 @@ export function parameterCSV(laws) {
       'min_d_um','max_d_um','applicable_min_d_um','applicable_max_d_um','min_XMg','max_XMg',
       'D_m2_s','delta_D_m3_s','molar_volume_m3_mol','ln_rate0_s-1','alpha_MPa-1','min_rate_s-1','max_rate_s-1','restricted_T','original_notation','map','strength','source_type','locator',
       'references','coefficient_record','notes_zh','notes_en','normalized_variables','limited_stress','publication_year'],
-    ...laws.map(l=>[...provenance(l),l.A,l.A?Math.log10(l.A):null,l.C,termUnits(l),l.n,l.p,l.r,l.r?l.water||'fH2O_MPa':'',l.u,
+    ...laws.map(l=>[...provenance(l),l.A,l.A?Number(Math.log10(l.A).toPrecision(14)):null,l.C,termUnits(l),l.n,l.p,l.r,l.r?l.water||'fH2O_MPa':'',l.u,
       l.enthalpy?null:l.E,l.enthalpy?l.E:null,l.V,l.C||l.alpha?null:l.R??8.314,l.neck?'L':l.p||l.transport?'d':'',
       l.effectiveP?'Peff':l.V!=null?'P':'',l.fixedT,l.fixedP,l.fixedF,l.pair?'0.15/140 | 0.30/280':'',
       ...range(l.temperature),...range(l.pressure),!!l.upperOpen,...range(l.stress),...range(l.size),
@@ -284,7 +285,7 @@ export function overview(laws,t,focus='',compact=false,poster=false) {
     const radius=(compact?4.5:5.5)+Math.min(3,(p.rows.length-1)*1.25);
     const minerals=p.rows.some(l=>l.kind==='mineral'),rocks=p.rows.some(l=>l.kind==='rock');
     const caption=p.rows.map(l=>lawName(l,t)+' · '+sources[l.refs[0]].author).join(' / ');
-    const data=p.rows.map(l=>sources[l.refs[0]].doi).join(' | ');
+    const data=p.rows.map(l=>identifier(sources[l.refs[0]])).join(' | ');
     out+=`<g data-point="${p.key}" transform="translate(${p.x},${p.y})"><title>${escapeText(caption)} · n = ${p.n}, Q = ${p.Q} kJ/mol</title><desc>${escapeText(data)}</desc>`;
     if(rocks) out+=`<rect x="${-radius}" y="${-radius}" width="${radius*2}" height="${radius*2}" rx="1" fill="${rock}" fill-opacity=".82" stroke="white"/>`;
     if(minerals) out+=`<circle r="${rocks?radius*.68:radius}" fill="${mineral}" fill-opacity=".83" stroke="white"/>`;

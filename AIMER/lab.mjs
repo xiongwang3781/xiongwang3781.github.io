@@ -1,9 +1,9 @@
-import {creep, fabric, strain, mapDefaults, stressDomain, readSamples, temperatureLimits, cpxFugacity, calciteTerms} from './models.mjs?v=flow2';
+import {creep, fabric, strain, mapDefaults, stressDomain, readSamples, temperatureLimits, cpxFugacity, calciteTerms} from './models.mjs?v=flow3';
 import {mechanism, distributions, deformation, pretty, scientific, mechanismKey, strengthFigure, poleFigure, vpscFigure} from './figures.mjs?v=pyroxene1';
 import {runs} from './olivine.mjs';
-import {envelope, pole, readCtf, readRun} from './research.mjs?v=flow2';
-import {sources} from './sources.mjs?v=flow2';
-import {flowBanner,mountFlow,compareMap,compareStrength,resizeComparison,restoreComparison} from './flow-ui.mjs?v=flow2';
+import {envelope, pole, readCtf, readRun} from './research.mjs?v=flow3';
+import {sources} from './sources.mjs?v=flow3';
+import {flowBanner,mountFlow,compareMap,compareStrength,resizeComparison,restoreComparison} from './flow-ui.mjs?v=flow3';
 
 const $ = id => document.getElementById(id);
 const newMap = mineral => ({mineral, ...mapDefaults[mineral], contours:true, rows:[]});

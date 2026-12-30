@@ -262,7 +262,12 @@
 .review-scroll td:nth-child(-n+5) {white-space:nowrap}
 .review-scroll td:nth-child(2) {white-space:normal;width:18%}
 .review-scroll td:nth-child(6) {width:22%}
-.review-scroll td:last-child {width:29%}
+.review-scroll td:last-child {width:35%}
+.audit-filters {display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.audit-filters button[aria-pressed=true] {background:var(--teal);color:white;border-color:var(--teal)}
+.review-scroll .audit-found {color:var(--teal)}
+.review-scroll .audit-source {font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.review-scroll td:nth-child(6) {overflow-wrap:anywhere}
 .review-scroll tr:hover td {background:#f5faf9}
 .review-scroll .fit-summary {color:var(--teal);font-variant-numeric:tabular-nums}
 @media(max-width:900px) {

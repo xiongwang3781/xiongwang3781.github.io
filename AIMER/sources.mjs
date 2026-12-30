@@ -1,6 +1,18 @@
 // Crossref metadata, supplemented by original titles and author lists.
 // The authors of the Geology supplement are listed on its title page.
+// Preserve archival links when no DOI was located. Keep them out of DOI fields.
+export const referenceURL=b=>b.url??'https://doi.org/'+b.doi;
+export const identifier=b=>b.doi??b.url;
 export const sources = {
+  Ch80: {"doi":"10.25911/5d66684b00956","author":"Chopra (1980)","title":"The rheological properties of dunite at high temperature and pressure","publication":"PhD dissertation, Australian National University","authors":["Chopra, Prame Nath"],"year":1980,"type":"THES","publisher":"Australian National University"},
+  H82: {"url":"https://hdl.handle.net/1969.1/DISSERTATIONS-394859","author":"Hansen (1982)","title":"Semibrittle creep of selected crustal rocks at 1000 MPa","publication":"PhD dissertation, Texas A&M University","authors":["Hansen, Francis Dale"],"year":1982,"type":"THES","publisher":"Texas A&M University"},
+  Wi91: {"url":"https://hdl.handle.net/1969.1/DISSERTATIONS-1235804","author":"Wilks (1991)","title":"Rheology of selected continental lower crustal rocks","publication":"PhD dissertation, Texas A&M University","authors":["Wilks, Kenneth Raymond"],"year":1991,"type":"THES","publisher":"Texas A&M University"},
+  WJ99: {"url":"https://www.researchgate.net/publication/263425121","author":"Wang & Ji (1999)","title":"Deformation of silicate garnets: Brittle-ductile transition and its geological implications","publication":"The Canadian Mineralogist 37, 525–541","authors":["Wang, Zichao","Ji, Shaocheng"],"year":1999,"type":"JOUR","container":"The Canadian Mineralogist","volume":"37","issue":"2","pages":"525-541"},
+  Li20: {"doi":"10.1016/j.jsg.2020.104096","author":"Li et al. (2020)","title":"Tourmaline microboudinage: An indicator of its host rheology","publication":"Journal of Structural Geology 138, 104096","authors":["Li, Le","Ji, Shaocheng","Lin, Wei"],"year":2020,"type":"JOUR","container":"Journal of Structural Geology","volume":"138","pages":"104096"},
+  Fr94: {"doi":"10.1016/0040-1951(94)90218-6","author":"Franssen (1994)","title":"The rheology of synthetic rocksalt in uniaxial compression","publication":"Tectonophysics 233, 1-40","authors":["Franssen, Raymond C.M.W."],"year":1994,"type":"JOUR","container":"Tectonophysics","volume":"233","pages":"1-40","issue":"1-2"},
+  He03: {"doi":"10.1360/03yd9064","author":"He et al. (2003)","title":"An experimental study on semi-brittle and plastic rheology of Panzhihua gabbro","publication":"Science in China Series D: Earth Sciences 46, 730-742","authors":["He, Changrong","Zhou, Yongsheng","Sang, Zunan"],"year":2003,"type":"JOUR","container":"Science in China Series D: Earth Sciences","volume":"46","pages":"730-742","issue":"7"},
+  Wa12: {"doi":"10.1016/j.epsl.2012.08.004","author":"Wang et al. (2012)","title":"Mafic granulite rheology: Implications for a weak continental lower crust","publication":"Earth and Planetary Science Letters 353-354, 99-107","authors":["Wang, Y.F.","Zhang, J.F.","Jin, Z.M.","Green, H.W."],"year":2012,"type":"JOUR","container":"Earth and Planetary Science Letters","volume":"353-354","pages":"99-107"},
+  Zh17: {"doi":"10.1016/j.jseaes.2016.10.011","author":"Zhou et al. (2017)","title":"An experimental study on creep of partially molten granulite under high temperature and wet conditions","publication":"Journal of Asian Earth Sciences 139, 15-29","authors":["Zhou, Yongsheng","Zhang, Huiting","Yao, Wenming","Dang, Jiaxiang","He, Changrong"],"year":2017,"type":"JOUR","container":"Journal of Asian Earth Sciences","volume":"139","pages":"15-29"},
   G22: {"doi":"10.1016/j.epsl.2022.117814","author":"Ghosh et al. (2022)","title":"Quartz rheology constrained from constant-load experiments: Consequences for the strength of the continental crust","publication":"Earth and Planetary Science Letters 597, 117814","authors":["Ghosh, Subhajit","Stünitz, Holger","Raimbourg, Hugues","Précigout, Jacques"],"year":2022,"type":"JOUR","container":"Earth and Planetary Science Letters","volume":"597","pages":"117814"},
   Mo10: {"doi":"10.1093/petrology/egq006","author":"Moghadam et al. (2010)","title":"Rheology of Synthetic Omphacite Aggregates at High Pressure and High Temperature","publication":"Journal of Petrology 51, 921–945","authors":["Moghadam, Rasoul H.","Trepmann, Claudia A.","Stöckhert, Bernhard","Renner, Jörg"],"year":2010,"type":"JOUR","container":"Journal of Petrology","volume":"51","issue":"4","pages":"921-945"},
   Ko89: {"doi":"10.1029/jb094ib10p13975","author":"Koch et al. (1989)","title":"Effect of water on the rheology of experimentally deformed quartzite","publication":"Journal of Geophysical Research: Solid Earth 94, 13975–13996","authors":["Koch, Philip S.","Christie, John M.","Ord, Alison","George, Richard P., Jr."],"year":1989,"type":"JOUR","container":"Journal of Geophysical Research: Solid Earth","volume":"94","issue":"B10","pages":"13975-13996"},
@@ -80,7 +92,7 @@ export function referenceRIS(ids) {
     const record=[['TY',b.type],['TI',b.title],...b.authors.map(name=>['AU',name]),
       ['PY',b.year],[b.type==='JOUR'?'JO':'T2',b.container],['T3',b.series],
       ['PB',b.publisher],['VL',b.volume],['IS',b.issue],['SP',first],['EP',last],
-      ['DO',b.doi],['UR','https://doi.org/'+b.doi]];
+      ['DO',b.doi],['UR',referenceURL(b)]];
     return record.filter(([,v])=>v).map(([k,v])=>k+'  - '+v).join('\r\n')+'\r\nER  - \r\n';
   }).join('\r\n');
 }

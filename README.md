@@ -78,8 +78,8 @@ mineral but do not encode probe settings or uploaded data.
 
 The [catalogue](AIMER/#flow-law) covers the terms used in all ten mechanism maps
 and both ductile layers of the strength profile. It also includes additional
-mineral and whole-rock fits. The 115 rows cover 19 mineral and 11 rock categories,
-with 60 distinct DOI records. Alternative fits, estimates, extrapolation scenarios,
+mineral and whole-rock fits. The 130 rows cover 19 mineral and 11 rock categories,
+with 66 DOI records and 3 additional archival links. Alternative fits, estimates, extrapolation scenarios,
 model inputs, inversions and proxies have separate entries. The collection is
 selective. Check the linked experiments before using a fit in a model.
 
@@ -92,8 +92,14 @@ selective. Check the linked experiments before using a fit in a model.
   by temperature, material and water treatment. The data come from the
   accepted manuscripts of [Ghosh et al. (2022), Tables 2a–b](https://hdl.handle.net/10037/27586)
   and [Ghosh et al. (2024), Table 1](https://hdl.handle.net/10037/36586).
-  The [2024 corrigendum](https://doi.org/10.1016/j.epsl.2024.118857) remains
-  unchecked. The 2024 values are observations only. The two Tana expressions
+  All 30 stress–rate pairs from the 2024 manuscript were checked against
+  Table 1, excluding two peak stresses and the blank OR116. The publisher's
+  [Crossref record](https://api.crossref.org/works/10.1016/j.epsl.2024.118857)
+  identifies the [corrigendum](https://doi.org/10.1016/j.epsl.2024.118857)
+  for that article. Neither the [HAL record](https://insu.hal.science/insu-04649827v1)
+  nor the [Norwegian archive](https://hdl.handle.net/11250/3683800) supplied
+  its text. [Zenodo](https://doi.org/10.5281/zenodo.10800930) contains EBSD
+  data. The 2024 observations remain excluded from calculations. The two Tana expressions
   share one calibration. Set fugacity independently in MPa. The 1500 MPa
   preset illustrates the calculation at a user-specified fugacity.
 * [Ji, Li & Xu (2021)](AIMER/#ji-review) transcribes [Tables 2 and 3](https://doi.org/10.19762/j.cnki.dizhixuebao.2021034)
@@ -109,6 +115,26 @@ selective. Check the linked experiments before using a fit in a model.
   The [Simpson quartzite comparison](AIMER/#flow-law?example=qt-koch-wet)
   uses the unrounded stress exponents and activation enthalpies from
   [Koch et al. (1989)](https://doi.org/10.1029/JB094iB10p13975).
+* The follow-up covered 94 previously unresolved rows, including 26 quartz
+  rows. Eighteen have a complete equation or coefficients from primary evidence.
+  Four match the cited fits, three differ, five are conversions from the same
+  normalized law, five have alternate primary sources and one uses shear
+  stress and shear rate. The remaining 76 retain separate evidence notes.
+  Select **Follow-up**, **Incomplete** or **Quartz** in the comparison to
+  export a subset with locators and additional source URLs. Direct abstracts
+  and secondary comparisons are identified separately.
+  [Chopra (1980), Table 4.3](https://doi.org/10.25911/5d66684b00956)
+  gives the two wet dunite fits for 2.76–77. The author’s thesis also
+  identifies the low-stress fit in 2.68 as wet, contrary to the dry label.
+  [Luan (1989), Table 6.3](https://doi.org/10.25911/5d6f9e6ae9aab)
+  supports n and Q in 2.01, but the prefactor is unresolved.
+* [Quadrant quartzite](AIMER/#flow-law?example=qt-hansen) uses
+  [Hansen (1982), Eq. 15](https://hdl.handle.net/1969.1/DISSERTATIONS-394859)
+  with K = 0.035 and 41.3 kcal/mol. [Garnet](AIMER/#flow-law?example=grt-wj-alm)
+  converts [Wang & Ji (1999), Table 1 and Eq. 3](https://www.researchgate.net/publication/263425121)
+  for five compositions. For μ in GPa and melting temperature in K,
+  A = exp(40.1)/(1000 μ)³ and Q = 32 R Tₘ/1000 in kJ/mol. Table 2
+  bounds come from ductile entries with reported flow stress.
 * Compare strain rates at a common stress, or switch to temperature versus
   flow stress at a prescribed strain rate. The plots keep each term separate.
   Intersections indicate equal rates for a pair and do not establish dominance.
@@ -128,7 +154,7 @@ selective. Check the linked experiments before using a fit in a model.
   [Wang et al. (2026)](https://doi.org/10.1130/G54469.1),
   [supplementary Table S1, v1](https://doi.org/10.1130/GEOL.S.33006923.v1).
   The Hbl row follows that table. The separate GRL fit has different A and Q.
-* The stress–rate view offers 128 observations at their tabulated temperatures
+* The stress–rate view offers 143 observations at their tabulated temperatures
   and within the visible stress range. These are comparison data from the
   underlying studies. They do not provide an independent validation.
 
@@ -137,6 +163,7 @@ selective. Check the linked experiments before using a fit in a model.
 | [Tana quartzite](AIMER/#flow-law?example=qt-ghosh) | 22 | [Ghosh et al. (2022), Eq. 4 and Tables 2a–b](https://doi.org/10.1016/j.epsl.2022.117814), 0.1 wt% added water only |
 | [Diopside](AIMER/#flow-law?example=di-dry-dis) | 27 | [Jiang et al. (2026), Table 1](https://doi.org/10.3390/min16030232), water-saturated runs |
 | [Anhydrite](AIMER/#flow-law?example=anh) | 17 | [Dorner et al. (2014), Table 1](https://doi.org/10.5194/se-5-805-2014), converted indentation reference values |
+| [Panzhihua gabbro](AIMER/#flow-law?example=gab-he-hot&view=stress) | 15 | [He et al. (2003), Table 2 and Eqs. 3–4](https://doi.org/10.1360/03yd9064), split at the experimental regime boundaries |
 | [Gabbro](AIMER/#flow-law?example=gab) | 62 | [Zhou et al. (2012), Table 1](https://doi.org/10.1029/2011JB008646), time-corrected values excluding flags c, d and missing pairs |
 
 The catalogue exports filtered parameters as CSV and deduplicated references as

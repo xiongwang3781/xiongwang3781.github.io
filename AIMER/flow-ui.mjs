@@ -1,10 +1,10 @@
 import {flowLaws,byKey,materials,mechanisms,measures,initialConditions,inputs,fromMap,
-  bibliography,geoURL,evaluate,derivations,derivation,rankedLaws,publicationYear} from './flow-laws.mjs?v=flow2';
-import {evidence,mountEvidence} from './flow-evidence.mjs?v=flow2';
-import {sources,referenceRIS} from './sources.mjs?v=flow2';
-import {experiments} from './flow-samples.mjs?v=flow2';
+  bibliography,geoURL,evaluate,derivations,derivation,rankedLaws,publicationYear} from './flow-laws.mjs?v=flow3';
+import {evidence,mountEvidence} from './flow-evidence.mjs?v=flow3';
+import {sources,referenceRIS,identifier,referenceURL} from './sources.mjs?v=flow3';
+import {experiments} from './flow-samples.mjs?v=flow3';
 import {chart,series,overview,swatch,colors,lawName,lawParts,escapeText as esc,short,scientific,settingsLine,sampleLabel,
-  flags,pointValue,probeText,termUnits,parameterCSV,curveCSV} from './flow-plot.mjs?v=flow2';
+  flags,pointValue,probeText,termUnits,parameterCSV,curveCSV} from './flow-plot.mjs?v=flow3';
 
 const $=id=>document.getElementById(id);
 const mineralCount=new Set(flowLaws.filter(l=>l.kind==='mineral').map(l=>l.material)).size;
@@ -31,7 +31,7 @@ const presets=[
   ['湿斜方辉石 · 活化体积','Wet Opx · assumed V','opx-wet-diff opx-v10 opx-v20 opx-v30',{T:1593.15,d:20,stress:80,exponent:-6}],
   ['方解石 · 镁含量与粒径','Calcite · Mg and grain size','cal-diff cal-fine cal-coarse',{T:1073,d:50,stress:15,exponent:-5}],
   ['布里奇曼石 · 下地幔','Bridgmanite · lower mantle','brg-diff brg-3 brg-3.5',{T:1900,d:3000,stress:.1,stressMin:.001,exponent:-16}],
-  ['纯橄岩 · 干湿与应力','Dunite · water and stress','dun-high dun-low dun-dry',{T:1523,stress:100,exponent:-5}],
+  ['纯橄岩 · 干湿与应力','Dunite · water and stress','dun-high dun-aheim dun-low dun-dry',{T:1523,stress:100,exponent:-5}],
   ['辉绿岩 · 三种样品','Diabase · three samples','db-old db-md db-col',{T:1223,stress:300,exponent:-6}],
   ['下地壳 · 麻粒岩与角闪岩','Granulite and amphibolite','gra-f gra-m gra-wen amp',{T:1100,stress:100,exponent:-6}],
   ['蓝闪石与蓝片岩 · 剪切','Glaucophane and blueschist','gl bs',{T:948,stress:100,exponent:-5}],
@@ -45,6 +45,10 @@ const presets=[
   ['奥尔良 · Tana 石英岩','Orléans · Tana quartzite','qt-ghosh qt-ghosh-r092 qt-hirth',{T:1173.15,f:1500,P:1,stress:125,stressMin:15,stressMax:500,exponent:-6,TMin:973.15,TMax:1223.15}],
   ['石英岩 · Simpson 原样与加水','Simpson quartzite · water','qt-koch-wet qt-koch-dry',{T:1073.15,P:1,stress:300,exponent:-6}],
   ['辉石 · 透辉石至硬玉','Pyroxene · Di to Jd','mo-di mo-75 mo-50 mo-jd',{T:1273.15,stress:600,stressMin:35,stressMax:2800,TMin:1140,TMax:1430,exponent:-5}],
+  ['石英岩 · Quadrant 与 Simpson','Quartzite · Quadrant and Simpson','qt-hansen qt-koch-wet qt-koch-dry',{T:1033.15,P:1,stress:300,stressMin:20,stressMax:1500,exponent:-6}],
+  ['石榴石 · 归一化流动律','Garnets · normalized law','grt-wj-alm grt-wj-grs grt-wj-pyr grt-wj-sps grt-wj-uv',{T:1423,stress:150,stressMin:40,stressMax:650,TMin:1330,TMax:1560,exponent:-6}],
+  ['攀枝花辉长岩 · 两个温区','Panzhihua gabbro · two regimes','gab-he-hot gab-he-mid',{T:1273.15,stress:500,stressMin:50,stressMax:1500,TMin:1140,TMax:1450,exponent:-5}],
+  ['合成石盐 · 两个温区','Synthetic halite · two regimes','salt-fr-cool salt-fr-hot',{T:673.15,stress:15,stressMin:.1,stressMax:100,TMin:500,TMax:1100,exponent:-5}],
   ['强度剖面 · 地壳与地幔','Strength · crust and mantle','qt-hirth ol-dis',{T:973,f:100,P:1,exponent:-15}]
 ];
 function preset(i) {
@@ -77,7 +81,7 @@ export function compareStrength(s) {
 export function resizeComparison() {resizeFlow();}
 const selected=()=>state.keys.map(key=>byKey.get(key));
 const ext=(url,caption)=>`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(caption)} ↗</a>`;
-const doiLink=(ref,caption)=>ext('https://doi.org/'+ref.doi,caption??ref.doi);
+const doiLink=(ref,caption)=>ext(referenceURL(ref),caption??identifier(ref));
 const cite=b=>`<b>${esc(b.author)}</b>. ${esc(b.title)}. <em>${esc(b.publication)}</em>. ${doiLink(b)}`;
 const norm=v=>v.normalize('NFKD').replace(/\p{Mark}/gu,'').toLowerCase().trim();
 const index=new Map(flowLaws.map(l=>[l.key,norm([l.key,...materials[l.material],...l.variant,
@@ -220,7 +224,7 @@ function methods(t,icon) {
     <details id="flow-refs" class="info"><summary>${icon('book')}${t('参考文献','References')} · ${bibliography.length}${icon('down')}</summary>
     <div class="prose"><div class="flow-row"><p>${t('矿物','Minerals')} ${mineralCount}　${t('岩石','Rocks')} ${rockCount}　${t('参数条目','Entries')} ${flowLaws.length}</p>
       <button class="outline" id="flow-ris-all">${icon('export',16)}${t('全部引文','All references')} · RIS</button></div>
-    <ol>${bibliography.map(b=>`<li>${cite(b)} <button class="flow-link" data-ref="${esc(b.doi)}">${t('查参数','Find entries')} ↑</button></li>`).join('')}</ol></div>
+    <ol>${bibliography.map(b=>`<li>${cite(b)} <button class="flow-link" data-ref="${esc(identifier(b))}">${t('查参数','Find entries')} ↑</button></li>`).join('')}</ol></div>
     </details>`;
 }
 
@@ -413,6 +417,10 @@ function caveats(data,t) {
   const traces=data.traces;
   const values=f=>new Set(traces.map(f));
   const messages=[];
+  if(traces.some(tr=>tr.law.refs.includes('WJ99')))
+    messages.push(t('五种石榴石共用一个拟合。虚线超出对应矿物的稳态实验温度范围。','The garnets share one fit. Dashed segments lie outside the steady-flow temperature window of each composition.'));
+  if(traces.some(tr=>tr.law.refs.includes('He03')||tr.law.refs.includes('Fr94')))
+    messages.push(t('各温区单独计算。切换至固定应变率可同时查看两段。','Separate temperature regimes. Use fixed strain rate to view both branches.'));
   if(traces.some(tr=>tr.law.refs.includes('Mo10')))
     messages.push(t('辉石只显示实验温度和应力范围内的曲线。原文表 2 的 Di₂₅Jd₇₅ 参数无法复现表 1，已排除，见文献对照表 2.55。','Pyroxene curves are limited to the experimental T and stress windows. The Di₂₅Jd₇₅ fit fails to reproduce Table 1 and is excluded. See comparison row 2.55.'));
   if(traces.some(tr=>tr.law.refs.includes('G22')))

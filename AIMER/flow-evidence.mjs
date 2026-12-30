@@ -1,16 +1,35 @@
-import {reviewRows,names} from './flow-review.mjs?v=flow2';
-import {byKey,materials} from './flow-laws.mjs?v=flow2';
-import {quartzRuns} from './flow-samples.mjs?v=flow2';
-import {sources,reading,referenceRIS} from './sources.mjs?v=flow2';
-import {csv,colors,marker,scientific,termUnits,escapeText as esc} from './flow-plot.mjs?v=flow2';
+import {reviewRows,names,resolvedStatus} from './flow-review.mjs?v=flow3';
+import {byKey,materials} from './flow-laws.mjs?v=flow3';
+import {quartzRuns} from './flow-samples.mjs?v=flow3';
+import {sources,reading,referenceRIS} from './sources.mjs?v=flow3';
+import {csv,colors,marker,scientific,termUnits,escapeText as esc} from './flow-plot.mjs?v=flow3';
 
 const $=id=>document.getElementById(id);
 const doiLink=(doi,text=doi)=>'<a href="https://doi.org/'+esc(doi)+'" target="_blank" rel="noopener">'+esc(text)+' ↗</a>';
+const extraLink=(url,title)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(title)+' ↗</a>';
+const batch=reviewRows.filter(o=>o.locator);
+const resolved=batch.filter(o=>resolvedStatus.has(o.status));
+const auditFilters={
+  all:[['全部','All'],()=>true],
+  quartz:[['石英','Quartz'],o=>o.name==='石英'&&o.table===2],
+  batch:[['本轮全部','Follow-up'],o=>!!o.locator],
+  resolved:[['查到完整参数','Complete equation'],o=>resolvedStatus.has(o.status)],
+  remaining:[['本轮待核','Incomplete'],o=>o.locator&&!resolvedStatus.has(o.status)]
+};
 const source=id=>sources[id]??reading[id];
 const status={
+  checked:['原文三项相符','Three coefficients match'],
+  revised:['原式与综述有差异','Original differs'],
+  derived:['按原式换算','Derived from original'],
+  alternate:['另有原始出处','Alternate primary source'],
+  special:['原式已核 · 剪切','Verified shear law'],
+  limited:['原文信息不全','Partial evidence'],
+  parallel:['仅有相关资料','Indirect evidence'],
+  synthesis:['二次汇编待溯源','Synthesis to trace'],
+  caution:['公式或单位待厘清','Model or units unresolved'],
   primary:['已核对原始文献','Primary source checked'], partial:['已核对 n 和 Q','n and Q checked'],
   compilation:['已核对所引汇编','Compilation checked'], related:['关联拟合','Related fit'],
-  conflict:['原文内部不一致','Inconsistent source data'],pending:['待核实','Unverified'],
+  conflict:['原文内部不一致','Inconsistent source data'],pending:['未取得所引稿件','Cited work unavailable'],
   modified:['综述修正','Review adjustment'],duplicate:['重复','Duplicate']
 };
 const water={'干':'Dry','湿':'Wet','未标注':'Unspecified'};
@@ -56,7 +75,8 @@ export function evidence(t,icon) {
       <p>${t('粗粒 Tana 石英岩约 200 μm，细粒燧石初始二维平均粒径 3.8 μm。加水组添加 0.1 wt% H₂O。原样和 300 °C 干燥组分列。','Coarse Tana quartzite is ~200 μm. The initial 2D mean for fine novaculite is 3.8 μm. Water-added runs use 0.1 wt% H₂O. As-is and 300 °C dried samples are distinct.')}</p>
       <p>${doiLink(sources.G22.doi,'Ghosh et al. (2022)')} · <a target="_blank" rel="noopener" href="https://hdl.handle.net/10037/27586">${t('接收稿表 2a、2b','Manuscript, Tables 2a–b')} ↗</a><br>
         ${doiLink(reading.G24.doi,'Ghosh et al. (2024)')} · <a target="_blank" rel="noopener" href="https://hdl.handle.net/10037/36586">${t('接收稿表 1','Manuscript, Table 1')} ↗</a> · ${doiLink(reading.G24c.doi,t('勘误','Corrigendum'))}</p>
-      <p class="notice">${t('共 66 个台阶读数，未计入峰值应力和空值。2024 年数据按接收稿展示，勘误内容尚未核实，仅供对照。CSV 导出当前可见点。','66 step measurements, excluding peaks and blanks. The 2024 observations are from the accepted manuscript. The correction text is unverified. CSV includes visible points only.')}</p>
+      <p class="notice">${t('66 个台阶读数中，2024 年的 30 个已按接收稿表 1 核对，排除了两个峰值和空值。勘误与原文的关联已确认，尚未取得勘误正文。这 30 个点仅供对照，不参与拟合。','Of 66 steps, 30 match Table 1 of the 2024 accepted manuscript, excluding two peaks and blanks. The correction targets this paper. Its text remains unavailable. These 30 observations are excluded from fitting.')}</p>
+      <p>${extraLink('https://insu.hal.science/insu-04649827v1',t('勘误题录','Correction record'))} · ${doiLink('10.5281/zenodo.10800930',t('原始 EBSD 数据','Raw EBSD data'))}</p>
       <details><summary>${t('实验文献','Experimental studies')} · ${studies.length} ${icon('down',15)}</summary>
       ${studies.map(([id,a,b,c,d])=>`<article><b>${t(a,b)}</b> · ${doiLink(source(id).doi,source(id).author)}<p>${t(c,d)}</p></article>`).join('')}
       <button id="isto-ris" class="flow-link">${t('导出文献及勘误','Studies and correction')} · RIS</button></details>
@@ -65,7 +85,8 @@ export function evidence(t,icon) {
   <details class="info evidence" id="ji-review"><summary>${icon('book')}${t('嵇少丞等（2021）· 原始文献对照','Ji et al. (2021) · Source comparison')} <span class="badge">${reviewRows.length}</span>${icon('down')}</summary>
     <div class="review-info"><p>${doiLink(reading.Ji21.doi,t(reading.Ji21.title,'Ji, Li & Xu (2021)'))} · ${t('地质学报 95(1) · 表 2、表 3','Acta Geologica Sinica 95(1) · Tables 2 and 3')}</p>
     <p>${t('表 2 有 91 行矿物参数，表 3 有 36 行岩石参数。这里保留综述原值，仅供查阅。点击“查看公式”可核对计算库实际采用的参数与单位。','91 mineral and 36 rock records. The transcription below is read-only. Open a linked fit to check the coefficients and units used in calculations.')}</p>
-    <p>${t('发生冲突时，计算采用原始论文的公式、表格或摘要所列参数。仅核对 n 和 Q、核对汇编、关联拟合分别标注。仅有 DOI 不代表已核实参数。','Original equations, tables or abstracts take precedence over review values. Partial checks, compilations and related fits are labelled separately. A DOI alone does not verify a fit.')}</p></div>
+    <p>${t('本轮逐行查找了 '+batch.length+' 条。'+resolved.length+' 条找到完整公式或三项参数，其中包括由原式换算、另有出处和仅适用剪切的记录。其余 '+(batch.length-resolved.length)+' 条仍缺证据。间接资料只作对照。Q、H 默认用 kJ/mol，A 默认用 MPa⁻ⁿ s⁻¹。','Follow-up on '+batch.length+' rows. Complete expressions or coefficients were located for '+resolved.length+', including conversions, alternate sources and a shear-only law. Evidence remains incomplete for '+(batch.length-resolved.length)+'. Indirect sources are for comparison only.')}</p>
+    <div class="audit-filters">${Object.entries(auditFilters).map(([k,[label,filter]])=>'<button class="outline" data-audit="'+k+'" aria-pressed="'+(k==='all')+'">'+t(...label)+' · '+reviewRows.filter(filter).length+'</button>').join('')}</div></div>
     <div class="review-controls">
     <input type="search" id="ji-query" aria-label="${t('检索综述','Search review')}" placeholder="${t('矿物、岩石、作者、DOI','Material, author or DOI')}">
     <select id="ji-table" aria-label="${t('综述原表','Review table')}">${opt('',t('全部材料','All materials'))}${opt(2,t('表 2 · 矿物','Table 2 · Minerals'))}${opt(3,t('表 3 · 岩石','Table 3 · Rocks'))}</select>
@@ -117,12 +138,14 @@ export function reviewCSV(rows) {
   return csv([['table_row','page','figure_number','material_zh','material_en','water_as_labelled','mineral_code_or_rock_group','group_or_composition',
     'review_n','review_Q_kJ_mol','review_A_MPa^-n_s^-1','cited_by_review','bibliographic_links','status','related_law_id',
     'catalogue_material','catalogue_n','catalogue_Q_kJ_mol','catalogue_H_kJ_mol','catalogue_A','catalogue_A_units',
-    'catalogue_r','catalogue_water_variable','catalogue_V_cm3_mol','catalogue_doi','notes_zh','notes_en','review_doi','use_review_values_for_calculation'],
+    'catalogue_r','catalogue_water_variable','catalogue_V_cm3_mol','catalogue_doi','catalogue_url','audit_locator','additional_evidence_url','followup_status','status_zh','status_en','notes_zh','notes_en','review_doi','use_review_values_for_calculation'],
     ...rows.map(o=>{
       const l=byKey.get(o.law);
       return [o.id,o.page,o.serial,o.name,names[o.name],water[o.water],o.label,o.group,o.n,o.Q,o.A,o.author,o.citations.join(' | '),o.status,o.law,
         l?materials[l.material][1]:null,l?.n,l?.enthalpy?null:l?.E,l?.enthalpy?l.E:null,l?.A,l?termUnits(l):null,
-        l?.r,l?.r?l.water||'fH2O_MPa':null,l?.V,l?.refs.map(id=>sources[id].doi).join(' | '),
+        l?.r,l?.r?l.water||'fH2O_MPa':null,l?.V,l?.refs.map(id=>sources[id].doi).filter(Boolean).join(' | '),
+        l?.refs.map(id=>sources[id].url).filter(Boolean).join(' | '),o.locator,o.evidenceURL,
+        o.locator?(resolvedStatus.has(o.status)?'equation located':'incomplete'):null,...status[o.status],
         o.notes?.[0],o.notes?.[1],reading.Ji21.doi,false];
     })]);
 }
@@ -164,23 +187,31 @@ export function mountEvidence(t,download,compare) {
   $('isto-ris').onclick=()=>save(referenceRIS([...studies.map(r=>r[0]),'G24c']),'RIS','ISTO');
   plot();
   let rows=[];
+  let audit='all';
+  for(const btn of $('ji-review').querySelectorAll('[data-audit]')) btn.onclick=()=>{
+    audit=btn.dataset.audit;
+    for(const el of btn.parentElement.children) el.setAttribute('aria-pressed',String(el===btn));
+    for(const key of ['query','table','status']) $('ji-'+key).value='';
+    refresh();
+  };
   function refresh() {
     const query=$('ji-query').value.toLowerCase().trim().split(/\s+/);
-    rows=reviewRows.filter(o=>(!$('ji-table').value||o.table===+$('ji-table').value)&&
+    rows=reviewRows.filter(o=>auditFilters[audit][1](o)&&(!$('ji-table').value||o.table===+$('ji-table').value)&&
       (!$('ji-status').value||o.status===$('ji-status').value)&&
-      query.every(w=>[o.id,o.name,names[o.name],o.water,water[o.water],o.label,o.group,groups[o.group],o.author,...o.citations,...(o.notes||[])].join(' ').toLowerCase().includes(w)));
+      query.every(w=>[o.id,o.name,names[o.name],o.water,water[o.water],o.label,o.group,groups[o.group],o.author,o.locator,o.evidenceURL,...o.citations,...(o.notes||[])].join(' ').toLowerCase().includes(w)));
     $('ji-count').textContent=rows.length+' / '+reviewRows.length;
     $('ji-csv').disabled=!rows.length;
     $('ji-rows').innerHTML=rows.map(o=>{
       const law=byKey.get(o.law);
       const code=o.table===2?o.label:t(o.label,groups[o.label]);
       const where=t('表 ','Table ')+o.table+' · p. '+o.page;
-      return `<tr><td>${where}<small>${o.serial?t('组内序号 ','No. ')+o.serial:'—'}</small></td>
+      return `<tr><td><b>${o.id}</b><small>${where}</small><small>${o.serial?t('组内序号 ','No. ')+o.serial:'—'}</small></td>
       <td><strong>${t(o.name,names[o.name])}</strong><small>${esc(code)} · ${t(o.water,water[o.water])}</small>${o.table===3&&o.group?'<small>'+esc(o.group)+'</small>':''}</td>
       <td>${o.n}</td><td>${o.Q}</td><td>${scientific(Math.log10(o.A),5)}</td>
       <td>${esc(o.author)}${o.citations.map(c=>'<small>'+(c.startsWith('10.')?doiLink(c):esc(c))+'</small>').join('')}</td>
-      <td><strong>${t(...status[o.status])}</strong> ${law?`<button class="flow-link" data-detail="${o.law}">${t('查看公式','View fit')} ↗</button>
+      <td><strong class="${resolvedStatus.has(o.status)?'audit-found':''}">${t(...status[o.status])}</strong> ${law?`<button class="flow-link" data-detail="${o.law}">${o.locator&&!resolvedStatus.has(o.status)?t('相关公式','Related fit'):t('查看公式','View fit')} ↗</button>
       <small class="fit-summary">${esc(fitSummary(law,t))}</small>`:''}
+      ${o.locator?'<small class="audit-source">'+(o.evidenceURL?extraLink(o.evidenceURL,o.locator):esc(o.locator))+'</small>':''}
       ${o.notes?'<small>'+esc(t(...o.notes))+'</small>':''}</td></tr>`;
     }).join('')||`<tr><td colspan="7">${t('无匹配记录','No matches')}</td></tr>`;
     $('ji-rows').closest('.review-scroll').scrollTop=0;

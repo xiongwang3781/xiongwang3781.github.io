@@ -5,7 +5,7 @@ import {creep,mapDefaults} from './models.mjs';
 import {envelope} from './research.mjs';
 import {flowLaws as rows,byKey,materials,mechanisms,measures,initialConditions as defaults,
   inputs,evaluate,fromMap,bibliography,geoURL} from './flow-laws.mjs';
-import {sources,referenceRIS} from './sources.mjs';
+import {sources,referenceRIS,identifier,referenceURL} from './sources.mjs';
 import {experiments} from './flow-samples.mjs';
 import {series,chart,overview,parameterCSV,curveCSV,scientific,lawName,termUnits} from './flow-plot.mjs';
 import {restoreComparison,comparisonHash,compareMap} from './flow-ui.mjs';
@@ -19,10 +19,11 @@ test('Identifiers, terms, units, references and fixed conditions are resolvable'
   assert.equal(rows.length,byKey.size);
   assert.deepEqual(new Set(rows.map(l=>l.material)),new Set(Object.keys(materials)));
   assert.deepEqual(new Set(bibliography.map(b=>b.id)),new Set(Object.keys(sources)));
-  assert.equal(new Set(bibliography.map(b=>b.doi.toLowerCase())).size,bibliography.length);
+  assert.equal(new Set(bibliography.map(b=>identifier(b).toLowerCase())).size,bibliography.length);
   for(const t of [zh=>zh,(_,en)=>en]) assert.equal(new Set(rows.map(l=>lawName(l,t))).size,rows.length);
   for(const b of bibliography) {
-    assert.match(b.doi,/^10\.\d{4,9}\/[^\s]+$/);
+    if(b.url) assert.match(b.url,/^https:\/\/(hdl\.handle\.net|www\.researchgate\.net)\//);
+    else assert.match(b.doi,/^10\.\d{4,9}\/[^\s]+$/);
     assert.match(b.author,/\(\d{4}[ab]?\)/);
     assert.ok(b.title && b.publication);
   }
@@ -129,13 +130,13 @@ test('SVG and both CSV exports contain numbers, provenance and unit metadata',()
   assert.match(param,/fixed_f_MPa/);
   assert.match(param,/delta_D_m3_s/);
   for(const l of rows) {
-    assert.ok(l.refs.every(id=>param.includes(sources[id].doi)));
+    assert.ok(l.refs.every(id=>param.includes(identifier(sources[id]))));
     for(const inverse of [false,true]) {
       const data=series([l],defaults,inverse);
       const svg=chart(data,defaults,(_,en)=>en,{poster:true});
       const csv=curveCSV(data);
       assert.doesNotMatch(svg+csv,/NaN|undefined|Infinity/);
-      assert.ok(l.refs.every(id=>svg.includes(sources[id].doi) && csv.includes(sources[id].doi)));
+      assert.ok(l.refs.every(id=>svg.includes(identifier(sources[id])) && csv.includes(identifier(sources[id]))));
     }
   }
 });
@@ -206,9 +207,12 @@ test('RIS deduplicates sources and preserves each author and DOI',()=>{
   const ids=rows.flatMap(l=>l.refs);
   const records=referenceRIS(ids).trim().split(/ER  -\s*/).filter(Boolean);
   assert.equal(records.length,bibliography.length);
-  for(const {doi,authors,year,title} of bibliography) {
-    const matches=records.filter(r=>r.includes('DO  - '+doi+'\r\n'));
-    assert.equal(matches.length,1,doi);
+  for(const b of bibliography) {
+    const {doi,authors,year,title}=b;
+    const matches=records.filter(r=>r.includes('UR  - '+referenceURL(b)+'\r\n'));
+    assert.equal(matches.length,1,identifier(b));
+    if(doi) assert.ok(matches[0].includes('DO  - '+doi+'\r\n'));
+    else assert.ok(!matches[0].includes('DO  - '));
     const [r]=matches;
     assert.ok(r.startsWith('TY  - ') && r.includes('TI  - '+title) && r.includes('PY  - '+year));
     assert.ok(authors.length>0 && authors.every(a=>r.includes('AU  - '+a+'\r\n')));

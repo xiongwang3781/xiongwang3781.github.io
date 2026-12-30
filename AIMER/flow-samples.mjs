@@ -39,6 +39,12 @@ for(const [run,celsius,logPairs] of [
   ['22',980,[[2.48,-7.16]]],
 ]) add('gab',run,celsius+273.15,.3,logPairs.map(([x,y])=>[10**x,10**y]),'time_corrected');
 
+// He, Zhou & Sang (2003), Table 2. Differential stress (MPa), imposed rate (s⁻¹).
+add('gab-he-mid','20a-32',1173.15,.45,[[1317.35,1e-4],[1079.17,2.5e-5],[921.80,6.3e-6],[834.04,3.1e-6]]);
+add('gab-he-mid','20a-18',1223.15,.45,[[897.09,1e-4],[703.92,2.5e-5],[516.90,6.3e-6]]);
+add('gab-he-hot','20a-34',1273.15,.50,[[731,1e-4],[549,2.5e-5],[366,6.3e-6]]);
+add('gab-he-hot','20a-37',1323.15,.50,[[567.3,1e-4],[410.5,2.5e-5]]);
+add('gab-he-hot','20a-17',1423.15,.50,[[141.6,1e-4],[102.1,2.5e-5],[71.5,6.3e-6]]);
 // ISTO loading and temperature steps only. Exclude the two peak stresses
 // (689, 691) and OR116, which has no reported stress–rate pair.
 export const quartzRuns=[];
