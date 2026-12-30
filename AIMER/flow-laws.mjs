@@ -1,9 +1,9 @@
 // Differential stress in MPa, grain size in μm, T in K, pressure in GPa.
 // Each entry is ONE published term or explicitly identified scenario.
 // Map and strength coefficients are imported to keep the calculators in sync.
-import {laws, wetOlivine, quartz, anorthite, strengthQuartz, clinopyroxene, wetCpx, cpxFugacity,
+import {laws, wetOlivine, quartz, anorthite, wetAn60, strengthQuartz, clinopyroxene, wetCpx, cpxFugacity,
   orthopyroxene, wetOpx, calciteTerms, bridgmaniteFits, bridgmaniteAtOneMPa, bridgmaniteDiffusion}
-  from './models.mjs?v=flow3';
+  from './models.mjs?v=flow4';
 import {sources} from './sources.mjs?v=flow3';
 
 export const materials = {
@@ -121,10 +121,10 @@ for (const condition of ['dry','wet']) {
       ['重新标定早期钙长石数据，含压力项。湿样用水逸度。','Refit of earlier anorthite experiments with pressure dependence. Wet fits use fugacity.'],{source:'table'});
   }
 }
-for(const dis of [false,true]) add(dis?'pl-dis':'pl-diff','pl',['湿 · An₆₀','Wet · An₆₀'],dis?'dislocation':'diffusion',
-  power(10**(dis?-1.5:1.1),dis?3:1,dis?235:153,dis?0:3),'RD04','Table 1',
-  ['合成 An₆₀，0.3 wt% H₂O。原始数据未单独发表，采用文献表列值。','Synthetic An₆₀, 0.3 wt% H₂O. Tabulated parameters based on unpublished primary data.'],
-  {geo:dis?'dis1687':'diff540'});
+wetAn60.forEach((law,i)=>add(i?'pl-dis':'pl-diff','pl',['湿 · An₆₀','Wet · An₆₀'],null,law,'RD04','Table 1 · p. 175',
+  ['合成拉长石（An₆₀），0.3 wt% H₂O。采用 Rybacki 与 Dresen 汇编的 Dimanov 等未发表数据。水的影响已包含在参数中。',
+    'Synthetic labradorite (An₆₀), 0.3 wt% H₂O. Rybacki & Dresen tabulated unpublished data from Dimanov et al. Water content is implicit.'],
+  {map:'wet-an60',source:'table',geo:i?'dis1687':'diff540'}));
 
 clinopyroxene.forEach((law,i)=>add(i?'cpx-dis':'cpx-diff','cpx',['干 · 热压','Dry · hot pressed'],null,law,
   'BM01 BD08','Eq. 5 · Suppl. Table 1',['热压单斜辉石岩的混合拟合，位错项 log₁₀ A = 10.8。','Mixed fit for hot-pressed clinopyroxenite with dislocation log₁₀ A = 10.8.'],

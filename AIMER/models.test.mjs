@@ -221,13 +221,36 @@ test('Dry and wet anorthite use independent calibrations and no variable pressur
   }
 });
 
+test('Wet An60 uses the two RD04 Table 1 laws with implicit water content',()=>{
+  const model=creep({mineral:'wet-an60',T:1173});
+  assert.equal(model.pressure,null);
+  assert.equal(model.fugacity,undefined);
+  assert.deepEqual(model.laws.map(l=>l.id),['diffusion','dislocation']);
+  const {at}=model;
+  const {rates,total,criticalDiameter}=at(10,30);
+  near(rates[0],5.8031162064063845e-8);
+  near(rates[1],2.9258057081220892e-8);
+  near(total,8.728921914528474e-8);
+  near(at(20,30).rates[0],rates[0]/8);
+  near(at(20,30).rates[1],rates[1]);
+  near(at(10,60).rates[0],rates[0]*2);
+  near(at(10,60).rates[1],rates[1]*8);
+  near(criticalDiameter,12.564308599372708);
+  const [diff,disl]=at(criticalDiameter,30).rates;
+  near(diff,disl);
+  assert.equal(at(10,30).dominant,0);
+  assert.equal(at(20,30).dominant,1);
+  assert.equal(creep({mineral:'wet-an60',T:1323}).at(10,30).dominant,1);
+  assert.deepEqual(readSamples('10,30','map','wet-an60'),[[10,30]]);
+});
+
 test('Two-mechanism maps cover the full domain and contours match the fastest rate',()=>{
   for(const config of [{mineral:'quartz',f:1},{mineral:'quartz',f:300},
                        {mineral:'wet-olivine',COH:1,P:0,calibration:'HK03'},
                        {mineral:'wet-olivine',COH:10000,P:6,calibration:'WH23'},
                        {mineral:'orthopyroxene',constraint:'rheological',contourMode:'dominant'},
                        {mineral:'orthopyroxene',constraint:'microstructural',contourMode:'dominant'},
-                       {mineral:'clinopyroxene'},
+                       {mineral:'clinopyroxene'},{mineral:'wet-an60'},
                        {mineral:'wet-clinopyroxene',P:.15,temps:[1373,1421]},
                        {mineral:'wet-clinopyroxene',P:.3,temps:[1373,1421]},
                        ...[10,20,30].map(opxV=>({mineral:'wet-orthopyroxene',opxV,temps:[1593.15]})),

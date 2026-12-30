@@ -160,7 +160,7 @@ binomial likelihood in [Matsumura et al., Eqs. 1, 7, 9 and 11](https://doi.org/1
 
 ### Flow Law
 
-The [catalogue](AIMER/#flow-law) covers the terms used in all ten mechanism maps
+The [catalogue](AIMER/#flow-law) covers the terms used in all eleven mechanism maps
 and both ductile layers of the strength profile. It also includes additional
 mineral and whole-rock fits. The 130 rows cover 19 mineral and 11 rock categories,
 with 66 DOI records and 3 additional archival links. Alternative fits, estimates, extrapolation scenarios,
@@ -274,6 +274,7 @@ extrapolations. They omit melting, brittle failure and phase transitions.
 | [Wet olivine](AIMER/#wet-olivine) | [Warren & Hansen (2023)](https://doi.org/10.1146/annurev-earth-031621-063756), Table 1, ppm H/Si rows, or [Hirth & Kohlstedt (2003)](https://doi.org/10.1029/138GM06), Table 1, constant C<sub>OH</sub> rows. |
 | [Quartz](AIMER/#quartz) | Rutter & Brodie (2004), [grain-size-sensitive](https://doi.org/10.1016/j.jsg.2004.04.006) and [intracrystalline](https://doi.org/10.1016/S0191-8141%2803%2900096-8) fits at 300 MPa confinement. The fits differ in water conditions. Only the latter contains an explicit fugacity factor. Their sum is illustrative. |
 | [Plagioclase](AIMER/#plagioclase) | Dry or wet synthetic anorthite at 300 MPa. [Rybacki & Dresen (2000)](https://doi.org/10.1029/2000JB900223), Table 2. |
+| [Wet plagioclase An₆₀](AIMER/#wet-an60) | Synthetic labradorite with 0.3 wt% H₂O. [Rybacki & Dresen (2004)](https://doi.org/10.1016/j.tecto.2004.01.006), Table 1, p. 175. The [Flow Law comparison](AIMER/#flow-law?example=pl-diff) and the map share both parameter sets. Water content is implicit. The compiled experiments were unpublished and their temperature and stress limits remain unverified. |
 | [Dry clinopyroxene](AIMER/#clinopyroxene) | [Bystricky & Mackwell (2001)](https://doi.org/10.1029/2001JB000333), Eq. 5, hot-pressed aggregate, both terms. The 300–430 MPa pressure range is recorded separately from the empty fixed-pressure field. |
 | [Wet clinopyroxene](AIMER/#wet-clinopyroxene) | Water-saturated clinopyroxenite. [Hier-Majumder et al. (2005)](https://doi.org/10.1029/2004JB003414) for diffusion and [Chen et al. (2006)](https://doi.org/10.1029/2005JB003885) for dislocation creep. Coefficients from [Bürgmann & Dresen (2008)](https://doi.org/10.1146/annurev.earth.36.031207.124326), [Supplemental Table 1](https://www.annualreviews.org/deliver/fulltext/ea/36/1/ea.36.burgmann.all.pdf?itemId=/content/suppdata/10.1146/annurev.earth.36.031207.124326/1). |
 | [Dry orthopyroxene](AIMER/#orthopyroxene) | Orthoenstatite, 450 MPa at 1200 or 1250 °C. [Bruijn & Skemer (2014)](https://doi.org/10.1002/2014GL060607), Table 1, Eqs. 3, 5, 8 and Fig. 3. The two inferred diffusion laws give alternative boundaries. |

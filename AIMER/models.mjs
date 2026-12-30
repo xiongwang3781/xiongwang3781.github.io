@@ -40,6 +40,13 @@ export const anorthite = {
   ]
 };
 
+// Rybacki & Dresen (2004), Table 1. Synthetic An60 with 0.3 wt% H₂O.
+// Water is implicit in the prefactors. No independent pressure term.
+export const wetAn60 = [
+  {id:'diffusion', A:10**1.1, n:1, p:3, E:153},
+  {id:'dislocation', A:10**(-1.5), n:3, p:0, E:235}
+];
+
 // Bystricky & Mackwell (2001), eq. 5. Both terms are for hot-pressed Cpx.
 export const clinopyroxene = [
   {id:'diffusion', A:10**15.1, n:1, p:3, E:560},
@@ -83,6 +90,7 @@ export const mapDefaults = {
   'wet-olivine': {T:1223, P:1.5, d:200, stress:10, COH:1000, calibration:'WH23'},
   quartz: {T:1323, f:300, d:5, stress:10},
   plagioclase: {T:1323, water:'dry', d:3, stress:100},
+  'wet-an60': {T:1173, d:10, stress:30},
   clinopyroxene: {T:1473, d:8, stress:100},
   'wet-clinopyroxene': {T:1400, P:.3, d:30, stress:100},
   orthopyroxene: {T:1523, d:70, stress:7, constraint:'rheological', contourMode:'total'},
@@ -112,10 +120,11 @@ export function creep({mineral='olivine', T, P, f, water='dry', n=3, COH, opxV, 
   const hydrousCpx = mineral==='wet-clinopyroxene', hydrousOpx = mineral==='wet-orthopyroxene';
   const totalContours = opx && contourMode!=='dominant';
   const olivine = mineral==='olivine' || wet;
-  let pressure=olivine ? P : opx ? .45 : mineral==='clinopyroxene' ? null : .3;
+  let pressure=olivine ? P : opx ? .45 : (mineral==='clinopyroxene'||mineral==='wet-an60') ? null : .3;
   let fugacity=mineral==='quartz' ? (f??300) : undefined;
   let set = {
-    olivine:laws, 'wet-olivine':wetOlivine[calibration], quartz, clinopyroxene, plagioclase:anorthite[water]
+    olivine:laws, 'wet-olivine':wetOlivine[calibration], quartz, clinopyroxene,
+    plagioclase:anorthite[water], 'wet-an60':wetAn60
   }[mineral];
   if (opx) set=orthopyroxene(T,constraint);
   if (hydrousCpx) {
@@ -149,7 +158,7 @@ export function creep({mineral='olivine', T, P, f, water='dry', n=3, COH, opxV, 
     const rates = planes.map(f => 10 ** f(point));
     const result = {rates, total: rates.reduce((a,b) => a+b), dominant: rates.indexOf(Math.max(...rates))};
     // At the current stress, solve for d where the two power laws are equal.
-    if (wet || opx || hydrousCpx || hydrousOpx)
+    if (wet || opx || hydrousCpx || hydrousOpx || mineral==='wet-an60')
       result.criticalDiameter = d * (rates[0]/rates[1])**(1/set[0].p);
     return result;
   }

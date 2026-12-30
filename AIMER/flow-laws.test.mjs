@@ -37,7 +37,19 @@ test('Identifiers, terms, units, references and fixed conditions are resolvable'
   }
 });
 
-test('Every term in the 10 mechanism maps uses matching coefficients, conditions and units',()=>{
+test('Wet An60 selects only the matching plagioclase pair, independently of anorthite',()=>{
+  const {keys}=fromMap({mineral:'wet-an60',...mapDefaults['wet-an60']});
+  assert.deepEqual(keys,['pl-diff','pl-dis']);
+  for(const key of keys){
+    const law=byKey.get(key);
+    assert.deepEqual(law.refs,['RD04']);
+    assert.equal(law.measure,'differential');
+    assert.equal(law.fixedP,undefined);
+    assert.ok(!inputs(law).includes('f') && !inputs(law).includes('P'));
+  }
+});
+
+test('Every term in the mechanism maps uses matching coefficients, conditions and units',()=>{
   const seen=new Set();
   for(const [mineral,set] of Object.entries(mapDefaults)) {
     const variations={
@@ -220,7 +232,7 @@ test('RIS deduplicates sources and preserves each author and DOI',()=>{
 });
 
 test('Shared plots round-trip without unrelated inputs and reject invalid URL parameters',()=>{
-  for(const q of ['example=amp-wang','example=wang-s1-2&view=stress&T=1050.15',
+  for(const q of ['example=pl-diff','example=amp-wang','example=wang-s1-2&view=stress&T=1050.15',
     'laws=ol-dis%2Cqt-hirth&points=0&P=1.1&stress=120&f=400']) {
     assert.equal(restoreComparison(q),true);
     assert.equal(comparisonHash(),'#flow-law?'+q);

@@ -1,10 +1,10 @@
 import {flowLaws,byKey,materials,mechanisms,measures,initialConditions,inputs,fromMap,
-  bibliography,geoURL,evaluate,derivations,derivation,rankedLaws,publicationYear} from './flow-laws.mjs?v=flow3';
-import {evidence,mountEvidence} from './flow-evidence.mjs?v=flow3';
+  bibliography,geoURL,evaluate,derivations,derivation,rankedLaws,publicationYear} from './flow-laws.mjs?v=flow4';
+import {evidence,mountEvidence} from './flow-evidence.mjs?v=flow4';
 import {sources,referenceRIS,identifier,referenceURL} from './sources.mjs?v=flow3';
 import {experiments} from './flow-samples.mjs?v=flow3';
 import {chart,series,overview,swatch,colors,lawName,lawParts,escapeText as esc,short,scientific,settingsLine,sampleLabel,
-  flags,pointValue,probeText,termUnits,parameterCSV,curveCSV} from './flow-plot.mjs?v=flow3';
+  flags,pointValue,probeText,termUnits,parameterCSV,curveCSV} from './flow-plot.mjs?v=flow4';
 
 const $=id=>document.getElementById(id);
 const mineralCount=new Set(flowLaws.filter(l=>l.kind==='mineral').map(l=>l.material)).size;
@@ -25,6 +25,7 @@ const presets=[
   ['石英 · 粒径与水逸度','Quartz · grain size and water','qz-gss qz-ic',{T:1323,f:300,d:5,exponent:-6}],
   ['石英岩 · 熔体与校正','Quartzite · melt and corrections','qt-gt qt-melt qt-corr',{T:1173,stress:100,exponent:-6}],
   ['钙长石 · 干湿对比','Anorthite · dry and wet','an-dry-0 an-dry-1 an-wet-0 an-wet-1',{T:1323,d:3,stress:100,exponent:-5}],
+  ['湿斜长石 · An₆₀','Wet plagioclase · An₆₀','pl-diff pl-dis',{T:1173,d:10,stress:30,exponent:-7}],
   ['湿单斜辉石 · 水饱和','Wet Cpx · water saturated','cpx-wet-diff cpx-wet-dis',{T:1400,d:30,stress:100,exponent:-5}],
   ['透辉石 · 干湿与成分','Diopside · water and Fe','di-dry-dis di-wet-dis di-jiang',{T:1423,stress:100,stressMin:20,stressMax:450,exponent:-5}],
   ['干斜方辉石 · 两种约束','Dry Opx · two constraints','opx-r1523 opx-m1523 opx-dis',{T:1523,d:70,stress:7,exponent:-6}],
