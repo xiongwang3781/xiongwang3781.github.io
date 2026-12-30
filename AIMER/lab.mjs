@@ -4,12 +4,13 @@ import {runs} from './olivine.mjs';
 import {envelope, pole, readCtf, readRun} from './research.mjs?v=flow3';
 import {sources} from './sources.mjs?v=flow3';
 import {flowBanner,mountFlow,compareMap,compareStrength,resizeComparison,restoreComparison} from './flow-ui.mjs?v=flow3';
+import {piezoBanner,mountPiezometers} from './piezo-ui.mjs?v=p1';
 
 const $ = id => document.getElementById(id);
 const newMap = mineral => ({mineral, ...mapDefaults[mineral], contours:true, rows:[]});
 const maps = Object.fromEntries(Object.keys(mapDefaults).map(id=>[id,newMap(id)]));
 const defaults = {
-  map: newMap('olivine'), 'flow-law':{},
+  map: newMap('olivine'), 'flow-law':{}, piezometer:{},
   grains: {bins:14, sector:10, rows:null},
   strain: {gamma:1, shortening:0, grid:10},
   strength: {moho:35, base:130, tm:600, friction:.6, pore:.4, exponent:-15, mode:'normal'},
@@ -81,12 +82,14 @@ function toolsList(){
 const topics = () => [
   ['map',t('变形机制图','Deformation Mechanism Maps'),['map','strain']],
   ['flow','Flow Law',['flow-law']],
+  ['piezometer',t('应力计','Piezometers'),['piezometer']],
   ['strength',t('岩石圈强度','Strength'),['strength']],
   ['grains',t('显微构造与 EBSD','Microstructures & EBSD'),['ebsd','grains']],
   ['vpsc',t('VPSC 模拟','VPSC'),['vpsc']],
   ['griggs',griggsLabName(),griggsTabs]
 ];
 const paths = {
+  piezometer:'M4 19a10 10 0 1 1 16 0H4zM12 6v2M5 12h2M17 12h2M12 15l4-6M13 15a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
   flow:'M3 3v18h18M6 16l15-5M6 19 19 3',
   lab:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
   book:'M12 6C9 4 6 4 2 5v14q6-2 10 0 4-2 10 0V5q-6-1-10 1v13',
@@ -488,7 +491,7 @@ function griggs() {
 function page() {
   stop();
   document.documentElement.lang=t('zh-CN','en');
-  document.title='AIMER · '+(tab==='flow-law'?'Flow Law':text.title());
+  document.title='AIMER · '+(tab==='piezometer'?t('应力计','Piezometers'):tab==='flow-law'?'Flow Law':text.title());
   $('header').innerHTML=`<div class="wrap bar">
     <a class="brand" href="./"><img width="35" height="35" alt="" src="mark.svg">AIMER</a>
     <nav><a class="active" href="#lab">${t('工作台','Workspace')}</a>
@@ -502,14 +505,14 @@ function page() {
   $('main').innerHTML=`
     <div class="banner"><div class="wrap">
       <div class="eyebrow" lang="en"><i></i><span><b>AI</b> for <b>M</b>icrostructure <b>E</b>volution and <b>R</b>heology</span></div>
-      ${tab==='flow-law'?flowBanner(t):`<h1>${text.title()}</h1>
+      ${tab==='piezometer'?piezoBanner(t):tab==='flow-law'?flowBanner(t):`<h1>${text.title()}</h1>
       <p>${t('探索矿物尺度的显微构造与岩石的宏观流变行为。','Explore how grain-scale fabrics relate to the flow of rocks.')}</p>`}
     </div></div>
     <div class="tabbar" id="lab"><div class="wrap">
       ${topics().map(([id,name,ids])=>`<a href="#${ids[0]}" data-tab="${ids[0]}" ${ids.includes(tab)?'aria-current="page"':''}>${icon(id,20)}${name}</a>`).join('')}
     </div></div>
     <div class="wrap body">
-      ${tab==='flow-law'?'<div id="flow-root"></div>':isGriggsLab()?griggs():`<div class="workspace">
+      ${tab==='piezometer'?'<div id="piezo-root"></div>':tab==='flow-law'?'<div id="flow-root"></div>':isGriggsLab()?griggs():`<div class="workspace">
         <aside>
           <div class="panel-title"><h2>${icon('settings',19)}${t('参数设置','Parameters')}</h2>${action('reset',text.reset(),'reset')}</div>
           ${toolSwitcher()}
@@ -542,7 +545,8 @@ function page() {
     <a href="https://github.com/xiongwang3781/xiongwang3781.github.io/tree/main/AIMER" target="_blank" rel="noopener">GitHub ↗</a>
     <span>${icon('lock',15)}${t('导入的数据仅在本机处理','Imported data stays on this device')}</span></div>`;
   $('language').onclick=changeLanguage;
-  if(tab==='flow-law') mountFlow($('flow-root'),{t,icon,action,solo,notify,download,saveFigure});
+  if(tab==='piezometer') mountPiezometers($('piezo-root'),{t,icon,download});
+  else if(tab==='flow-law') mountFlow($('flow-root'),{t,icon,action,solo,notify,download,saveFigure});
   else if(!isGriggsLab()) { bind(); draw(); }
   if($('flow-transfer')) $('flow-transfer').onclick=()=>tab==='map'?compareMap(selected()):compareStrength(selected());
 }
@@ -1163,6 +1167,6 @@ function navigate() {
   } else if(switchTool && $('lab').getBoundingClientRect().top<0) $('lab').scrollIntoView();
 }
 window.addEventListener('hashchange',navigate);
-screenSize.addEventListener('change',()=>{if(tab==='flow-law')resizeComparison();else if(!isGriggsLab())draw();});
+screenSize.addEventListener('change',()=>{if(tab==='flow-law')resizeComparison();else if(tab!=='piezometer'&&!isGriggsLab())draw();});
 if(!initialHash.startsWith('flow-law?')) page();
 navigate();

@@ -45,6 +45,7 @@ The original .m files are preserved for reference. They are not loaded by the la
 | --- | --- |
 | [Deformation Mechanism Maps](AIMER/#map) | Overlay diameter (μm) and differential stress (MPa) as `GrainSize,Stress`. For calcite use `GrainSize,EquivalentStress` in the same units. Click the map to inspect the fastest mechanism and component rates. |
 | [Flow Law](AIMER/#flow-law) | Search the parameter table, inspect an equation and its sources, or compare up to five terms. Use the parameter plot to explore stress exponent n and activation energy Q. |
+| [Piezometers](AIMER/#piezometer) | Filter published methods by mineral and measurement, calculate stress in MPa, and export the selected catalog as CSV or its references as RIS. Calibrations with different grain statistics, resolution or stress measures remain separate. |
 | [Finite strain](AIMER/#strain) | Vertical shortening followed by simple shear, conserving area. The animation interpolates parameters, not physical time. |
 | [Lithospheric strength](AIMER/#strength) | A two-layer teaching model with frictional failure and dislocation creep. Compare normal and reverse faulting, a prescribed geotherm, peak strength and vertically integrated strength. |
 | [Microstructures · EBSD](AIMER/#ebsd) | PyMTEX reads Oxford Instruments Channel 5 `.ctf` files only. Reconstruct grains for scans, export areas and equivalent diameters, and inspect a Cartesian axis on an upper-hemisphere equal-area projection. No symmetry expansion or ODF fitting. Limit of 25 MB and 150,000 indexed points. |
@@ -73,6 +74,22 @@ probe, samples and grid using `source`. The `flow_law_doi` column identifies
 the source or sources (separated by `|`). The grid uses 50 intervals per decade. Mineral selection keeps
 separate controls and sample overlays until reload. Deep links select a
 mineral but do not encode probe settings or uploaded data.
+
+### Piezometers
+
+The [catalog](AIMER/#piezometer) covers seven groups of microstructural, elastic and structural methods.
+It tracks primary articles, supporting studies and labeled preliminary results, with a December 2026 search cutoff.
+It is a curated collection and may omit studies. For a given material, observable and stress definition,
+use the newest verified revision. Different protocols remain separate. For example, the
+[2025 median-intercept proposal](https://doi.org/10.5194/egusphere-egu25-907) excludes grain boundaries,
+whereas the [2020 calibration](https://doi.org/10.1029/2020GL090056) uses a 1° threshold and an arithmetic mean.
+Calculators report point estimates in MPa. Check calibration bounds and stress definitions before comparison.
+
+The optical quartz, quartz bulging and feldspar bulging inversions cite Marco A. Lopez-Sanchez’s
+[GrainSizeTools database, 2024.06.06](https://github.com/marcoalopez/GrainSizeTools/blob/2ffcb795edb5be396e2114eee03eee4a839310a2/grain_size_tools/piezometric_database.yaml)
+([ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)). For the quartz perimeter-density method,
+see the [authors’ MTEX script and data](https://doi.org/10.6084/m9.figshare.31252141).
+The CSV contains filtered entries and their measurement protocols. The RIS file contains only their cited works.
 
 ### Flow Law
 

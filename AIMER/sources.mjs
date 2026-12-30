@@ -86,9 +86,9 @@ export const reading = {
   Ne21: {"doi":"10.1016/j.jsg.2021.104351","author":"Nègre et al. (2021)","title":"Effect of pressure on the deformation of quartz aggregates in the presence of H₂O","publication":"Journal of Structural Geology 148, 104351","authors":["Nègre, L.","Stünitz, H.","Raimbourg, H.","Lee, A.","Précigout, J.","Pongrac, P.","Jeřábek, P."],"year":2021,"type":"JOUR","container":"Journal of Structural Geology","volume":"148","pages":"104351"}
 };
 
-export function referenceRIS(ids) {
+export function referenceRIS(ids, library=sources) {
   return [...new Set(ids)].map(id=>{
-    const b=sources[id]??reading[id], [first,last]=(b.pages||'').split('-');
+    const b=library[id]??reading[id], [first,last]=(b.pages||'').split('-');
     const record=[['TY',b.type],['TI',b.title],...b.authors.map(name=>['AU',name]),
       ['PY',b.year],[b.type==='JOUR'?'JO':'T2',b.container],['T3',b.series],
       ['PB',b.publisher],['VL',b.volume],['IS',b.issue],['SP',first],['EP',last],

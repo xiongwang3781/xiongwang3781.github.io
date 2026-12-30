@@ -1,0 +1,234 @@
+import {catalog, families, minerals, evaluate} from './piezometers.mjs?v=p1';
+import {references} from './piezo-references.mjs?v=p1';
+import {referenceURL, referenceRIS} from './sources.mjs?v=p1';
+import {escapeText as esc} from './flow-plot.mjs?v=flow3';
+
+const gst = 'https://github.com/marcoalopez/GrainSizeTools/blob/2ffcb795edb5be396e2114eee03eee4a839310a2/grain_size_tools/piezometric_database.yaml';
+const protocol = 'https://doi.org/10.6084/m9.figshare.31252141';
+const all = {family:'', mineral:'', query:'', numeric:false};
+const state = {...all, selected:catalog[0].id, inputs:new Map()};
+const cite = id => references[id];
+const count = catalog.filter(entry=>entry.model).length;
+const total = Object.keys(references).length;
+const clean = value => value.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase();
+const index = new Map(catalog.map(e=>[e.id,clean([
+  ...e.name, ...e.note, ...e.output, ...families[e.family], ...e.phases.flatMap(key=>minerals[key]),
+  ...e.refs.flatMap(id=>[cite(id).title, cite(id).author, cite(id).doi, ...cite(id).authors])
+].join(' '))]));
+
+export function piezoBanner(t) {
+  return `<h1>${t('岩石应力计','Rock piezometers')}</h1>
+    <p class="pz-intro">${t(`${catalog.length} 个方法与标定条目　·　${count} 个可计算　·　${total} 篇参考文献`,
+      `${catalog.length} methods and calibrations　·　${count} calculators　·　${total} references`)}</p>`;
+}
+
+const format = (x,n=4) => x===0?'0':Math.abs(x)<0.001 || Math.abs(x)>=1e5
+  ? x.toExponential(n-1).replace(/\.?0+e/,'e').replace('e+','e')
+  : String(+x.toPrecision(n));
+const label = (f,tr) => tr(f.label)+(f.unit?' ('+f.unit+')':'');
+function limits(model) {
+  const ranges=[];
+  if(model?.inputRange) ranges.push(model.inputRange.join('–')+' '+model.fields[0].unit);
+  if(model?.stressRange) ranges.push(model.stressRange.join('–')+' MPa');
+  return ranges.join(' · ');
+}
+const status = (e,t) => e.stage?t(...e.stage):e.model?t('可计算','Calculator'):t('文献','Literature');
+const sourceLink = e => e.compiled?gst:e.refs.includes('J26')?protocol:'';
+
+export function catalogCSV(entries,t) {
+  const tr = pair=>t(...pair);
+  const headers = t(['分类','矿物或材料','方法','类型','估算量','输入及单位','关系式','已收录的标定范围','测量要求与限制','来源','DOI','附加资料'],
+    ['Family','Mineral or material','Method','Type','Quantity','Inputs and units','Relation','Recorded calibration bounds','Protocol and limitations','Sources','DOI','Additional resources']);
+  const rows = entries.map(e=>[tr(families[e.family]), e.phases.map(k=>tr(minerals[k])).join(' / '),tr(e.name),status(e,t),
+    (e.model?.outputs??[e.output]).map(tr).join(' / '),e.model?.fields.map(f=>label(f,tr)).join(' / '),
+    e.model?.formula,limits(e.model),tr(e.note),e.refs.map(k=>cite(k).author).join(' | '),
+    e.refs.map(k=>cite(k).doi).join(' | '),sourceLink(e)]);
+  return '\uFEFF'+[headers,...rows].map(row=>row.map(v=>'"'+(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
+}
+
+// Vary only the first input. Both axes are logarithmic. A plotting window is not a fit interval.
+function curve(model, values, tr, t) {
+  const input=values[0], f=model.fields[0];
+  const [lo,hi]=model.domain;
+  const x0=Math.log10(Math.min(lo,input)), x1=Math.log10(Math.max(hi,input));
+  const samples=Array.from({length:81},(_,i)=>{
+    const x=x0+(x1-x0)*i/80;
+    return [x,Math.log10(model.calculate(10**x,...values.slice(1)))];
+  });
+  const ys=samples.map(p=>p[1]);
+  const y0=Math.min(...ys), y1=Math.max(...ys);
+  if(!Number.isFinite(y1-y0) || y1===y0) return '';
+  const X=x=>58+(x-x0)/(x1-x0)*284, Y=y=>137-(y-y0)/(y1-y0)*106;
+  const px=X(Math.log10(input)), py=Y(Math.log10(model.calculate(...values)));
+  const path=samples.map(([x,y])=>X(x).toFixed(2)+','+Y(y).toFixed(2)).join(' ');
+  const title=label(f,tr);
+  return `<figure class="pz-plot"><svg role="img" aria-label="${esc(title)} · MPa" viewBox="0 0 372 174">
+    <text x="58" y="15">MPa</text><text x="342" y="15" text-anchor="end">${t('双对数坐标','Log–log axes')}</text>
+    ${[0,.5,1].map(i=>{
+      const x=x0+i*(x1-x0), y=y0+i*(y1-y0);
+      return `<path d="M${X(x)} 31v106 M58 ${Y(y)}h284" stroke="#dce7e9"/>
+        <text x="${X(x)}" y="158" text-anchor="middle">${format(10**x,3)}</text>
+        <text x="51" y="${Y(y)+4}" text-anchor="end">${format(10**y,3)}</text>`;
+    }).join('')}
+    <path d="M58 ${py} H${px} V137" fill="none" stroke="#c87739" stroke-dasharray="4 3"/>
+    <polyline points="${path}" fill="none" stroke="#08786e" stroke-width="2.6"/>
+    <circle cx="${px}" cy="${py}" r="5.5" fill="#ce6d23" stroke="white" stroke-width="2"/>
+  </svg><figcaption>${esc(title)}</figcaption></figure>`;
+}
+
+function methods(t,icon) {
+  return `<details class="info" id="methods"><summary>${icon('book',20)}${t('文献范围与计算方法','Scope and calculations')}${icon('down')}</summary>
+    <div class="prose">
+      <p>${t('本目录汇集截至 2026 年 12 月检索到的岩石变形与古应力研究，依据 Crossref、OpenAlex、论文、补充材料和参考文献追溯整理。条目包括实验标定、自然样品应用和相关反演方法，仍可能有遗漏。','This catalog covers rock deformation and paleostress studies located through December 2026 using Crossref, OpenAlex, articles, supplements and cited references. It includes experimental calibrations, natural applications and related inversions. Coverage is incomplete.')}</p>
+      <p>${t('同一矿物、测量方案和应力定义下，优先采用可核实的修订标定。保留不同阈值、步长和统计量的分支。会议摘要、预印本单独标注。需要完整数据反演或尚未核实参数与单位的条目仅列文献。','Verified revisions take precedence for the same mineral, protocol and stress measure. Different thresholds, step sizes and statistics have separate entries. Abstracts and preprints are labeled. Methods that require full inversions or still lack verified parameters or units are listed for reference.')}</p>
+      <p>${t('所有数值结果均以 MPa 显示。区分差应力、等效应力、分切应力和包裹体残余压力。曲线只改变第一项输入，其余量固定。坐标范围仅用于绘图。仅对已收录的标定范围提示外推。结果为点估计，使用前请核对原文适用条件和误差。','All numeric results use MPa. Distinguish differential, equivalent and resolved shear stress from inclusion pressure. Curves vary only the first input. Axis limits are for display. Estimates are point values. Extrapolation checks use recorded bounds only. Check conditions and uncertainty in the original study.')}</p>
+      <p>${t('CSV 导出当前筛选条目的公式、条件和来源，RIS 导出去重后的参考文献，可导入 Zotero。部分反算系数引自','CSV includes relations, conditions and sources for filtered entries. RIS exports unique references for Zotero. Selected inverse coefficients are from')}
+      <a href="${gst}" target="_blank" rel="noopener">Marco A. Lopez-Sanchez · GrainSizeTools ↗</a>
+      (<a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>).</p>
+    </div></details>`;
+}
+
+export function mountPiezometers(root,{t,icon,download}) {
+  const tr = pair=>t(...pair);
+  const $ = id=>root.querySelector('#pz-'+id);
+  const search = t('搜索方法、矿物、作者或 DOI','Search method, mineral, author or DOI');
+  const groups = [['',[ '全部','All' ]],...Object.entries(families)];
+  root.innerHTML=`<div class="pz-families" role="group" aria-label="${t('应力计分类','Piezometer families')}">
+    ${groups.map(([key,pair])=>`<button data-family="${key}">${tr(pair)} <span></span></button>`).join('')}
+    </div><div class="pz-layout"><aside>
+      <div class="pz-filters">
+        <div class="pz-row"><h2>${icon('book')}${t('应力计目录','Catalog')}</h2>
+          <button id="pz-clear">${icon('reset',15)}${t('清除筛选','Clear filters')}</button></div>
+        <input id="pz-query" type="search" placeholder="${search}" aria-label="${search}">
+        <div class="pz-row"><select id="pz-mineral" aria-label="${t('矿物与材料','Mineral or material')}">
+          <option value="">${t('全部矿物与材料','All materials')}</option>
+          ${Object.entries(minerals).map(([key,pair])=>`<option value="${key}">${tr(pair)}</option>`).join('')}
+        </select><label><input type="checkbox" id="pz-numeric">${t('仅可计算','Calculators only')}</label></div>
+      </div>
+      <div class="pz-row pz-count"><span id="pz-total" role="status"></span>
+        <button id="pz-csv" class="outline" title="${t('导出筛选后的目录','Export filtered catalog')}">${icon('export',14)} CSV</button>
+        <button id="pz-ris" class="outline" title="${t('导出筛选后的文献','Export filtered references')}">${icon('export',14)} RIS</button>
+      </div>
+      <div id="pz-list"></div>
+    </aside><section id="pz-detail" class="panel" tabindex="-1"></section></div>${methods(t,icon)}`;
+  const list=$('list'), detail=$('detail');
+  const buttons=[...root.querySelectorAll('[data-family]')];
+  let entries=[];
+
+  function calculate(entry) {
+    const {model}=entry;
+    const values=[...detail.querySelectorAll('input')].map(el=>el.valueAsNumber);
+    const result=evaluate(entry,values);
+    if(!result) {
+      const reason=entry.id==='raman'?t('输入三个峰位移，206 峰位移须 ≥ 0。','Enter all three shifts. The 206 shift must be ≥ 0.'):
+        entry.id==='sedimentary'?t('请填写正数，并确保 0 < ν < 0.5。','Use positive values with 0 < ν < 0.5.'):
+        t('请为每项输入有效正数。','Enter a valid positive number for each field.');
+      $('numbers').innerHTML=`<p class="pz-warning">${esc(reason)}</p>`;
+      $('curve').innerHTML='';
+      return;
+    }
+    const outputs=model.outputs??[entry.output];
+    $('numbers').innerHTML=`<div class="pz-values">${outputs.map((pair,i)=>`<div>
+      <span>${tr(pair)}</span><strong>${format(result.outputs[i])} <small>MPa</small></strong></div>`).join('')}</div>
+      ${result.warnings.map(w=>`<p class="pz-warning">${tr(w)}</p>`).join('')}`;
+    $('curve').innerHTML=model.domain?curve(model,values,tr,t):'';
+  }
+
+  function show(entry) {
+    if(!entry) {
+      detail.innerHTML=`<div class="pz-empty">${t('没有符合条件的条目。请更改分类或清除筛选。','No matches. Choose another family or clear the filters.')}</div>`;
+      return;
+    }
+    const {model,id}=entry;
+    const inputs=state.inputs.get(id)??model?.fields.map(f=>f.example);
+    const bounds=limits(model);
+    const extra=sourceLink(entry);
+    detail.innerHTML=`<div class="pz-head">
+        <div class="pz-row"><span class="badge">${tr(families[entry.family])}</span>
+          <span>${esc(cite(entry.refs[0]).author)}</span></div>
+        <h2>${tr(entry.name)}</h2>
+      </div>
+      ${model?`<div class="pz-work ${model.domain?'':'pz-multiple'}">
+        <div>
+          <div class="pz-row pz-input-head">${t('测量输入','Measurements')}
+            <button id="pz-example">${icon('reset',14)}${t('恢复示例','Reset example')}</button></div>
+          <div id="pz-fields">${model.fields.map((f,i)=>`<label>${tr(f.label)}
+            <span class="input"><input type="number" step="any" required value="${esc(inputs[i])}">${f.unit}</span></label>`).join('')}</div>
+          <div id="pz-numbers" role="status"></div>
+        </div><div id="pz-curve"></div>
+      </div>
+      <div class="pz-formula">${esc(model.formula)}</div>
+      ${bounds?`<p class="pz-limits">${t('标定范围','Calibration range')}　${bounds}</p>`:''}`:
+        `<div class="pz-literature">${icon('book')}<b>${status(entry,t)}</b> · ${tr(entry.output)}</div>`}
+      <h3>${t('测量方法与适用条件','Protocol and limitations')}</h3>
+      <p class="pz-note">${esc(tr(entry.note))}</p>
+      ${extra?`<a class="pz-extra" target="_blank" rel="noopener" href="${extra}">${entry.compiled?
+        t('反算系数来源 · GrainSizeTools','Inverse coefficients · GrainSizeTools'):t('作者数据与 MTEX 脚本','Authors’ data and MTEX script')} ↗</a>`:''}
+      <h3>${t('参考文献','References')}</h3>
+      ${entry.refs.map(cite).map(b=>`<a class="pz-source" href="${esc(referenceURL(b))}" target="_blank" rel="noopener">
+        <b>${esc(b.author)}</b> ${esc(b.title)}
+        <span>${b.type==='CONF'?t('会议摘要','Conference abstract')+' · ':b.type==='UNPB'?t('预印本','Preprint')+' · ':''}${esc(b.container)} · ${esc(b.doi)} ↗</span></a>`).join('')}`;
+    if(model) {
+      $('fields').oninput=()=>{
+        state.inputs.set(id,[...detail.querySelectorAll('input')].map(el=>el.value));
+        calculate(entry);
+      };
+      $('example').onclick=()=>{
+        state.inputs.delete(id);
+        detail.querySelectorAll('input').forEach((el,i)=>el.value=model.fields[i].example);
+        calculate(entry);
+      };
+      calculate(entry);
+    }
+  }
+
+  function render() {
+    const words=clean(state.query.trim()).split(/\s+/);
+    const matches=catalog.filter(e=>(!state.mineral||e.phases.includes(state.mineral))&&
+      (!state.numeric||e.model)&&words.every(word=>index.get(e.id).includes(word)));
+    const group=family=>matches.filter(e=>!family||family===e.family);
+    for(const button of buttons) {
+      const {family}=button.dataset;
+      button.setAttribute('aria-pressed',family===state.family);
+      button.querySelector('span').textContent=group(family).length;
+    }
+    entries=group(state.family);
+    const current=entries.find(e=>e.id===state.selected)??entries[0];
+    if(current) state.selected=current.id;
+    $('total').textContent=t(entries.length+' 个条目',entries.length+' '+(entries.length===1?'entry':'entries'));
+    $('csv').disabled=$('ris').disabled=!entries.length;
+    list.innerHTML=entries.map(e=>`<button data-entry="${e.id}" aria-pressed="${e===current}">
+      <strong>${tr(e.name)}</strong>
+      <span>${esc(cite(e.refs[0]).author)}<em class="${e.model?'pz-ready':''}">${status(e,t)}</em></span></button>`).join('');
+    const selected=list.querySelector('[aria-pressed=true]');
+    list.scrollTop=selected?.offsetTop??0;
+    show(current);
+  }
+
+  function sync() {
+    $('query').value=state.query;
+    $('mineral').value=state.mineral;
+    $('numeric').checked=state.numeric;
+    render();
+  }
+  for(const b of buttons) b.onclick=()=>{state.family=b.dataset.family;render();};
+  $('query').oninput=e=>{state.query=e.target.value;render();};
+  $('mineral').onchange=e=>{state.mineral=e.target.value;render();};
+  $('numeric').onchange=e=>{state.numeric=e.target.checked;render();};
+  $('clear').onclick=()=>{Object.assign(state,all,{selected:catalog[0].id});sync();};
+  list.onclick=event=>{
+    const target=event.target.closest('button');
+    if(!target) return;
+    state.selected=target.dataset.entry;
+    for(const b of list.children) b.setAttribute('aria-pressed',b===target);
+    show(entries.find(e=>e.id===state.selected));
+    if(matchMedia('(max-width:780px)').matches) {
+      detail.focus({preventScroll:true});
+      detail.scrollIntoView({block:'start'});
+    }
+  };
+  $('csv').onclick=()=>download(new Blob([catalogCSV(entries,t)],{type:'text/csv;charset=utf-8'}),'csv','catalog');
+  $('ris').onclick=()=>download(new Blob([referenceRIS(entries.flatMap(e=>e.refs),references)],
+    {type:'application/x-research-info-systems;charset=utf-8'}),'ris','references');
+  sync();
+}
