@@ -1,4 +1,4 @@
-import {elasticTensor,matrix6} from './piezo-inversions.mjs?v=p4';
+import {elasticTensor,matrix6} from './piezo-inversions.mjs?v=p5';
 
 const field=(zh,en,unit,example)=>({label:[zh,en],unit,example});
 const differential=['差应力','Differential stress'];
@@ -202,8 +202,8 @@ export const quigBand={
   id:'quig-464',family:'elastic',phases:['qz','grt'],refs:['Bo19','Go25'],stage:comparison,
   name:['石榴子石包石英 · 464 峰静水对照','Quartz in garnet · 464 hydrostatic check'],
   output:['表观残余压力','Apparent residual pressure'],
-  note:['Bonazzi 等作者稿式（1），转引 Schmidt & Ziemann（2000）。用相对无应力石英的峰位差。仅作静水对照，非静水条件须用多峰应变法。示例为表 1a 的 Grt1 I4，表 3a 单峰约 0.43 GPa，多峰约 1.09 GPa。二者均为残余压力。排除裂隙及暴露包裹体。',
-    'Author manuscript Eq. 1 citing Schmidt & Ziemann (2000). Use shift relative to free quartz. Hydrostatic comparison only. Use multi-band strain for nonhydrostatic inclusions. Tables 1a and 3a, Grt1 I4 give ~0.43 GPa from one band vs ~1.09 GPa from strains. Both are residual pressures. Exclude cracked or exposed inclusions.'],
+  note:['Bonazzi 等期刊版式（1），转引 Schmidt & Ziemann（2000）。用相对无应力石英的峰位差。仅作静水对照，非静水条件须用多峰应变法。示例为表 1a 的 Grt1 I4，表 3a 单峰约 0.43 GPa，多峰约 1.09 GPa。二者均为残余压力。排除裂隙及暴露包裹体。',
+    'Published Eq. 1 citing Schmidt & Ziemann (2000). Use shift relative to free quartz. Hydrostatic comparison only. Use multi-band strain for nonhydrostatic inclusions. Tables 1a and 3a, Grt1 I4 give ~0.43 GPa from one band vs ~1.09 GPa from strains. Both are residual pressures. Exclude cracked or exposed inclusions.'],
   model:{fields:[field('464 峰位移 Δω','464 shift Δω','cm⁻¹',3.791)],
     formula:'Pinc (MPa) = 0.36079 Δω² + 110.86 Δω',calculate:w=>.36079*w*w+110.86*w,
     valid:([w])=>w>=0,allowZero:true,reason:['仅限非负峰位移。','Use nonnegative band shifts.']}

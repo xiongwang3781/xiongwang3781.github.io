@@ -1,3 +1,4 @@
+import {orthogonalize} from './piezo-svd.mjs?v=p5';
 // Wallis et al. (2016, 2019). Columns of the six observable Nye components.
 // b in nm, l a unit vector, Q maps right-handed crystal coordinates into the sample.
 const dot=(u,v)=>u.reduce((s,x,i)=>s+x*v[i],0);
@@ -38,24 +39,7 @@ const curvature=([a12,a13,a21,a23,a33,delta])=>[(delta-a33)/2,a12,a13,a21,(-delt
 // One-sided Jacobi SVD for the 6 x 6 pinv6 problem. Drop unobservable modes.
 function pinv6(A,b) {
   const U=A.map(curvature),target=curvature(b);
-  const V=A.map((_,i)=>A.map((_,j)=>Number(i===j)));
-  for(let pass=0;pass<50;pass++) {
-    let done=true;
-    for(let i=0;i<5;i++) for(let j=i+1;j<6;j++) {
-      const p=dot(U[i],U[i]),q=dot(U[j],U[j]),r=dot(U[i],U[j]);
-      if(Math.abs(r)<=1e-14*Math.sqrt(p*q)) continue;
-      const tau=(q-p)/(2*r);
-      const t=(tau<0?-1:1)/(Math.abs(tau)+Math.hypot(1,tau));
-      const c=1/Math.hypot(1,t),s=t*c;
-      for(const M of [U,V]) for(let k=0;k<6;k++) {
-        const x=M[i][k],y=M[j][k];
-        M[i][k]=c*x-s*y;
-        M[j][k]=s*x+c*y;
-      }
-      done=false;
-    }
-    if(done) break;
-  }
+  const V=orthogonalize(U);
   const d=U.map(v=>dot(v,v)),cutoff=Math.max(...d)*1e-20;
   const coeff=U.map((v,i)=>d[i]>cutoff?dot(v,target)/d[i]:0);
   return V.map((_,i)=>V.reduce((s,v,j)=>s+v[i]*coeff[j],0));

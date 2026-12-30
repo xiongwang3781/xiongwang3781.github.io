@@ -63,7 +63,10 @@
 .pz-values small {font-size:15px;font-weight:500}
 .pz-multiple #pz-fields {grid-template-columns:repeat(auto-fit,minmax(min(100%,168px),1fr));align-items:end}
 #pz-fields .pz-table {grid-column:1/-1}
-#pz-fields textarea {font:15px/1.55 monospace;padding:9px 12px;resize:vertical;border:1px solid #c9dadd;border-radius:8px;width:100%;min-width:0;color:var(--ink)}
+#pz-paste {font-size:13px;line-height:1.6;color:var(--ink);margin:0 0 12px}
+#pz-paste summary {cursor:pointer;font-weight:600;color:var(--accent)}
+#pz-paste textarea {display:block;margin-top:8px;box-sizing:border-box}
+#pz-fields textarea,#pz-paste textarea {font:15px/1.55 monospace;padding:9px 12px;resize:vertical;border:1px solid #c9dadd;border-radius:8px;width:100%;min-width:0;color:var(--ink)}
 .pz-work .pz-warning:first-child {margin:0 0 12px}
 #pz-detail :focus-visible {outline:2px solid var(--teal);outline-offset:2px}
 .pz-multiple .pz-values strong {font-size:22px}

@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {grainStatistic} from './piezo-grains.mjs';
 import assert from 'node:assert/strict';
 import {catalog, families, minerals, evaluate} from './piezometers.mjs';
 import {references} from './piezo-references.mjs';
@@ -61,7 +62,7 @@ test('grain statistics, apparatus corrections and EBSD step sizes remain distinc
   near(run('qz-slide',10**4.22*100**(-1.59)).outputs[0],100);
   near(run('qz-fixed',10**3.91*100**(-1.41)).outputs[0],100);
   assert.equal(run('qz-fixed',8).warnings.length,1);
-  near(run('qz-optical',10**3.56*100**(-1.26)).outputs[0],73);
+  near(run('qz-optical',2451*100**(-1.26)).outputs[0],100);
   near(run('calcite',1243*100**(-1.09)).outputs[0],100);
   near(run('perimeter-02',.5).outputs[0],87.49440947);
   near(run('perimeter-1',.5).outputs[0],93.12644057);
@@ -103,14 +104,14 @@ test('exports reflect the selected entries, deduplicate shared references and us
   assert.ok(csv.includes('RMS equivalent circle diameter D (µm)'));
   assert.equal(csv.split('\r\n').length,3);
   assert.ok(csv.includes(references.Cross17.doi));
-  assert.ok(csv.includes('Author abstract') && csv.includes('Table 1'));
+  assert.ok(csv.includes('Article or supplement') && csv.includes('Table 1'));
   assert.doesNotMatch(catalogCSV(catalog,zh=>zh),/undefined|NaN/);
 });
 
 test('published forward fits invert in their own grain statistic and pressure units',()=>{
   for(const [id,B,n,stress] of [
-    ['qz-blg',10**1.89,.61,600],['feldspar',55,.66,200],
-    ['olivine',10**4.18,1.33,100],['opx',10**2.65,.76,250],
+    ['qz-blg',39,.54,600],['feldspar',55,.66,200],
+    ['olivine',10**4.18,1.33,100],
     ['pairs',10**3.30,1.47,40],['fs-combined',10**2.59,1.01,80],
     ['opx-pairs',10**5.01,1.96,65],['opx-combined',10**3.80,1.28,65],
   ]) near(run(id,B/stress**n).outputs[0],stress);
@@ -128,7 +129,7 @@ test('Toriumi uses interior dislocations and matched scalings require independen
   near(run('sg-toriumi',15,70,.5).outputs[0],105);
   near(run('rho-interior',1e12,70,.5).outputs[0],105);
   assert.ok(entry('rho-halite').model.requiresReference);
-  near(run('rho-halite',1e12*2**1.3,1e12,5).outputs[0],10);
+  near(run('rho-halite',1e12*2**(1/.77),1e12,5).outputs[0],10);
   assert.ok(run('rho-halite',1e11,1e12,200).warnings.length);
   assert.equal(run('rho-halite',1e12,0,5),null);
 });
@@ -412,7 +413,7 @@ test('Bai & Kohlstedt Table 1 densities use 10⁷ cm⁻² as 10¹¹ m⁻² and E
   near(run('rho-ol',.00174*(100/65000)**1.37/(.5e-9)**2).outputs[0],100);
   assert.equal(run('rho-ol',1.8e11,1e11,30),null);
   assert.ok(run('rho-ol',2.5e12).warnings.length);
-  near(run('opx',8).fit.value,193.6234183157);
+  near(run('opx',8).outputs[0],193.6234183157);
 });
 
 test('Taylor strain model includes the threshold and converts glide length independently of displacement',()=>{
@@ -433,4 +434,131 @@ test('Mazzucchelli Eqs. 5–7 use a general R on strain before C, with separatel
   const singular=R.replace('0.9','0');
   assert.equal(run('cubic-inverse',...relaxed,singular),null);
   assert.equal(run('cubic-host',1,.999,1,1,singular,C),null);
+});
+
+test('Cross Table 1 and Fig. 2a use a cumulative knee then remove border grains and relicts',()=>{
+  const sample='0.1 12 0\n0.2 16 0\n0.3 11 1\n0.4 20 0\n2.5 36 0\n5 48 0';
+  const r=grainStatistic('qz-slide',sample.split('\n').reverse().join('\n'));
+  assert.equal(r.knee,.4);
+  assert.equal(r.n,2);
+  near(r.value,Math.sqrt(200));
+  for(const bad of ['1 12 0\n2 13 0\n3 9 0',sample+'\n0.6 12 2',sample+'\n.6,,0']) {
+    assert.equal(grainStatistic('qz-fixed',bad),null);
+  }
+  assert.deepEqual(entry('qz-fixed').model.inputRange,[5.03,61]);
+  assert.deepEqual(entry('qz-slide').model.inputRange,[3.53,61]);
+  assert.equal(run('qz-slide',35).warnings.length,0);
+});
+
+test('Johnson all-grain ratios, size cut and coefficient covariance are step specific',()=>{
+  const r=grainStatistic('perimeter-1','30 50\n40 100\n2 1');
+  assert.equal(r.n,2);
+  near(r.value,.5);
+  near(grainStatistic('qz-harmonic','1\n6\n12').value,8);
+  assert.equal(grainStatistic('perimeter-02','1 0'),null);
+  assert.equal(grainStatistic('qz-harmonic-1','1.99'),null);
+  near(run('perimeter-02',1).fit.value,Math.sqrt(.000839));
+  near(run('perimeter-1',.1).fit.value,Math.sqrt(.00159-.00642+.00925));
+  near(run('qz-harmonic',10).outputs[0],10**1.953);
+  const c=run('qz-harmonic-1',4.85);
+  assert.equal(Math.round(c.outputs[0]),175);
+  assert.equal(c.warnings.length,1);
+  assert.equal(run('perimeter-1',.973).warnings.length,1);
+  assert.equal(run('perimeter-02',.973).warnings.length,0);
+  assert.match(run('perimeter-1',.869).warnings[0][1],/input is in range/);
+});
+
+test('published quartz refit and orthopyroxene Eq. 2 retain separate comparison readings',()=>{
+  near(run('qz-optical',10**3.56*100**(-1.26)).fit.value,100);
+  near(run('opx',8).fit.value,(10**2.65/8)**(1/.76));
+  assert.ok(run('opx',11).warnings.length);
+  const d=10**3.5*Math.exp(-14200/(1.987*1473.15));
+  near(run('ol-ross-wet',d,1200).outputs[0],100);
+  assert.ok(run('ol-ross-wet',d,1350).warnings.length);
+});
+
+test('etched edge densities have separate absolute and matched calibrations',()=>{
+  near(run('rho-halite-nat',1e11*2**(1/.58),1e11,5).outputs[0],10);
+  near(run('hal-edge-syn',4e7).outputs[0],6.766161071);
+  near(run('hal-edge-nat',1e8).outputs[0],6.62272);
+  assert.ok(run('rho-halite-nat',1e11,1e11,11).warnings.length);
+});
+
+test('de Bresser Table 4 combines rock-specific coefficients with negative offsets',()=>{
+  const r=run('rho-solnhofen',2.5e13).outputs;
+  near(r[0],69.0025);
+  near(r[1],40.821542685);
+  near(r[2],66.852149533);
+  near(run('rho-yule',1e13).outputs[0],76.1951827148);
+  near(run('rho-carrara',2.5e13).outputs[0],115.74);
+  assert.equal(run('rho-solnhofen',1e12),null);
+  assert.ok(run('rho-calcite',1e14).warnings.length);
+});
+
+test('Rybacki apparent linear twin density increases stress, separate from the TEM cell relation',()=>{
+  near(run('twin-linear',100).outputs[0],10**2.29);
+  near(run('twin-linear',100).outputs[1],10**2.03);
+  near(run('twin-linear',100).outputs[2],10**2.15);
+  assert.ok(run('twin-linear',200).warnings.length);
+  near(run('cell-calcite',.4).outputs[0],119.75);
+});
+
+test('feldspar and glaucophane use distinct geometries and stress factors',()=>{
+  const f=run('boudin-fs',100,50,50,80).outputs;
+  near(f[0],10*Math.sqrt(3));
+  near(f[1],10);
+  assert.equal(run('boudin-fs',100,60,50,80),null);
+  near(run('boudin-zones',400).outputs[1],Math.exp(4245.74/673.15-2.8));
+  const g=run('boudin-gl',100,300,20,60,1600,40).outputs;
+  [50*Math.SQRT2,50,8,10].forEach((x,i)=>near(g[i],x));
+  assert.equal(run('boudin-gl',100,300,20,60,1600,-1),null);
+  near(run('boudin-strength',9.96,4.91).outputs[0],1613.2095511);
+});
+
+test('Kimura Eqs. 20–21 minimize count-weighted errors, including a half-width first bin',()=>{
+  const a=.72*.5*(1-1/(6*Math.cosh(.3)))**2;
+  const r=run('boudin-amp','.5, 2, 10\n.5, 13, 20',.04);
+  near(r.fit.value,Math.sqrt(Math.LN2/a));
+  near(r.outputs[0],40*r.fit.value);
+  for(const bad of ['1 0 5','2 4 4','1 4.2 10','2 3 1','1,,2']) assert.equal(run('boudin-amp',bad,.1),null);
+});
+
+test('Maerten stress regimes and 6D fault-slip inversion reject degenerate solutions',()=>{
+  for(const [i,R] of [[1,.25],[2,1.75],[3,2.25]]) {
+    assert.deepEqual(run('fracture',100,40,20,i,30).outputs,[.25,R,30]);
+  }
+  assert.equal(run('fracture',1,1,1,1,30),null);
+  const obs=entry('fault-slip').model.fields[0].example;
+  const [f,g,...r]=run('fault-slip',obs).outputs;
+  near(Math.min(f,g),1/3);
+  near(f+g,1);
+  near(r[0]+r[1]+r[2],0);
+  near(Math.hypot(...r.slice(0,6)),1);
+  near(r[6],0);
+  assert.equal(run('fault-slip',obs+'\n1 1 0 1 1 0'),null);
+  assert.equal(run('fault-slip','1 1 0 1 -1 0\n'.repeat(5)),null);
+});
+
+test('Hess coupled solution uses tensor shears, correct energy units and a free chemical offset',()=>{
+  const eta=entry('orientation').model.fields[0].example.split('\n').map(row=>row.split(' ').map(Number).slice(1));
+  const data=eta.map(row=>[2*Math.exp(2*row[3]*150*100/(8.314462618*1000)),...row].join(' ')).join('\n');
+  const out=run('orientation',data,1000,100).outputs;
+  [300,0,0,0,150,0,0,0].forEach((v,i)=>near(out[i],v));
+  near(run('orientation',data,500,100).outputs[0],150);
+  assert.equal(run('orientation','1 1 0 0 0 0 0\n'.repeat(6),1000,100),null);
+  assert.equal(run('orientation',data,1000,0),null);
+});
+
+test('decoupled spread comparison reports tied singular log likelihoods explicitly',()=>{
+  const r=run('chemistry','0 .1 .2\n100 .1 .4\n200 .3 .2\n300 .2 .3');
+  assert.deepEqual(r.outputs,[100,200,2,1]);
+  assert.ok(r.warnings.length);
+  assert.equal(run('chemistry','0 .1 .2\n10 .1 3\n20 .3 .4'),null);
+});
+
+test('last-event glaucophane logistic fits require an observable finite threshold',()=>{
+  const id='boudin-strength';
+  near(grainStatistic(id,'2 0\n3 0\n4 1\n4 0\n6 0\n6 1\n7 1\n8 1').value,5);
+  assert.equal(grainStatistic(id,'2 0\n4 0\n5 1\n6 1'),null);
+  assert.equal(grainStatistic(id,'2 1\n3 0\n4 1\n5 0'),null);
 });

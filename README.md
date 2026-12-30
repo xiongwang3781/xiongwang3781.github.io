@@ -87,11 +87,13 @@ Stress and pressure estimates are in MPa. Depth uses m and GND density uses m⁻
 
 Each entry links its displayed relation or protocol to the evidence used, including the equation,
 table or figure when available. The CSV includes these audit fields. RIS contains distinct cited works.
-The optical quartz calculator inverts Stipp & Tullis before applying the molten salt correction once.
-The high-stress quartz branch now uses the Bishop linear-intercept fit in
-[Speciale et al., Table 1](https://doi.org/10.3929/ethz-b-000523037). The former
-[GrainSizeTools](https://github.com/marcoalopez/GrainSizeTools/blob/2ffcb795edb5be396e2114eee03eee4a839310a2/grain_size_tools/piezometric_database.yaml)
-entry had conflicting regime labels. For the perimeter method, see the
+The optical quartz branches use [Holyoke & Kronenberg, Fig. 10](https://doi.org/10.1016/j.tecto.2010.08.001)
+for regimes 2–3 and the Bishop high-stress refit for regime 1. Both already include the apparatus correction.
+The Cross EBSD workflow accepts GOS, diameter and border status for individual grains. It locates the knee of
+the cumulative distribution before excluding grains on the map boundary.
+[Johnson et al.](https://doi.org/10.1029/2026JB034882) give two all-grain perimeter fits in Eqs. 4–7
+and harmonic diameter fits in Eq. 22 and Table 4. Only the 0.2 µm fit includes W1051.
+The displayed log coefficient error excludes residual scatter. See the
 [authors’ MTEX script and dataset](https://doi.org/10.6084/m9.figshare.31252141).
 
 The [quartz compilation](https://doi.org/10.1016/j.jsg.2026.105674) uses 2D RMS sizes.
@@ -132,8 +134,19 @@ Eq. 2 directly with B = 0.00174 and s = 1.37. Multiply their Table 1 values by 1
 The [original Taylor model](https://doi.org/10.1098/rspa.1934.0106) uses shear strain and available
 glide length. The forest-density relation has a separate entry.
 [Stipp et al.](https://doi.org/10.1029/2005JB003852), Fig. 8 reproduces the optical calibration.
-[Bruijn & Skemer](https://doi.org/10.1002/2014GL060607), Table 1 gives an alternative transcription of
-the orthopyroxene relation, displayed alongside the later compilation.
+The orthopyroxene calculator uses [Linckens et al., Eq. 2](https://doi.org/10.1016/j.epsl.2013.11.037)
+with the original 1.5 intercept correction. The rounded transcription in Speciale et al. is shown for comparison.
+
+For apparent calcite twin counts the [Rybacki et al.](https://doi.org/10.1016/j.tecto.2013.04.021)
+calculator follows Eqs. 5–6, Fig. 6 and the abstract. The denominator in Eq. 7 would reverse the observed trend.
+The [de Bresser](https://doi.org/10.1029/96JB01759) TEM models use Eq. 6 and the Table 4 polycrystal rows.
+The printed prefactor in Eq. 8 is inconsistent with the stated SI density and Burgers vector, so it is omitted.
+
+The [orientation method](https://doi.org/10.1029/2024JB030113) takes precomputed activities
+and sample-frame partial molar strains for one independent exchange. It minimizes centered absolute
+deviations with a trace-free tensor. The decoupled option compares user-supplied forward simulations.
+The [6D fault-slip method](https://doi.org/10.1016/j.jsg.2026.105639) uses the stated unit length
+of the six-vector. Slip lines alone leave both tensor signs admissible.
 
 The [cubic-host models](https://doi.org/10.1016/j.lithos.2019.105218) implement Eqs. 5–7.
 Use your own volume and axial ratios from equations of state and replace the illustrative relaxation

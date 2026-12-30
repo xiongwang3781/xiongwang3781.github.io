@@ -143,13 +143,19 @@ export const olivineDensity={
 };
 
 // The halite abstract supplies an exponent. A matched measurement supplies the scale.
-export const haliteDensity={
-  fields:[{...rho,example:1.4e12},input('参照密度 ρ₀','Reference density ρ₀','m⁻²',1e12),input('参照应力 σ₀','Reference stress σ₀','MPa',10)],
-  formula:'ρ ∝ σ^1.3   ⇒   σ = σ₀ (ρ/ρ₀)^(1/1.3)',stressRange:[2,20],
-  calculate:(rho,ref,sigma)=>sigma*(rho/ref)**(1/1.3),
-  warn:([,,s])=>s<2||s>20?['参照应力超出原实验范围。','Reference stress outside the experimental range.']:null,
-  requiresReference:true
-};
+export const haliteDensity=[false,true].map(natural=>{
+  const l=natural ? .58 : .77,[lo,hi]=natural?[4,10]:[2,20];
+  return {
+    id:natural?'rho-halite-nat':'rho-halite',family:'density',phases:['hal'],refs:['Be88'],output:differential,
+    name:[(natural?'天然岩盐':'合成 NaCl')+' · 刃型位错参照换算',(natural?'Natural halite':'Synthetic NaCl')+' · matched edge counts'],
+    note:['按式（2）及图 7–8 的斜率，应力为因变量。SEM 统计腐蚀解理面上的刃型位错，需同纯度、同条件独立测定的参照值。'+(natural?'Lansing 天然单晶，100–300 °C。':'合成单晶，20–600 °C。'),
+      'Stress is the dependent variable in Eq. 2 and Figs. 7–8. Use SEM edge counts on etched cleavage surfaces with an independent reference of matching purity and conditions. '+(natural?'Natural Lansing crystals, 100–300 °C.':'Synthetic crystals, 20–600 °C.')],
+    model:{fields:[input('刃型位错密度 ρ','Edge density ρ','m⁻²',5e11),input('参照刃型密度 ρ₀','Reference edge density ρ₀','m⁻²',4e11),input('参照应力 σ₀','Reference stress σ₀','MPa',5)],
+      formula:'σ = σ₀ (ρ/ρ₀)^'+l,stressRange:[lo,hi],requiresReference:true,
+      calculate:(r,ref,sigma)=>sigma*(r/ref)**l,
+      warn:([,,s])=>s<lo||s>hi?['参照应力超出原实验范围。','Reference stress outside the experimental range.']:null}
+  };
+});
 
 export const twinFits=[
   {
@@ -241,7 +247,7 @@ export const griggsCorrections=[true,false].map(molten=>({
   id:molten?'griggs-msc':'griggs-ssa',family:'other',phases:['rock'],refs:['HK10'],
   name:molten?['Griggs 装置 · 熔盐校正','Griggs · molten salt correction']:['Griggs 装置 · 固体盐校正','Griggs · solid salt correction'],
   output:['气体装置等效差应力','Gas-apparatus differential stress'],
-  note:['适用于 Holyoke 与 Kronenberg 的 Griggs 三轴装置组合，要求装置结构、温压和加载条件相符。只对未校正的差应力使用一次。','Restricted to matching Griggs triaxial assemblies, pressure, temperature and loading protocols in Holyoke & Kronenberg. Apply once to uncorrected differential stress.'],
+  note:['适用于 Holyoke 与 Kronenberg 的 Griggs 三轴装置组合，要求装置结构、温压和加载条件相符。仅校正一次。限近稳态大应变，约 6.35 mm 硬质合金活塞，先处理接触后的摩擦。避免低应变瞬态。','Restricted to matching Griggs triaxial assemblies, pressure, temperature and loading protocols in Holyoke & Kronenberg. Apply once near steady state at high strain with comparable ~6.35 mm WC pistons and post-hit friction treatment. Avoid early transients.'],
   model:{fields:[input('装置差应力','Apparatus differential stress','MPa',200)],
     formula:molten?'σ = 0.73 σᴹˢᶜ   (±10 MPa)':'σ = 0.73 σˢˢᴬ − 48   (±30 MPa)',
     calculate:v=>.73*v-(molten?0:48),reason:['输入及校正结果必须为正。','Both input and corrected stress must be positive.']}
@@ -317,8 +323,8 @@ export const nearEnd={
   id:'boudin-near',family:'geometry',phases:['tour','gl','qz','rock'],
   name:['显微布丁 · 近端断裂','Microboudins · near-end fracturing'],
   refs:['Li20','Toy26'],output:['基质流动剪应力 τ','Matrix shear flow stress τ'],
-  note:['仅统计界面剪切诱发近端断裂形成的分段，取各段长宽比的算术平均。C 为柱状矿物抗拉强度，原文给出的一般范围为 E/1000 至 E/250。示例按蓝闪石预印本中的 L/W = 5.30、C = 1741 MPa 复算约 82 MPa。该 C 由当地石英反推，不能通用。','Average individual length/width ratios of segments formed by interfacial shear near the ends. Tensile strength C typically spans E/1000 to E/250. The glaucophane preprint example gives ~82 MPa for L/W = 5.30 and C = 1741 MPa. C was inferred from local quartz and cannot be transferred directly.'],
-  model:{fields:[input('平均长宽比 L/W','Mean aspect ratio L/W','',5.30),input('抗拉强度 C','Tensile strength C','MPa',1741)],
+  note:['仅统计界面剪切诱发近端断裂形成的分段，对不等长断裂，旧 LJ 方法以较短分段估算上限。C 为柱状矿物抗拉强度，原文给出的一般范围为 E/1000 至 E/250。该式按 Toyama 与 Michibayashi期刊版式（5）核对。蓝闪石优先采用单独列出的断裂前重建和强度标定。','For unequal fragments the earlier LJ estimate from shorter segments provides an upper constraint. Tensile strength C typically spans E/1000 to E/250. Checked against the published Eq. 5. For glaucophane use the separate pre-break reconstruction and strength calibration.'],
+  model:{fields:[input('平均长宽比 L/W','Mean aspect ratio L/W','',5),input('抗拉强度 C','Tensile strength C','MPa',100)],
     domain:[.5,20],formula:'τₑ = τ/C = 0.25 / (L/W)   ·   τ = C / [4 (L/W)]',
     calculate:(ratio,c)=>c/(4*ratio)}
 };

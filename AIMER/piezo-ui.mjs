@@ -1,10 +1,12 @@
-import {catalog, families, minerals, evaluate} from './piezometers.mjs?v=p4';
-import {references} from './piezo-references.mjs?v=p4';
-import {audit,evidenceTypes} from './piezo-audit.mjs?v=p4';
+import {grainTables,grainStatistic} from './piezo-grains.mjs?v=p5';
+import {catalog, families, minerals, evaluate} from './piezometers.mjs?v=p5';
+import {references} from './piezo-references.mjs?v=p5';
+import {audit,evidenceTypes} from './piezo-audit.mjs?v=p5';
 import {referenceURL, referenceRIS} from './sources.mjs?v=p1';
 import {escapeText as esc} from './flow-plot.mjs?v=flow3';
 
 const all = {family:'', mineral:'', query:'', evidence:'', numeric:false};
+const grainInputs=new Map();
 const state = {...all, selected:catalog[0].id, inputs:new Map()};
 const cite = id => references[id];
 const count = catalog.filter(entry=>entry.model).length;
@@ -94,7 +96,7 @@ function methods(t,icon) {
   return `<details class="info" id="methods"><summary>${icon('book',20)}${t('文献范围与计算方法','Scope and calculations')}${icon('down')}</summary>
     <div class="prose">
       <p>${t('本目录汇集截至 2026 年 12 月检索到的岩石变形与古应力研究，通过 Crossref、OpenAlex、OpenAIRE 和 Semantic Scholar 检索，追溯期刊原文、摘要、补充材料及参考文献。条目包括实验标定、自然样品应用和相关反演方法，仍可能有遗漏。','This catalog covers rock deformation and paleostress studies located through December 2026 using Crossref, OpenAlex, OpenAIRE, Semantic Scholar, articles, supplements and cited references. It includes experimental calibrations, natural applications and related inversions. Coverage is incomplete.')}</p>
-      <p>${t('同一矿物、测量方案和应力定义下，优先采用可核实的修订标定。保留不同阈值、步长和统计量的分支。会议摘要、预印本单独标注。需要完整数据反演或尚未核实参数与单位的条目仅列文献。','Verified revisions take precedence for the same mineral, protocol and stress measure. Different thresholds, step sizes and statistics have separate entries. Abstracts and preprints are labeled. Methods that require full inversions or still lack verified parameters or units are listed for reference.')}</p>
+      <p>${t('同一矿物、测量方案和应力定义下，优先采用可核实的修订标定。保留不同阈值、步长和统计量的分支。会议摘要、预印本单独标注。部分反演仅提供限定条件下的计算或后处理。参数与单位待核的条目仅列文献。','Verified revisions take precedence for the same mineral, protocol and stress measure. Different thresholds, step sizes and statistics have separate entries. Abstracts and preprints are labeled. Some inversions are limited to specific cases or post-processing. Entries with unverified parameters or units are listed for reference.')}</p>
       <p>${t('应力与压力以 MPa 显示，埋深用 m，GND 密度用 m⁻²。区分差应力、等效应力、分切应力和包裹体残余压力。曲线只改变第一项输入，其余量固定。坐标范围仅用于绘图。仅对已收录的标定范围提示外推。结果为点估计，使用前请核对原文适用条件和误差。','Stresses and pressures use MPa, depth uses m and GND densities use m⁻². Distinguish differential, equivalent and resolved shear stress from inclusion pressure. Curves vary only the first input. Axis limits are for display. Estimates are point values. Extrapolation checks use recorded bounds only. Check conditions and uncertainty in the original study.')}</p>
       <p>${t('核对依据对应页面所列的公式或方法。摘要和转引均标明来源。推导式另列所用关系，参照换算需要同条件的实测值。未取得全文或未核清的内容可能影响适用范围。','The evidence label applies to the displayed relation or method. Abstracts and secondary tables identify the source. Derived relations show their basis. Reference scaling requires matched measurements. Missing full texts or unresolved details may limit applicability.')}</p>
       <p>${t('CSV 包含筛选条目的公式、条件、文献和核对位置。RIS 导出去重后的文献，可直接导入 Zotero。','CSV exports formulas, conditions, sources and verification locations for the filtered entries. Import the deduplicated RIS bibliography into Zotero.')}</p>
@@ -161,6 +163,7 @@ export function mountPiezometers(root,{t,icon,download}) {
       return;
     }
     const {model,id}=entry;
+    const table=grainTables[id];
     const inputs=state.inputs.get(id)??model?.fields.map(f=>f.example);
     const bounds=limits(model);
     const a=trace(entry,tr);
@@ -174,6 +177,10 @@ export function mountPiezometers(root,{t,icon,download}) {
           ${model.requiresReference?`<p class="pz-warning">${t('仅作相对换算。示例参照值为模拟数据，须替换为同条件的实测密度和应力。','Relative scaling only. Replace the synthetic reference values with measured density and stress under matching conditions.')}</p>`:''}
           <div class="pz-row pz-input-head"><span id="pz-input-mode"></span>
             <button id="pz-example">${icon('reset',14)}${t('恢复示例','Reset example')}</button></div>
+          ${table?`<details id="pz-paste" ${grainInputs.has(id)?'open':''}>
+            <summary>${t('从逐粒数据计算','Calculate from individual grains')}</summary>
+            <label>${tr(table.guide)}<textarea rows="5" spellcheck="false" placeholder="${esc(table.example)}">${esc(grainInputs.get(id)??'')}</textarea></label>
+            <p id="pz-stat" role="status"></p></details>`:''}
           <div id="pz-fields">${model.fields.map((f,i)=>f.parse?
             `<label class="pz-table">${label(f,tr)}<textarea rows="${f.rows??4}" required spellcheck="false">${esc(inputs[i])}</textarea></label>`:
             `<label>${tr(f.label)}<span class="input"><input type="number" step="any" required value="${esc(inputs[i])}">${f.unit}</span></label>`).join('')}</div>
@@ -195,11 +202,35 @@ export function mountPiezometers(root,{t,icon,download}) {
         <b>${esc(b.author)}</b> ${esc(b.title)}
         <span>${b.type==='CONF'?t('会议摘要','Conference abstract')+' · ':b.type==='UNPB'?t('预印本','Preprint')+' · ':''}${esc(b.container)} · ${esc(b.doi)} ↗</span></a>`).join('')}`;
     if(model) {
-      $('fields').oninput=()=>{
+      if(table) {
+        const panel=$('paste'),area=panel.querySelector('textarea');
+        area.oninput=()=>{
+          const raw=area.value,stats=grainStatistic(id,raw);
+          if(raw.trim()) grainInputs.set(id,raw);
+          else grainInputs.delete(id);
+          $('stat').textContent=stats?'N = '+stats.n+(stats.knee?' · GOS = '+format(stats.knee,6)+'°':''):
+            raw.trim()?t('请检查列数、有效颗粒及拟合条件。','Check columns, valid grains and fitting conditions.'):'';
+          const input=controls()[table.index??0];
+          input.value=stats?stats.value:'';
+          state.inputs.set(id,controls().map(el=>el.value));
+          calculate(entry);
+        };
+        if(grainInputs.has(id)) area.oninput();
+      }
+      function clearGrains() {
+        if(!table) return;
+        grainInputs.delete(id);
+        $('paste').querySelector('textarea').value='';
+        $('stat').textContent='';
+        $('paste').open=false;
+      }
+      $('fields').oninput=event=>{
+        if(table&&event.target===controls()[table.index??0]) clearGrains();
         state.inputs.set(id,controls().map(el=>el.value));
         calculate(entry);
       };
       $('example').onclick=()=>{
+        clearGrains();
         state.inputs.delete(id);
         controls().forEach((el,i)=>el.value=model.fields[i].example);
         calculate(entry);
