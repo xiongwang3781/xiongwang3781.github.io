@@ -97,7 +97,8 @@ test('unit conversions and physical domains for other methods',()=>{
 test('exports reflect the selected entries, deduplicate shared references and use the right bibliography',()=>{
   const rows=[entry('qz-fixed'),entry('qz-slide')];
   const ris=referenceRIS(rows.flatMap(e=>e.refs),references);
-  assert.equal(ris.match(/^TY  - /gm).length,3);
+  assert.equal(ris.match(/^TY  - /gm).length,5);
+  assert.ok(ris.includes(references.J26.doi)&&ris.includes(references.G20.doi));
   assert.match(referenceRIS(['Ji21'],references),/Feldspar microboudinage/i);
   assert.match(referenceRIS(['Ji21']),/岩石圈的流变性/);
   const csv=catalogCSV(rows,(zh,en)=>en);
@@ -561,4 +562,30 @@ test('last-event glaucophane logistic fits require an observable finite threshol
   near(grainStatistic(id,'2 0\n3 0\n4 1\n4 0\n6 0\n6 1\n7 1\n8 1').value,5);
   assert.equal(grainStatistic(id,'2 0\n4 0\n5 1\n6 1'),null);
   assert.equal(grainStatistic(id,'2 1\n3 0\n4 1\n5 0'),null);
+});
+
+test('Goddard fits stay distinct and pasted intercepts use a 2D arithmetic mean',()=>{
+  for(const [id,mu,b] of [['sg-quartz',42,.51],['sg-fo90',77.8,.5],['sg-fo50',62.6,.5]]) {
+    assert.deepEqual(grainStatistic(id,'2\n4\n9'),{n:3,value:5});
+    assert.equal(grainStatistic(id,'1\n0'),null);
+    assert.equal(grainStatistic(id,'1,2'),null);
+    near(run(id,5).fit.value,mu*1000*(10**1.2*b/5000));
+  }
+  near(run('sg-quartz',5).fit.value,67.896824365);
+  near(run('sg-quartz',5).outputs[0],62.67332947);
+  assert.equal(run('sg-custom',5,42,.51).fit,undefined);
+});
+
+test('Johnson Fig. 7 wall comparisons retain W1025 and W1051 anchors, units and step limits',()=>{
+  for(const [d,spacing,stress] of [[18.3,4.61,75.9574310759],[5.03,2.08,189.607213114]]) {
+    const w=run('qz-fixed',d).wall;
+    near(w.spacing,spacing);
+    near(w.stress,stress);
+  }
+  const w=run('perimeter-02',.413).wall;
+  near(w.spacing,4.8426150121);
+  near(w.stress,71.6159815826);
+  assert.ok(!run('qz-fixed',5).wall&&!run('qz-slide',8).wall);
+  assert.ok(!run('perimeter-1',.5).wall&&!run('perimeter-02',.15).wall);
+  assert.ok(catalogCSV([entry('qz-fixed')],zh=>zh).includes('W1051'));
 });

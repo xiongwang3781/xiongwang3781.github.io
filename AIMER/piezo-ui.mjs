@@ -1,7 +1,7 @@
-import {grainTables,grainStatistic} from './piezo-grains.mjs?v=p5';
-import {catalog, families, minerals, evaluate} from './piezometers.mjs?v=p5';
-import {references} from './piezo-references.mjs?v=p5';
-import {audit,evidenceTypes} from './piezo-audit.mjs?v=p5';
+import {grainTables,grainStatistic} from './piezo-grains.mjs?v=p6';
+import {catalog, families, minerals, evaluate} from './piezometers.mjs?v=p6';
+import {references} from './piezo-references.mjs?v=p6';
+import {audit,evidenceTypes} from './piezo-audit.mjs?v=p6';
 import {referenceURL, referenceRIS} from './sources.mjs?v=p1';
 import {escapeText as esc} from './flow-plot.mjs?v=flow3';
 
@@ -48,6 +48,9 @@ function trace(entry,tr) {
     link:a.link||referenceURL(ref)};
 }
 
+const wallNote=['Johnson 等（2026）图 7 的间距为用 W1025、W1051 两个样品换算的等效值，非实测亚晶截距。取 b = 0.51 nm，μ = 42 GPa。仅在原数据范围内显示，反算应力仅作对照，勿与主结果平均。',
+  'Johnson et al. (2026) Fig. 7 uses inferred spacings anchored to W1025 and W1051, not measured intercepts. Use b = 0.51 nm and μ = 42 GPa. In-range comparison only. Do not average with the primary result.'];
+
 export function catalogCSV(entries,t) {
   const tr = pair=>t(...pair);
   const headers = t(['分类','矿物或材料','方法','类型','估算量','输入及单位','关系式','已收录的标定范围','测量要求与限制','来源','DOI','核对依据','核对文献','核对文献 DOI','位置及说明','核对链接','条目 ID'],
@@ -56,7 +59,8 @@ export function catalogCSV(entries,t) {
     const a=trace(e,tr);
     return [tr(families[e.family]), e.phases.map(k=>tr(minerals[k])).join(' / '),tr(e.name),status(e,t),
     (e.model?.outputs??[e.output]).map((pair,i)=>tr(pair)+(e.model?.units?' ('+e.model.units[i]+')':'')).join(' / '),e.model?.fields.map(f=>label(f,tr)).join(' / '),
-    e.model?.formula,limits(e.model),tr(e.note),e.refs.map(k=>cite(k).author).join(' | '),
+    e.model?.wall?e.model.formula+'   /   '+e.model.wall.equation:e.model?.formula,limits(e.model),
+    tr(e.note)+(e.model?.wall?' '+tr(wallNote):''),e.refs.map(k=>cite(k).author).join(' | '),
     e.refs.map(k=>cite(k).doi).join(' | '),a.level,a.author,a.doi,a.location,a.link,e.id];
   });
   return '\uFEFF'+[headers,...rows].map(row=>row.map(v=>'"'+(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
@@ -153,6 +157,11 @@ export function mountPiezometers(root,{t,icon,download}) {
     $('numbers').innerHTML=`<div class="pz-values">${outputs.map((pair,i)=>`<div>
       <span>${tr(pair)}</span><strong>${format(result.outputs[i])} <small>${model.units?.[i]??'MPa'}</small></strong></div>`).join('')}</div>
       ${result.fit?`<p class="pz-limits">${result.fit.title?tr(result.fit.title):t('最大似然估计','Maximum likelihood')}　${result.fit.label} = ${format(result.fit.value,6)}${result.fit.unit?' '+result.fit.unit:''}</p>`:''}
+      ${result.wall?`<details class="pz-limits pz-wall">
+        <summary>${t('等效亚晶壁间距对照','Equivalent subgrain wall spacing')} · ${format(result.wall.spacing)} µm</summary>
+        <p>λ = ${format(result.wall.spacing)} µm　σ ≈ ${format(result.wall.stress)} MPa
+        ${result.wall.stress<34||result.wall.stress>189?t('（超出 34–189 MPa）','(outside 34–189 MPa)'):''}</p>
+        <p>${esc(model.wall.equation)}</p><p>${tr(wallNote)}</p></details>`:''}
       ${result.warnings.map(w=>`<p class="pz-warning">${tr(w)}</p>`).join('')}`;
     $('curve').innerHTML=model.domain?curve(model,values,tr,t):'';
   }
@@ -178,7 +187,7 @@ export function mountPiezometers(root,{t,icon,download}) {
           <div class="pz-row pz-input-head"><span id="pz-input-mode"></span>
             <button id="pz-example">${icon('reset',14)}${t('恢复示例','Reset example')}</button></div>
           ${table?`<details id="pz-paste" ${grainInputs.has(id)?'open':''}>
-            <summary>${t('从逐粒数据计算','Calculate from individual grains')}</summary>
+            <summary>${table.heading?tr(table.heading):t('从逐粒数据计算','Calculate from individual grains')}</summary>
             <label>${tr(table.guide)}<textarea rows="5" spellcheck="false" placeholder="${esc(table.example)}">${esc(grainInputs.get(id)??'')}</textarea></label>
             <p id="pz-stat" role="status"></p></details>`:''}
           <div id="pz-fields">${model.fields.map((f,i)=>f.parse?
@@ -209,7 +218,8 @@ export function mountPiezometers(root,{t,icon,download}) {
           if(raw.trim()) grainInputs.set(id,raw);
           else grainInputs.delete(id);
           $('stat').textContent=stats?'N = '+stats.n+(stats.knee?' · GOS = '+format(stats.knee,6)+'°':''):
-            raw.trim()?t('请检查列数、有效颗粒及拟合条件。','Check columns, valid grains and fitting conditions.'):'';
+            raw.trim()?t('请检查数据列、有效数值及拟合条件。','Check columns, valid values and fitting conditions.'):'';
+          if(id==='perimeter-02'&&stats?.n<200) $('stat').textContent+=t(' · 少于原文建议的约 200–300 粒，请检查代表性。',' · Below the suggested ~200–300 grains. Check representativeness.');
           const input=controls()[table.index??0];
           input.value=stats?stats.value:'';
           state.inputs.set(id,controls().map(el=>el.value));

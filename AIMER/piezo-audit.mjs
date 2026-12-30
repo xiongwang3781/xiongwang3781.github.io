@@ -11,12 +11,14 @@ export const evidenceTypes = {
 };
 
 const groups = [
-  ['full','Cross17','qz-slide qz-fixed','Table 1 · Figs. 2, 4, 9 · GOS · RMS ECD'],
+  ['full','Cross17','qz-slide','Table 1 · Figs. 2, 4, 9 · GOS · RMS ECD'],
+  ['full','Cross17','qz-fixed','Table 1 · Figs. 2, 4, 9 · GOS · RMS ECD · Johnson (2026) §4.2 Eq. 31'],
   ['full','HK10','qz-optical','§6.2 · Fig. 10 · Stipp (2006) Tables 1–3 · Stipp (2010) Fig. 3 · Kidder (2016) §5 · Soleymani (2020) Fig. 1A'],
   ['full','HK10','qz-blg','§6.2 · Fig. 10 · Bishop (1996) refit'],
   ['full','J26','qz-harmonic','Eq. 22 · 0.2 µm'],
   ['full','J26','qz-harmonic-1','Table 4 note a · 1.0 µm'],
-  ['full','J26','perimeter-02 perimeter-1','Eqs. 4–7 · Table 2 · Figshare 31252141 · MTEX L277–314'],
+  ['full','J26','perimeter-02','Eqs. 4, 6, 29–30 · Table 2 · §§4.2, 5.4 · Figshare 31252141 · MTEX L277–314'],
+  ['full','J26','perimeter-1','Eqs. 5, 7 · Table 2 · Figshare 31252141 · MTEX L277–314'],
   ['full','PD17','calcite','§3 · D = 1243 σ⁻¹·⁰⁹'],
   ['table','Sp22','olivine','Table 1 · §§2.3, 3 · van der Wal et al. (1993)'],
   ['full','Ross80','ol-ross ol-ross-wet sg-dry sg-wet','Eqs. 2, 4, 7–8 · Figs. 3, 8–10 · 1 kbar = 100 MPa'],
@@ -38,7 +40,8 @@ const groups = [
   ['full','Pl23','sg-platt-qz-10 sg-platt-ol-10 sg-platt-cal-10 sg-platt-fs-10','Table 2 · Ks10 · Eqs. 1, 11'],
   ['full','Pl23','sg-platt-angle','Eq. 14 · Table 2'],
   ['full','Pl23','rho-free','Eq. 3 · Table 2 · Appendix A (1)'],
-  ['full','G20','sg-quartz sg-fo90 sg-fo50 sg-custom','Eq. 1 · §§4–5'],
+  ['full','G20','sg-quartz sg-fo90 sg-fo50','Eqs. 1–2 · §§2.1–2.3, 3–5 · Fig. 3'],
+  ['full','G20','sg-custom','Eq. 1 · §§2.2–2.3, 3–5'],
   ['full','Ba23','sg-halite','Eq. 4 · Table 1 · D = 86 µm'],
   ['abstract','Si25','sg-median','EGU25-907'],
   ['abstract','God23','sg-poly','Fo–Opx'],

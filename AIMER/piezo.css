@@ -64,7 +64,7 @@
 .pz-multiple #pz-fields {grid-template-columns:repeat(auto-fit,minmax(min(100%,168px),1fr));align-items:end}
 #pz-fields .pz-table {grid-column:1/-1}
 #pz-paste {font-size:13px;line-height:1.6;color:var(--ink);margin:0 0 12px}
-#pz-paste summary {cursor:pointer;font-weight:600;color:var(--accent)}
+#pz-paste summary,.pz-wall summary {cursor:pointer;font-weight:600;color:var(--accent)}
 #pz-paste textarea {display:block;margin-top:8px;box-sizing:border-box}
 #pz-fields textarea,#pz-paste textarea {font:15px/1.55 monospace;padding:9px 12px;resize:vertical;border:1px solid #c9dadd;border-radius:8px;width:100%;min-width:0;color:var(--ink)}
 .pz-work .pz-warning:first-child {margin:0 0 12px}
@@ -76,6 +76,7 @@
 .pz-formula,.pz-literature {border:1px solid #e4ebed;border-radius:9px;background:#f8fafb;padding:11px 14px;margin-top:17px;line-height:1.6;white-space:pre-line}
 .pz-formula {font:italic 19px/1.55 "Times New Roman",serif;text-align:center}
 .pz-literature {display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#45606d;font-size:14px}
+.pz-wall {line-height:1.6;overflow-wrap:anywhere}
 .pz-limits {font-size:13px;color:var(--soft);margin-top:9px}
 #pz-detail h3 {margin:19px 0 8px;color:var(--ink);font-size:15px;padding-top:16px}
 .pz-note {font-size:15px;line-height:1.8;color:#365261}

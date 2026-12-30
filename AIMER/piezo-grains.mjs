@@ -79,7 +79,19 @@ const boudinage={
     return null;
   }
 };
-export const grainTables={'boudin-strength':boudinage,'qz-slide':cross,'qz-fixed':cross,'perimeter-02':perimeter,'perimeter-1':perimeter,
+// Goddard et al. §§2.2–2.3. Count each 2D intercept exactly once.
+const intercepts={
+  heading:['从逐条截距计算','Calculate from individual intercepts'],
+  guide:['每行一个二维截距（µm）。沿等间距测线记录相邻两处取向差超过 1° 的边界之间的距离，含晶界。请检查步长、测线数量及图幅的代表性。使用算术平均，不乘三维校正系数。',
+    'One 2D intercept per line (µm). Use evenly spaced transects. Measure between successive boundaries of misorientation >1°, including grain boundaries. Check step size, number of lines and map coverage. Arithmetic mean without stereological scaling.'],
+  example:'2\n4\n9',
+  compute(rows) {
+    if(rows.some(row=>row.length!==1||row[0]<=0)) return null;
+    return {n:rows.length,value:rows.reduce((sum,[length])=>sum+length,0)/rows.length};
+  }
+};
+export const grainTables={'sg-quartz':intercepts,'sg-fo90':intercepts,'sg-fo50':intercepts,'sg-custom':intercepts,
+  'boudin-strength':boudinage,'qz-slide':cross,'qz-fixed':cross,'perimeter-02':perimeter,'perimeter-1':perimeter,
   'qz-harmonic':harmonic,'qz-harmonic-1':harmonic};
 export function grainStatistic(id,text) {
   if(!text.trim()) return null;

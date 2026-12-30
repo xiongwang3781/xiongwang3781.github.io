@@ -1,4 +1,4 @@
-import {orthogonalize} from './piezo-svd.mjs?v=p5';
+import {orthogonalize} from './piezo-svd.mjs?v=p6';
 // Wallis et al. (2016, 2019). Columns of the six observable Nye components.
 // b in nm, l a unit vector, Q maps right-handed crystal coordinates into the sample.
 const dot=(u,v)=>u.reduce((s,x,i)=>s+x*v[i],0);

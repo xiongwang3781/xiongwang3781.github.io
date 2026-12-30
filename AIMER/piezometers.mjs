@@ -1,12 +1,12 @@
 import {wetOlivine,saltEdges,calciteRocks,calciteTwins2013,calciteCell,harmonicOne,perimeterFit,
-  feldsparBreak,shearZones,glaucophaneBreak,glaucophaneStrength,amphibole,fractures} from './piezo-protocols.mjs?v=p5';
-import {faultSlip,orientation,chemistry} from './piezo-tensors.mjs?v=p5';
-import {quartzWattmeters,olivineGrowth,twinCaps,burial,rubySplit,zirconQuartz,quigBand,freeSurface,taylorStrain,cubicHost} from './piezo-methods.mjs?v=p5';
-import {gndModels} from './piezo-gnd.mjs?v=p5';
+  feldsparBreak,shearZones,glaucophaneBreak,glaucophaneStrength,amphibole,fractures} from './piezo-protocols.mjs?v=p6';
+import {faultSlip,orientation,chemistry} from './piezo-tensors.mjs?v=p6';
+import {quartzWattmeters,olivineGrowth,twinCaps,burial,rubySplit,zirconQuartz,quigBand,freeSurface,taylorStrain,cubicHost} from './piezo-methods.mjs?v=p6';
+import {gndModels} from './piezo-gnd.mjs?v=p6';
 import {olivineCrystal,halite,plattSubgrains,plattAngle,plattGrains,plattDensity,quartzGeometry,
-  quartzWork,uhpDensity,calciteTwins} from './piezo-calibrations.mjs?v=p5';
+  quartzWork,uhpDensity,calciteTwins} from './piezo-calibrations.mjs?v=p6';
 import {twinPrincipal,nearEnd,elasticTensor,olivineSpacing,olivineDensity,haliteDensity,quartzElastic,diamondModel,rubyModel,
-  diffraction,twinFits,tectonicModel,styloliteKnown,boudinFits,griggsCorrections} from './piezo-inversions.mjs?v=p5';
+  diffraction,twinFits,tectonicModel,styloliteKnown,boudinFits,griggsCorrections} from './piezo-inversions.mjs?v=p6';
 
 // Piezometry inputs are in the displayed units. Stress and pressure outputs are MPa. Other quantities specify units.
 export const families = {
@@ -48,13 +48,15 @@ function scalar(input, domain, formula, calculate, bounds = {}) {
 }
 function subgrain(id, phase, material, modulus, burgers, maxLength, stressRange) {
   return {
-    id, family:'subgrain', phases:[phase], name:material, output:equivalent, refs:['G20','HK10'],
-    note:['EBSD 取 1° 阈值，计入亚晶界和晶界，使用二维算术平均截距。采用式 1，石英标定应力已做 HK10 校正。对数截距为 0.6 ± 0.7，斜率为 −1.2 ± 0.3（95% 置信区间）。高应力机制转换和退火会影响结果。',
-      'EBSD at 1°, counting both subgrain and grain boundaries. Use the 2D arithmetic mean intercept. Equation 1 uses HK10-corrected quartz stresses. The log intercept is 0.6 ± 0.7 and the slope is −1.2 ± 0.3 (95% intervals). Check for annealing or a high-stress mechanism change.'],
+    id, family:'subgrain', phases:[phase], name:material, output:equivalent, refs:phase==='qz'?['G20','HK10','J26']:['G20','HK10'],
+    note:['EBSD 统计取向差 >1° 的亚晶界和晶界，采用二维截距的算术平均值。增加测线直至均值稳定在 ±2.5% 以内，并检验步长及图幅效应。采用式 1，石英标定应力已做 HK10 校正。对数截距为 0.6 ± 0.7，斜率为 −1.2 ± 0.3（95% 置信区间）。式（2）采用未做 HK10 二次校正的石英数据，截距 1.2 ± 1.0，斜率 −1.0 ± 0.4（95% 置信区间），仅供对照。高应力机制转换和退火会影响结果。'+(phase==='qz'?'石英实验为 1.50–1.56 GPa、800–1100 °C。Johnson 等式（28）转引式（2）。':'橄榄石实验为 300 MPa、1150–1250 °C。'),
+      'Count both subgrain and grain boundaries >1°. Increase transects until the 2D arithmetic mean stabilizes within ±2.5%. Check step size and map coverage. Equation 1 uses HK10-corrected quartz stresses. The log intercept is 0.6 ± 0.7 and the slope is −1.2 ± 0.3 (95% intervals). Eq. 2 compares the fit without a second HK10 correction to quartz, intercept 1.2 ± 1.0, slope −1.0 ± 0.4 (95% intervals). Check for annealing or high-stress mechanism changes.'+(phase==='qz'?' Quartz at 1.50–1.56 GPa, 800–1100 °C. Johnson et al. Eq. 28 quotes Eq. 2.':' Olivine at 300 MPa, 1150–1250 °C.')],
     model:scalar(spacing,[1,maxLength],
-      'λ/b = 10⁰·⁶ (σₑ/μ)⁻¹·²  ·  μ = '+modulus+' GPa  ·  b = '+burgers+' nm',
+      '(1) λ/b = 10⁰·⁶ (σₑ/μ)⁻¹·²   ·   (2) λ/b = 10¹·² (σₑ/μ)⁻¹   ·   μ = '+modulus+' GPa  ·  b = '+burgers+' nm',
       length => 1000*modulus*(10**0.6*burgers/(1000*length))**(1/1.2),
-      {inputRange:[1,maxLength], stressRange})
+      {inputRange:[1,maxLength], stressRange,
+        fit:([length])=>({title:['式（2）对照 · 石英未做二次校正','Eq. 2 comparison · no second quartz correction'],
+          label:'σₑ',value:modulus*10**1.2*burgers/length,unit:'MPa'})})
   };
 }
 
@@ -91,6 +93,23 @@ const stylolite = {
   domain:[0.05,10]
 };
 
+// Johnson et al. §4.2, Fig. 7. These two wall-spacing mappings share
+// the W1025 and W1051 anchors. They are not independent stress observations.
+const crossPower=Math.log(2.08/4.61)/Math.log(5.03/18.3);
+function wallComparison(perimeter) {
+  const [a,p]=perimeter?[1.32,.96]:[1.57,.87];
+  return {
+    equation:perimeter?'λ ≈ 2/R   ·   λ/b = 10¹·³² (σ/μ)⁻⁰·⁹⁶':
+      'λ ≈ 4.61 (D/18.3)^q   ·   q = ln(2.08/4.61)/ln(5.03/18.3)   ·   λ/b ≈ 10¹·⁵⁷ (σ/μ)⁻⁰·⁸⁷',
+    compute(x) {
+      const spacing=perimeter?2/x:4.61*(x/18.3)**crossPower;
+      const stress=42000*(10**a*.00051/spacing)**(1/p);
+      if(![spacing,stress].every(v=>v>0&&Number.isFinite(v))) return null;
+      return {spacing,stress};
+    }
+  };
+}
+
 export const catalog = [
   {
     id:'qz-slide', family:'grain', phases:['qz'], name:['石英 · EBSD 滑动分辨率','Quartz · sliding-resolution EBSD'],
@@ -100,9 +119,9 @@ export const catalog = [
   },
   {
     id:'qz-fixed', family:'grain', phases:['qz'], name:['石英 · EBSD 固定 1 µm','Quartz · fixed 1 µm EBSD'],
-    output:differential, refs:['Cross17','ST03','Sp22'],
+    output:differential, refs:['Cross17','ST03','Sp22','J26','G20'],
     note:['GOS 累积分布拐点分离再结晶颗粒，全图步长 1 µm，二维等效圆直径均方根，无三维校正。对数截距 3.91 ± 0.41，斜率 −1.41 ± 0.21。细粒端容易漏检，粒度低于 10 µm 时请复测更高分辨率。','2D RMS equivalent diameters without stereological correction. Separate recrystallized grains at the GOS knee on a fixed 1 µm grid. Log intercept 3.91 ± 0.41, slope −1.41 ± 0.21. Recheck diameters below 10 µm with higher-resolution maps.'],
-    model:scalar(grainInput(),[2,100],'D = 10³·⁹¹ σ⁻¹·⁴¹', d => (10**3.91/d)**(1/1.41),{inputRange:[5.03,61],stressRange:[34,189]})
+    model:scalar(grainInput(),[2,100],'D = 10³·⁹¹ σ⁻¹·⁴¹', d => (10**3.91/d)**(1/1.41),{inputRange:[5.03,61],stressRange:[34,189],wall:wallComparison(false)})
   },
   ...quartzGeometry,
   ...quartzWattmeters,
@@ -422,11 +441,11 @@ export const catalog = [
   ...[0.2,1].map(step=>({
     id:step===1?'perimeter-1':'perimeter-02',family:'other',phases:['qz'],
     name:['石英 · 全颗粒周长密度 '+step+' µm','Quartz · perimeter density '+step+' µm'],
-    output:differential,refs:['J26'],
-    note:['Black Hills 石英岩。按颗粒数对每粒的周长/面积取平均，包含残斑。≥10° 晶界，排除触边、索引率低于 50% 的颗粒，平滑晶界 5 次并剔除直径小于 2 µm 的颗粒。'+(step===1?'1 µm 高应力端饱和，排除 W1051，残差标准误 0.061（约 15%）。':'0.2 µm 共 9 组，残差标准误 0.055（约 13%）。'),'Black Hills quartzite. Average the individual perimeter-to-area ratios by grain count, including relicts. Use ≥10° boundaries. The script excludes edge and <50% indexed grains, smooths boundaries five times and removes grains below 2 µm. '+(step===1?'High-stress saturation excludes W1051. RSE 0.061 (~15%).':'All nine samples. RSE 0.055 (~13%).')],
+    output:differential,refs:step===1?['J26']:['J26','G20'],
+    note:['Black Hills 石英岩。按颗粒数对每粒的周长/面积取平均，包含残斑。≥10° 晶界，排除触边、索引率低于 50% 的颗粒，平滑晶界 5 次并剔除直径小于 2 µm 的颗粒。'+(step===1?'1 µm 高应力端饱和，排除 W1051，残差标准误 0.061（约 15%）。':'0.2 µm 共 9 组，残差标准误 0.055（约 13%）。原文重采样约 200–300 粒趋于稳定，图幅应有代表性。'),'Black Hills quartzite. Average the individual perimeter-to-area ratios by grain count, including relicts. Use ≥10° boundaries. The script excludes edge and <50% indexed grains, smooths boundaries five times and removes grains below 2 µm. '+(step===1?'High-stress saturation excludes W1051. RSE 0.061 (~15%).':'All nine samples. RSE 0.055 (~13%). Resampling stabilized at ~200–300 grains in representative maps.')],
     model:scalar(field(['平均周长密度 R','Mean perimeter density R'],'µm⁻¹',0.5),[0.15,1.2],
       'R = Σ(Pᵢ/Aᵢ)/N   ·   log₁₀σ = 2.24 + '+(step===1?'0.90':'0.99')+' log₁₀R',
-      r=>10**2.24*r**(step===1?0.90:0.99),{inputRange:step===1?[.15,.869]:[.188,1.017],stressRange:[34,step===1?149:189],fit:([r])=>perimeterFit(step,r)})
+      r=>10**2.24*r**(step===1?0.90:0.99),{inputRange:step===1?[.15,.869]:[.188,1.017],stressRange:[34,step===1?149:189],wall:step===.2?wallComparison(true):null,fit:([r])=>perimeterFit(step,r)})
   })),
   orientation,
   chemistry,
@@ -472,5 +491,7 @@ export function evaluate(entry, values) {
     if (Math.abs(s128-s464)>1000)
       warnings.push(['两峰结果相差超过 1 GPa，按作者标准应剔除。','The two estimates differ by more than 1 GPa. Reject this inclusion following the authors’ criterion.']);
   }
-  return {outputs,warnings,fit:model.fit?.(values)};
+  const estimate={outputs,warnings,fit:model.fit?.(values)};
+  if(model.wall&&!outside(values[0],model.inputRange)) estimate.wall=model.wall.compute(values[0]);
+  return estimate;
 }
