@@ -85,11 +85,19 @@ use the newest verified revision. Different protocols remain separate. For examp
 whereas the [2020 calibration](https://doi.org/10.1029/2020GL090056) uses a 1° threshold and an arithmetic mean.
 Calculators report point estimates in MPa. Check calibration bounds and stress definitions before comparison.
 
-The optical quartz, quartz bulging and feldspar bulging inversions cite Marco A. Lopez-Sanchez’s
-[GrainSizeTools database, 2024.06.06](https://github.com/marcoalopez/GrainSizeTools/blob/2ffcb795edb5be396e2114eee03eee4a839310a2/grain_size_tools/piezometric_database.yaml)
-([ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)). For the quartz perimeter-density method,
-see the [authors’ MTEX script and data](https://doi.org/10.6084/m9.figshare.31252141).
-The CSV contains filtered entries and their measurement protocols. The RIS file contains only their cited works.
+Each entry links its displayed relation or protocol to the evidence used, including the equation,
+table or figure when available. The CSV includes these audit fields. RIS contains distinct cited works.
+The optical quartz calculator inverts Stipp & Tullis before applying the molten salt correction once.
+The high-stress quartz branch now uses the Bishop linear-intercept fit in
+[Speciale et al., Table 1](https://doi.org/10.3929/ethz-b-000523037). The former
+[GrainSizeTools](https://github.com/marcoalopez/GrainSizeTools/blob/2ffcb795edb5be396e2114eee03eee4a839310a2/grain_size_tools/piezometric_database.yaml)
+entry had conflicting regime labels. For the perimeter method, see the
+[authors’ MTEX script and dataset](https://doi.org/10.6084/m9.figshare.31252141).
+
+Some calculators are conversions. Matched-reference density scaling requires an actual density and
+stress pair from comparable conditions. For tourmaline microboudins, paste one row per aspect-ratio
+class with aspect ratio, fractured count and total count. The elastic matrix fit maximizes the grouped
+binomial likelihood in [Matsumura et al., Eqs. 1, 7, 9 and 11](https://doi.org/10.1186/s40623-017-0669-4). Equation 2 converts the fitted parameter to MPa.
 
 ### Flow Law
 

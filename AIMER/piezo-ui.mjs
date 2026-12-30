@@ -1,18 +1,17 @@
-import {catalog, families, minerals, evaluate} from './piezometers.mjs?v=p1';
-import {references} from './piezo-references.mjs?v=p1';
+import {catalog, families, minerals, evaluate} from './piezometers.mjs?v=p2';
+import {references} from './piezo-references.mjs?v=p2';
+import {audit,evidenceTypes} from './piezo-audit.mjs?v=p2';
 import {referenceURL, referenceRIS} from './sources.mjs?v=p1';
 import {escapeText as esc} from './flow-plot.mjs?v=flow3';
 
-const gst = 'https://github.com/marcoalopez/GrainSizeTools/blob/2ffcb795edb5be396e2114eee03eee4a839310a2/grain_size_tools/piezometric_database.yaml';
-const protocol = 'https://doi.org/10.6084/m9.figshare.31252141';
-const all = {family:'', mineral:'', query:'', numeric:false};
+const all = {family:'', mineral:'', query:'', evidence:'', numeric:false};
 const state = {...all, selected:catalog[0].id, inputs:new Map()};
 const cite = id => references[id];
 const count = catalog.filter(entry=>entry.model).length;
 const total = Object.keys(references).length;
 const clean = value => value.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase();
 const index = new Map(catalog.map(e=>[e.id,clean([
-  ...e.name, ...e.note, ...e.output, ...families[e.family], ...e.phases.flatMap(key=>minerals[key]),
+  ...e.name, ...e.note, audit[e.id].location, ...evidenceTypes[audit[e.id].level], ...e.output, ...families[e.family], ...e.phases.flatMap(key=>minerals[key]),
   ...e.refs.flatMap(id=>[cite(id).title, cite(id).author, cite(id).doi, ...cite(id).authors])
 ].join(' '))]));
 
@@ -32,17 +31,32 @@ function limits(model) {
   if(model?.stressRange) ranges.push(model.stressRange.join('–')+' MPa');
   return ranges.join(' · ');
 }
-const status = (e,t) => e.stage?t(...e.stage):e.model?t('可计算','Calculator'):t('文献','Literature');
-const sourceLink = e => e.compiled?gst:e.refs.includes('J26')?protocol:'';
+function status(e,t) {
+  if(e.stage) return t(...e.stage);
+  if(e.model?.requiresReference) return t('参照换算','Reference scaling');
+  if(e.id==='twin-tensor'||e.id==='hr-ebsd') return t('张量换算','Tensor conversion');
+  if(e.id==='taylor') return t('通用模型','General model');
+  if(e.id==='sg-custom') return t('跨矿物估算','Extrapolation');
+  return e.model?t('可计算','Calculator'):t('文献','Literature');
+}
+function trace(entry,tr) {
+  const a=audit[entry.id], ref=cite(a.source);
+  return {level:tr(evidenceTypes[a.level]), author:ref.author, doi:ref.doi,
+    location:[a.location,a.detail&&tr(a.detail)].filter(Boolean).join(' · '),
+    link:a.link||referenceURL(ref)};
+}
 
 export function catalogCSV(entries,t) {
   const tr = pair=>t(...pair);
-  const headers = t(['分类','矿物或材料','方法','类型','估算量','输入及单位','关系式','已收录的标定范围','测量要求与限制','来源','DOI','附加资料'],
-    ['Family','Mineral or material','Method','Type','Quantity','Inputs and units','Relation','Recorded calibration bounds','Protocol and limitations','Sources','DOI','Additional resources']);
-  const rows = entries.map(e=>[tr(families[e.family]), e.phases.map(k=>tr(minerals[k])).join(' / '),tr(e.name),status(e,t),
+  const headers = t(['分类','矿物或材料','方法','类型','估算量','输入及单位','关系式','已收录的标定范围','测量要求与限制','来源','DOI','核对依据','核对文献','核对文献 DOI','位置及说明','核对链接','条目 ID'],
+    ['Family','Mineral or material','Method','Type','Quantity','Inputs and units','Relation','Recorded calibration bounds','Protocol and limitations','Sources','DOI','Evidence','Checked source','Checked DOI','Location and notes','Source link','Entry ID']);
+  const rows = entries.map(e=>{
+    const a=trace(e,tr);
+    return [tr(families[e.family]), e.phases.map(k=>tr(minerals[k])).join(' / '),tr(e.name),status(e,t),
     (e.model?.outputs??[e.output]).map(tr).join(' / '),e.model?.fields.map(f=>label(f,tr)).join(' / '),
     e.model?.formula,limits(e.model),tr(e.note),e.refs.map(k=>cite(k).author).join(' | '),
-    e.refs.map(k=>cite(k).doi).join(' | '),sourceLink(e)]);
+    e.refs.map(k=>cite(k).doi).join(' | '),a.level,a.author,a.doi,a.location,a.link,e.id];
+  });
   return '\uFEFF'+[headers,...rows].map(row=>row.map(v=>'"'+(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
 }
 
@@ -79,12 +93,11 @@ function curve(model, values, tr, t) {
 function methods(t,icon) {
   return `<details class="info" id="methods"><summary>${icon('book',20)}${t('文献范围与计算方法','Scope and calculations')}${icon('down')}</summary>
     <div class="prose">
-      <p>${t('本目录汇集截至 2026 年 12 月检索到的岩石变形与古应力研究，依据 Crossref、OpenAlex、论文、补充材料和参考文献追溯整理。条目包括实验标定、自然样品应用和相关反演方法，仍可能有遗漏。','This catalog covers rock deformation and paleostress studies located through December 2026 using Crossref, OpenAlex, articles, supplements and cited references. It includes experimental calibrations, natural applications and related inversions. Coverage is incomplete.')}</p>
+      <p>${t('本目录汇集截至 2026 年 12 月检索到的岩石变形与古应力研究，通过 Crossref、OpenAlex、OpenAIRE 和 Semantic Scholar 检索，追溯期刊原文、摘要、补充材料及参考文献。条目包括实验标定、自然样品应用和相关反演方法，仍可能有遗漏。','This catalog covers rock deformation and paleostress studies located through December 2026 using Crossref, OpenAlex, OpenAIRE, Semantic Scholar, articles, supplements and cited references. It includes experimental calibrations, natural applications and related inversions. Coverage is incomplete.')}</p>
       <p>${t('同一矿物、测量方案和应力定义下，优先采用可核实的修订标定。保留不同阈值、步长和统计量的分支。会议摘要、预印本单独标注。需要完整数据反演或尚未核实参数与单位的条目仅列文献。','Verified revisions take precedence for the same mineral, protocol and stress measure. Different thresholds, step sizes and statistics have separate entries. Abstracts and preprints are labeled. Methods that require full inversions or still lack verified parameters or units are listed for reference.')}</p>
-      <p>${t('所有数值结果均以 MPa 显示。区分差应力、等效应力、分切应力和包裹体残余压力。曲线只改变第一项输入，其余量固定。坐标范围仅用于绘图。仅对已收录的标定范围提示外推。结果为点估计，使用前请核对原文适用条件和误差。','All numeric results use MPa. Distinguish differential, equivalent and resolved shear stress from inclusion pressure. Curves vary only the first input. Axis limits are for display. Estimates are point values. Extrapolation checks use recorded bounds only. Check conditions and uncertainty in the original study.')}</p>
-      <p>${t('CSV 导出当前筛选条目的公式、条件和来源，RIS 导出去重后的参考文献，可导入 Zotero。部分反算系数引自','CSV includes relations, conditions and sources for filtered entries. RIS exports unique references for Zotero. Selected inverse coefficients are from')}
-      <a href="${gst}" target="_blank" rel="noopener">Marco A. Lopez-Sanchez · GrainSizeTools ↗</a>
-      (<a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>).</p>
+      <p>${t('应力与压力结果均以 MPa 显示。区分差应力、等效应力、分切应力和包裹体残余压力。曲线只改变第一项输入，其余量固定。坐标范围仅用于绘图。仅对已收录的标定范围提示外推。结果为点估计，使用前请核对原文适用条件和误差。','Stresses and pressures use MPa. Distinguish differential, equivalent and resolved shear stress from inclusion pressure. Curves vary only the first input. Axis limits are for display. Estimates are point values. Extrapolation checks use recorded bounds only. Check conditions and uncertainty in the original study.')}</p>
+      <p>${t('核对依据对应页面所列的公式或方法。摘要和转引均标明来源。推导式另列所用关系，参照换算需要同条件的实测值。未取得全文或未核清的内容可能影响适用范围。','The evidence label applies to the displayed relation or method. Abstracts and secondary tables identify the source. Derived relations show their basis. Reference scaling requires matched measurements. Missing full texts or unresolved details may limit applicability.')}</p>
+      <p>${t('CSV 包含筛选条目的公式、条件、文献和核对位置。RIS 导出去重后的文献，可直接导入 Zotero。','CSV exports formulas, conditions, sources and verification locations for the filtered entries. Import the deduplicated RIS bibliography into Zotero.')}</p>
     </div></details>`;
 }
 
@@ -103,6 +116,10 @@ export function mountPiezometers(root,{t,icon,download}) {
         <div class="pz-row"><select id="pz-mineral" aria-label="${t('矿物与材料','Mineral or material')}">
           <option value="">${t('全部矿物与材料','All materials')}</option>
           ${Object.entries(minerals).map(([key,pair])=>`<option value="${key}">${tr(pair)}</option>`).join('')}
+        </select></div>
+        <div class="pz-row"><select id="pz-evidence" aria-label="${t('核对依据','Evidence')}">
+          <option value="">${t('全部核对依据','All evidence')}</option>
+          ${Object.entries(evidenceTypes).map(([key,pair])=>`<option value="${key}">${tr(pair)}</option>`).join('')}
         </select><label><input type="checkbox" id="pz-numeric">${t('仅可计算','Calculators only')}</label></div>
       </div>
       <div class="pz-row pz-count"><span id="pz-total" role="status"></span>
@@ -115,12 +132,15 @@ export function mountPiezometers(root,{t,icon,download}) {
   const buttons=[...root.querySelectorAll('[data-family]')];
   let entries=[];
 
+  const controls=()=>[...detail.querySelectorAll('#pz-fields input, #pz-fields textarea')];
+
   function calculate(entry) {
     const {model}=entry;
-    const values=[...detail.querySelectorAll('input')].map(el=>el.valueAsNumber);
+    const values=controls().map(el=>el.type==='number'?el.valueAsNumber:el.value);
+    $('input-mode').textContent=state.inputs.has(entry.id)?t('已编辑输入','Edited inputs'):t('示例数据','Example inputs');
     const result=evaluate(entry,values);
     if(!result) {
-      const reason=entry.id==='raman'?t('输入三个峰位移，206 峰位移须 ≥ 0。','Enter all three shifts. The 206 shift must be ≥ 0.'):
+      const reason=model.reason?tr(model.reason):entry.id==='raman'?t('输入三个峰位移，206 峰位移须 ≥ 0。','Enter all three shifts. The 206 shift must be ≥ 0.'):
         entry.id==='sedimentary'?t('请填写正数，并确保 0 < ν < 0.5。','Use positive values with 0 < ν < 0.5.'):
         t('请为每项输入有效正数。','Enter a valid positive number for each field.');
       $('numbers').innerHTML=`<p class="pz-warning">${esc(reason)}</p>`;
@@ -130,6 +150,7 @@ export function mountPiezometers(root,{t,icon,download}) {
     const outputs=model.outputs??[entry.output];
     $('numbers').innerHTML=`<div class="pz-values">${outputs.map((pair,i)=>`<div>
       <span>${tr(pair)}</span><strong>${format(result.outputs[i])} <small>MPa</small></strong></div>`).join('')}</div>
+      ${result.fit?`<p class="pz-limits">${t('最大似然估计','Maximum likelihood')}　${result.fit.label} = ${format(result.fit.value,6)}</p>`:''}
       ${result.warnings.map(w=>`<p class="pz-warning">${tr(w)}</p>`).join('')}`;
     $('curve').innerHTML=model.domain?curve(model,values,tr,t):'';
   }
@@ -142,7 +163,7 @@ export function mountPiezometers(root,{t,icon,download}) {
     const {model,id}=entry;
     const inputs=state.inputs.get(id)??model?.fields.map(f=>f.example);
     const bounds=limits(model);
-    const extra=sourceLink(entry);
+    const a=trace(entry,tr);
     detail.innerHTML=`<div class="pz-head">
         <div class="pz-row"><span class="badge">${tr(families[entry.family])}</span>
           <span>${esc(cite(entry.refs[0]).author)}</span></div>
@@ -150,32 +171,37 @@ export function mountPiezometers(root,{t,icon,download}) {
       </div>
       ${model?`<div class="pz-work ${model.domain?'':'pz-multiple'}">
         <div>
-          <div class="pz-row pz-input-head">${t('测量输入','Measurements')}
+          ${model.requiresReference?`<p class="pz-warning">${t('仅作相对换算。示例参照值为模拟数据，须替换为同条件的实测密度和应力。','Relative scaling only. Replace the synthetic reference values with measured density and stress under matching conditions.')}</p>`:''}
+          <div class="pz-row pz-input-head"><span id="pz-input-mode"></span>
             <button id="pz-example">${icon('reset',14)}${t('恢复示例','Reset example')}</button></div>
-          <div id="pz-fields">${model.fields.map((f,i)=>`<label>${tr(f.label)}
-            <span class="input"><input type="number" step="any" required value="${esc(inputs[i])}">${f.unit}</span></label>`).join('')}</div>
+          <div id="pz-fields">${model.fields.map((f,i)=>f.parse?
+            `<label class="pz-table">${label(f,tr)}<textarea rows="${f.rows??4}" required spellcheck="false">${esc(inputs[i])}</textarea></label>`:
+            `<label>${tr(f.label)}<span class="input"><input type="number" step="any" required value="${esc(inputs[i])}">${f.unit}</span></label>`).join('')}</div>
           <div id="pz-numbers" role="status"></div>
         </div><div id="pz-curve"></div>
       </div>
       <div class="pz-formula">${esc(model.formula)}</div>
-      ${bounds?`<p class="pz-limits">${t('标定范围','Calibration range')}　${bounds}</p>`:''}`:
+      <p class="pz-limits">${bounds?t('已录入范围','Recorded bounds')+'　'+bounds:
+        t('未设置完整的数值范围，请核对下方适用条件。','Numerical limits are incomplete. Check the conditions below.')}</p>`:
         `<div class="pz-literature">${icon('book')}<b>${status(entry,t)}</b> · ${tr(entry.output)}</div>`}
+      <div class="pz-check" data-level="${audit[id].level}">
+        <b>${a.level}</b><a href="${esc(a.link)}" target="_blank" rel="noopener">${esc(a.author)} ↗</a>
+        <span>${esc(a.location)}</span>
+      </div>
       <h3>${t('测量方法与适用条件','Protocol and limitations')}</h3>
       <p class="pz-note">${esc(tr(entry.note))}</p>
-      ${extra?`<a class="pz-extra" target="_blank" rel="noopener" href="${extra}">${entry.compiled?
-        t('反算系数来源 · GrainSizeTools','Inverse coefficients · GrainSizeTools'):t('作者数据与 MTEX 脚本','Authors’ data and MTEX script')} ↗</a>`:''}
       <h3>${t('参考文献','References')}</h3>
       ${entry.refs.map(cite).map(b=>`<a class="pz-source" href="${esc(referenceURL(b))}" target="_blank" rel="noopener">
         <b>${esc(b.author)}</b> ${esc(b.title)}
         <span>${b.type==='CONF'?t('会议摘要','Conference abstract')+' · ':b.type==='UNPB'?t('预印本','Preprint')+' · ':''}${esc(b.container)} · ${esc(b.doi)} ↗</span></a>`).join('')}`;
     if(model) {
       $('fields').oninput=()=>{
-        state.inputs.set(id,[...detail.querySelectorAll('input')].map(el=>el.value));
+        state.inputs.set(id,controls().map(el=>el.value));
         calculate(entry);
       };
       $('example').onclick=()=>{
         state.inputs.delete(id);
-        detail.querySelectorAll('input').forEach((el,i)=>el.value=model.fields[i].example);
+        controls().forEach((el,i)=>el.value=model.fields[i].example);
         calculate(entry);
       };
       calculate(entry);
@@ -185,6 +211,7 @@ export function mountPiezometers(root,{t,icon,download}) {
   function render() {
     const words=clean(state.query.trim()).split(/\s+/);
     const matches=catalog.filter(e=>(!state.mineral||e.phases.includes(state.mineral))&&
+      (!state.evidence||audit[e.id].level===state.evidence)&&
       (!state.numeric||e.model)&&words.every(word=>index.get(e.id).includes(word)));
     const group=family=>matches.filter(e=>!family||family===e.family);
     for(const button of buttons) {
@@ -208,12 +235,14 @@ export function mountPiezometers(root,{t,icon,download}) {
   function sync() {
     $('query').value=state.query;
     $('mineral').value=state.mineral;
+    $('evidence').value=state.evidence;
     $('numeric').checked=state.numeric;
     render();
   }
   for(const b of buttons) b.onclick=()=>{state.family=b.dataset.family;render();};
   $('query').oninput=e=>{state.query=e.target.value;render();};
   $('mineral').onchange=e=>{state.mineral=e.target.value;render();};
+  $('evidence').onchange=e=>{state.evidence=e.target.value;render();};
   $('numeric').onchange=e=>{state.numeric=e.target.checked;render();};
   $('clear').onclick=()=>{Object.assign(state,all,{selected:catalog[0].id});sync();};
   list.onclick=event=>{

@@ -28,6 +28,7 @@
 .pz-filters {display:grid;gap:13px;padding:19px 18px 14px;font-size:14px}
 .pz-filters select,.pz-filters input[type=search] {min-width:0;height:39px;margin:0;border:1px solid #d1dfe2;border-radius:8px;padding-left:12px}
 .pz-filters input[type=search] {padding-right:10px;width:100%}
+.pz-filters select {flex:1;width:100%}
 .pz-filters label {white-space:nowrap;display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px}
 .pz-filters input[type=checkbox] {width:15px;height:15px;accent-color:var(--teal);margin:0}
 #pz-clear,#pz-example {color:var(--teal);font-size:13px;gap:5px}
@@ -37,7 +38,7 @@
 .pz-count button:disabled {cursor:default}
 #pz-total {margin-right:auto}
 #pz-list {overflow-y:auto;max-height:535px;position:relative;scrollbar-width:thin;scrollbar-color:#b9ced1 transparent}
-#pz-list button {width:100%;display:block;text-align:left;border-left:4px solid transparent;padding:13px 16px 13px 15px;outline-offset:-3px}
+#pz-list button {width:100%;overflow-wrap:anywhere;display:block;text-align:left;border-left:4px solid transparent;padding:13px 16px 13px 15px;outline-offset:-3px}
 #pz-list button+button {border-top:1px solid #e9eff1}
 #pz-list button:hover {background:#f6fbfa}
 #pz-list [aria-pressed=true] {background:#e8f6f3;color:#00695d;border-left-color:var(--teal)}
@@ -60,7 +61,11 @@
 .pz-values span {font-size:13px;display:block}
 .pz-values strong {font-size:28px;font-weight:650;line-height:1.25;letter-spacing:-.02em}
 .pz-values small {font-size:15px;font-weight:500}
-.pz-multiple #pz-fields {grid-template-columns:repeat(3,minmax(0,1fr))}
+.pz-multiple #pz-fields {grid-template-columns:repeat(auto-fit,minmax(min(100%,168px),1fr));align-items:end}
+#pz-fields .pz-table {grid-column:1/-1}
+#pz-fields textarea {font:15px/1.55 monospace;padding:9px 12px;resize:vertical;border:1px solid #c9dadd;border-radius:8px;width:100%;min-width:0;color:var(--ink)}
+.pz-work .pz-warning:first-child {margin:0 0 12px}
+#pz-detail :focus-visible {outline:2px solid var(--teal);outline-offset:2px}
 .pz-multiple .pz-values strong {font-size:22px}
 .pz-warning {background:#fff4e6;border-left:3px solid #d28537;color:#8f4718;padding:8px 10px;margin-top:10px;font-size:13px}
 .pz-plot {margin:0;color:#435d69;font-size:13px;text-align:center}
@@ -71,8 +76,10 @@
 .pz-limits {font-size:13px;color:var(--soft);margin-top:9px}
 #pz-detail h3 {margin:19px 0 8px;color:var(--ink);font-size:15px;padding-top:16px}
 .pz-note {font-size:15px;line-height:1.8;color:#365261}
-.pz-extra,#piezo-root .prose a {color:var(--teal);text-decoration:underline;text-underline-offset:3px}
-.pz-extra {display:inline-block;margin-top:9px;font-size:14px}
+.pz-check {display:flex;align-items:center;gap:5px 11px;flex-wrap:wrap;margin-top:14px;color:#455e6b;font-size:13px;line-height:1.55}
+.pz-check a {color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+.pz-check b {color:#12665f;background:#e9f6f4;font-size:12px;font-weight:600;padding:3px 8px;border-radius:5px}
+.pz-check:is([data-level=table],[data-level=pending]) b {color:#8f4718;background:#fff4e6}
 .pz-source {display:block;font-size:14px;line-height:1.55;padding:6px 0}
 .pz-source b {font-weight:600;margin-right:5px}
 .pz-source span {display:block;font-size:12px;color:var(--teal);margin-top:2px}

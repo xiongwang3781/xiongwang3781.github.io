@@ -1,3 +1,6 @@
+import {twinPrincipal,nearEnd,elasticTensor,olivineSpacing,olivineDensity,relativeDensity,quartzElastic,diamondModel,rubyModel,
+  diffraction,twinFits,tectonicModel,styloliteKnown,boudinFits,griggsCorrections} from './piezo-inversions.mjs?v=p2';
+
 // Piezometry inputs are in the displayed units. All numeric outputs are MPa.
 export const families = {
   grain: ['再结晶颗粒粒度', 'Recrystallized grain size'],
@@ -14,7 +17,9 @@ export const minerals = {
   fs: ['长石', 'Feldspar'], opx: ['斜方辉石', 'Orthopyroxene'], cpx: ['单斜辉石', 'Clinopyroxene'],
   coe: ['柯石英', 'Coesite'], hal: ['岩盐', 'Halite'], hem: ['赤铁矿', 'Hematite'],
   grt: ['石榴子石', 'Garnet'], zrn: ['锆石', 'Zircon'], gl: ['蓝闪石', 'Glaucophane'],
-  sp: ['尖晶石', 'Spinel'], ruby: ['红宝石', 'Ruby'], rock: ['岩石与通用模型', 'Rocks and general models'], dia: ['金刚石', 'Diamond']
+  tour: ['电气石', 'Tourmaline'], ep: ['绿帘石', 'Epidote'], amp: ['角闪石', 'Amphibole'],
+  sp: ['尖晶石', 'Spinel'], ruby: ['红宝石', 'Ruby'], rock: ['岩石与通用模型', 'Rocks and general models'], dia: ['金刚石', 'Diamond'],
+  ring:['林伍德石','Ringwoodite'], brg:['布里奇曼石','Bridgmanite']
 };
 
 const differential = ['差应力', 'Differential stress'];
@@ -84,27 +89,27 @@ const stylolite = {
 export const catalog = [
   {
     id:'qz-slide', family:'grain', phases:['qz'], name:['石英 · EBSD 滑动分辨率','Quartz · sliding-resolution EBSD'],
-    output:differential, refs:['Cross17','ST03'],
+    output:differential, refs:['Cross17','ST03','Sp22'],
     note:['按晶粒取向展布（GOS）分离再结晶颗粒。粗粒用 1 µm 步长，细粒用 0.2 µm。小于 10 µm 时优先用这组标定。原文给出的对数截距为 4.22 ± 0.51，斜率为 −1.59 ± 0.26。多相岩中需检查应力分配。','Separate recrystallized grains by grain orientation spread (GOS). Use 1 µm steps for coarse and 0.2 µm for fine grains. Preferred below 10 µm. The reported log intercept is 4.22 ± 0.51 and the slope is −1.59 ± 0.26. Check stress partitioning in mixed rocks.'],
-    model:scalar(grainInput(),[1,100],'D = 10⁴·²² σ⁻¹·⁵⁹', d => (10**4.22/d)**(1/1.59))
+    model:scalar(grainInput(),[1,100],'D = 10⁴·²² σ⁻¹·⁵⁹', d => (10**4.22/d)**(1/1.59),{inputRange:[4,26],stressRange:[34,189]})
   },
   {
     id:'qz-fixed', family:'grain', phases:['qz'], name:['石英 · EBSD 固定 1 µm','Quartz · fixed 1 µm EBSD'],
-    output:differential, refs:['Cross17','ST03'],
+    output:differential, refs:['Cross17','ST03','Sp22'],
     note:['GOS 分离再结晶颗粒，全图步长 1 µm。对数截距 3.91 ± 0.41，斜率 −1.41 ± 0.21。细粒端容易漏检，粒度低于 10 µm 时请复测更高分辨率。','GOS-separated recrystallized grains on a fixed 1 µm grid. Log intercept 3.91 ± 0.41, slope −1.41 ± 0.21. Recheck diameters below 10 µm with higher-resolution maps.'],
-    model:scalar(grainInput(),[2,100],'D = 10³·⁹¹ σ⁻¹·⁴¹', d => (10**3.91/d)**(1/1.41))
+    model:scalar(grainInput(),[2,100],'D = 10³·⁹¹ σ⁻¹·⁴¹', d => (10**3.91/d)**(1/1.41),{inputRange:[5,61],stressRange:[34,189]})
   },
   {
     id:'qz-optical', family:'grain', phases:['qz'], name:['石英 · 光学显微镜','Quartz · optical microscopy'],
-    output:differential, refs:['HK10','ST03','St06','GP93'],compiled:true,
-    note:['Black Hills 石英岩，变形区 2–3，800–1100 °C、1.5 GPa。用 GrainSizeTools 汇编的 HK10 装置校正反算系数。原始粒径范围 3.2–46 µm。切勿重复校正。','Black Hills quartzite, regimes 2–3 at 800–1100 °C and 1.5 GPa. GrainSizeTools inversion with the HK10 apparatus correction. Original diameters span 3.2–46 µm. Apply the correction only once.'],
-    model:scalar(grainInput(),[3.2,46],'σ ≈ 490.3 D⁻⁰·⁷⁹', d => 490.3*d**(-0.79),{inputRange:[3.2,46]})
+    output:differential, refs:['ST03','HK10','St06','GP93'],
+    note:['Black Hills 石英岩，变形区 2–3，800–1100 °C、1.5 GPa。先反算原始熔盐装置读数，再乘 HK10 系数 0.73（校正误差约 ±10 MPa）。不可重复校正。','Black Hills quartzite, regimes 2–3, 800–1100 °C at 1.5 GPa. Invert the original molten-salt fit, then apply the HK10 factor of 0.73 (correction error about ±10 MPa) once.'],
+    model:scalar(grainInput(),[3.2,46],'D = 10³·⁵⁶ σᴹˢᶜ⁻¹·²⁶   ·   σ = 0.73 σᴹˢᶜ',d=>0.73*(10**3.56/d)**(1/1.26),{inputRange:[3.2,46]})
   },
   {
-    id:'qz-blg',family:'grain',phases:['qz'],name:['石英 · 晶界膨凸','Quartz · bulging'],
-    output:differential,refs:['HK10','ST03','St10'],compiled:true,
-    note:['限于变形区 1 的晶界膨凸（BLG）。按 GrainSizeTools 的 Holyoke_BLG 分支估算。使用前核对变形机制、粒度统计和装置校正。','Restricted to regime 1 bulging (BLG). Estimate from the Holyoke_BLG branch of GrainSizeTools. Check the mechanism, size statistic and apparatus correction before applying.'],
-    model:scalar(grainInput(rms,3),[1,8],'σ ≈ 883.9 D⁻¹·⁸⁵', d => 883.9*d**(-1.85))
+    id:'qz-blg',family:'grain',phases:['qz'],name:['石英 · 高应力晶界膨凸','Quartz · high-stress bulging'],
+    output:['原 NaCl 装置差应力','Original NaCl assembly differential stress'],refs:['Sp22','ST03','HK10','St10','Kid16'],
+    note:['Bishop（1996）未出版学位论文，按 Speciale 等表 1 转引。输入线截距，限 1.5 GPa、700–850 °C 高应力端。保留原装置尺度，未套用 HK10。原始测量记录与装置修正仍需复核。','Bishop (1996), unpublished thesis, as tabulated by Speciale et al. Use linear intercepts at 1.5 GPa and 700–850 °C. Original assembly scale without HK10. Primary measurements and apparatus corrections still need checking.'],
+    model:scalar(grainInput(['平均线截距 d','Mean linear intercept d'],1.6),[1,2],'d = 10¹·⁸⁹ σ⁻⁰·⁶¹',d=>(10**1.89/d)**(1/.61),{inputRange:[1,2],stressRange:[350,1050]})
   },
   {
     id:'qz-harmonic', family:'grain', phases:['qz'], name:['石英 · 全颗粒调和平均径','Quartz · all-grain harmonic diameter'],
@@ -120,20 +125,33 @@ export const catalog = [
   },
   {
     id:'olivine', family:'grain', phases:['ol'], name:['橄榄石 · 纯橄岩','Olivine · dunite'],
-    output:differential, refs:['Wal93','JK01','Ross80'],
-    note:['天然纯橄岩等实验的综合关系。输入已按 1.5 倍平均线截距校正的粒径，勿重复校正。1100–1650 °C。富水条件另见 Jung 与 Karato。','Combined experiments including natural dunites at 1100–1650 °C. Enter the corrected diameter (1.5 times the mean intercept) once. See Jung & Karato for water effects.'],
-    model:scalar(grainInput(['校正粒径 D','Corrected diameter D'],40),[7,170],'D = 1.5 × 10⁴ σ⁻¹·³³',d => (15000/d)**(1/1.33),{stressRange:[30,300]})
+    output:differential, refs:['Wal93','Sp22','Spec20','JK01','Ross80','Ka80'],
+    note:['采用 Speciale 等表 1 的对数系数。输入已校正的粒径。按该文复算时，中间轴几何平均径乘 1.75，仅做一次。汇总拟合包含 Karato 等的低压结果。1100–1650 °C。超过约 800 ppm H/Si 的橄榄石可能明显偏粗。','Use the corrected diameter. To reproduce Speciale et al., Table 1 and §3, multiply the geometric mean intermediate axis by 1.75 once. Pooled fit includes Karato et al. at atmospheric pressure. 1100–1650 °C. Olivine above ~800 ppm H/Si may coarsen substantially.'],
+    model:scalar(grainInput(['已校正粒径 D','Corrected diameter D'],40),[7,170],'D = 10⁴·¹⁸ σ⁻¹·³³',d=>(10**4.18/d)**(1/1.33),{stressRange:[30,300]})
   },
   {
-    id:'pairs',family:'grain',phases:['fs','opx','qz','ol'],name:['天然糜棱岩 · 长石与斜方辉石','Mylonites · feldspar and orthopyroxene'],
-    output:differential,refs:['Sp22','PT99','BS14'],
-    note:['Speciale 等以石英–长石和橄榄石–斜方辉石矿物对约束长石和斜方辉石应力计。先检查两相再结晶是否同期、相间应力是否可比。','Speciale et al. used quartz–feldspar and olivine–orthopyroxene pairs to constrain feldspar and orthopyroxene calibrations. Assess whether both phases recrystallized together under comparable stresses.']
+    id:'ol-ross',family:'grain',phases:['ol'],name:['干橄榄石 · Mt. Burnet 纯橄岩','Dry olivine · Mt. Burnet dunite'],
+    output:differential,refs:['Ross80','Wal93'],
+    note:['仅用于复现原文干样稳态实验。1 GPa、1000–1300 °C，10⁻⁸–10⁻⁴ s⁻¹。原文以 kbar 标定，湿样另有温度效应。常规综合估算优先使用 van der Wal。','Dry steady-state experiments at 1 GPa, 1000–1300 °C and 10⁻⁸–10⁻⁴ s⁻¹. Original kbar scale. Wet samples show a temperature effect. Prefer van der Wal for the pooled calibration.'],
+    model:scalar(grainInput(['再结晶粒径 D','Recrystallized diameter D'],70),[8,330],'D = 137 (σ/100)⁻¹·²⁷',d=>100*(137/d)**(1/1.27),{stressRange:[50,1000]})
   },
   {
-    id:'feldspar',family:'grain',phases:['fs'],name:['长石 · 晶界膨凸','Feldspar · bulging'],
-    output:differential,refs:['PT99','Lo15'],compiled:true,
-    note:['Post 与 Tullis 长石集合体的 BLG 分支。输入二维等效圆直径中位数。采用 GrainSizeTools 汇编的反算系数，谨慎用于反应或破裂产生的细粒。','BLG branch for feldspar aggregates. Use the median 2D equivalent circle diameter. Inverse coefficients from GrainSizeTools. Check for reaction products and fragmentation.'],
-    model:scalar(grainInput(['中位径 D₅₀','Median diameter D₅₀'],5),[1,30],'σ ≈ 433.4 D₅₀⁻¹·⁵²',d=>433.4*d**(-1.52))
+    id:'fs-combined',family:'grain',phases:['fs'],name:['长石 · 天然与实验联合拟合','Feldspar · combined fit'],
+    output:differential,refs:['Sp22','PT99'],
+    note:['式 4 合并 8 个天然样品及钠长石实验。天然样品按二维中间轴均方根计，不做几何校正。对数截距 2.59 ± 0.37，p = 1.01 ± 0.19。范围为表 1、2 两组数据的外包范围。','Equation 4 pools eight natural samples and albite experiments. For natural grains use uncorrected RMS intermediate axes. Log intercept 2.59 ± 0.37, p = 1.01 ± 0.19. Bounds enclose both datasets in Tables 1–2.'],
+    model:scalar(grainInput(['中间轴均方根 d','RMS intermediate axis d'],8),[1,27],'d = 10²·⁵⁹ σ⁻¹·⁰¹',d=>(10**2.59/d)**(1/1.01),{inputRange:[1,26.9],stressRange:[22,480]})
+  },
+  {
+    id:'pairs',family:'grain',phases:['fs','qz'],name:['长石 · 天然石英–长石对','Feldspar · natural quartz–feldspar pairs'],
+    output:differential,refs:['Sp22','ST03'],
+    note:['式 2，8 个天然样品，约 400–550 °C。中间轴取长短轴平均值，再取均方根。要求两相近似等应力，排除混相钉扎、后期长大。沿用论文石英应力尺度。对数截距 3.30 ± 0.69，p = 1.47 ± 0.43。','Equation 2, eight natural samples at ~400–550 °C. Take the RMS of (long + short)/2. Requires comparable phase stresses. Exclude pinning and later growth. Retains the paper’s quartz stress scale. Log intercept 3.30 ± 0.69, p = 1.47 ± 0.43.'],
+    model:scalar(grainInput(['长石中间轴均方根 d','RMS feldspar intermediate axis d']),[3.4,26.9],'d = 10³·³⁰ σ⁻¹·⁴⁷',d=>(10**3.30/d)**(1/1.47),{inputRange:[3.4,26.9],stressRange:[22,85]})
+  },
+  {
+    id:'feldspar',family:'grain',phases:['fs'],name:['钠长石 · 晶界膨凸','Albitic feldspar · bulging'],
+    output:differential,refs:['PT99','Sp22','Lo15'],
+    note:['采用原文摘要的几何平均粒径。900 °C、1.5 GPa 下低温晶界迁移再结晶，SEM 抛光腐蚀面。系数 55 ± 5，p = 0.66 ± 0.07。范围见 Speciale 等表 1。','Use the geometric mean specified in the original abstract. SEM on polished etched surfaces, low-temperature migration recrystallization at 900 °C and 1.5 GPa. Coefficient 55 ± 5, p = 0.66 ± 0.07. Bounds from Speciale et al., Table 1.'],
+    model:scalar(grainInput(['几何平均粒径 d','Geometric mean diameter d'],1.5),[1,2.5],'d = 55 σ⁻⁰·⁶⁶',d=>(55/d)**(1/0.66),{inputRange:[1,2.5],stressRange:[130,480]})
   },
   {
     id:'feldspar-new',family:'grain',phases:['fs'],name:['花岗岩 · 长石古应力','Granite · feldspar paleostress'],
@@ -141,28 +159,57 @@ export const catalog = [
     note:['Platt（2023）报告了用于花岗岩流变和地壳强度估算的新长石应力计。会议记录未提供可核实的完整系数和粒度定义，待进一步核对。','Platt (2023) reported new feldspar paleopiezometry for granite rheology and crustal strength. The conference record lacks verified fit coefficients and a complete size definition.']
   },
   {
-    id:'opx',family:'grain',phases:['opx'],name:['斜方辉石 · 再结晶粒径','Orthopyroxene · recrystallized grains'],
-    output:differential,refs:['BS14'],
-    note:['实验粒度约束斜方辉石位错蠕变和扩散蠕变的转换。使用原文的粒径与应力关系，避免把机制图上的场边界本身当作标定。','Experimental grain sizes constrain the transition between dislocation and diffusion creep. Use the paper’s grain-size fit separately from its mechanism boundary.']
+    id:'opx-combined',family:'grain',phases:['opx'],name:['斜方辉石 · 天然与实验联合拟合','Orthopyroxene · combined fit'],
+    output:differential,refs:['Sp22','Lin14','BS14'],
+    note:['式 5，天然样品与 Linckens 等三组实验联合拟合。将中间轴几何平均值乘 1.75 后输入。对数截距 3.80 ± 0.90，p = 1.28 ± 0.45。表中整套实验并非都用于拟合，避免向极端粒径外推。','Equation 5 combines natural samples with three Linckens experiments. Enter 1.75 times the geometric mean intermediate axis. Log intercept 3.80 ± 0.90, p = 1.28 ± 0.45. Only a subset of the experiments was used. Avoid extreme grain sizes.'],
+    model:scalar(grainInput(['校正粒径 d','Corrected diameter d'],25),[3,115],'d = 10³·⁸⁰ σ⁻¹·²⁸',d=>(10**3.80/d)**(1/1.28))
+  },
+  {
+    id:'opx-pairs',family:'grain',phases:['opx','ol'],name:['斜方辉石 · 天然橄榄石–斜方辉石对','Orthopyroxene · natural olivine–Opx pairs'],
+    output:differential,refs:['Sp22','Wal93'],
+    note:['式 3，7 个天然样品，有温度记录者约 600–800 °C。假设两相应力可比，输入中间轴几何平均值 × 1.75。对数截距 5.01 ± 0.89，p = 1.96 ± 0.49。','Equation 3, seven natural samples (~600–800 °C where known). Assumes comparable phase stresses. Enter 1.75 times the geometric mean intermediate axis. Log intercept 5.01 ± 0.89, p = 1.96 ± 0.49.'],
+    model:scalar(grainInput(['斜方辉石校正粒径 d','Corrected Opx diameter d'],25),[5.6,115],'d = 10⁵·⁰¹ σ⁻¹·⁹⁶',d=>(10**5.01/d)**(1/1.96),{inputRange:[5.6,115],stressRange:[31,157]})
+  },
+  {
+    id:'opx',family:'grain',phases:['opx'],name:['斜方辉石 · Linckens 线截距','Orthopyroxene · Linckens intercepts'],
+    output:differential,refs:['Lin14','Sp22','BS14'],
+    note:['按 Speciale 等表 1 转录 Linckens 拟合，含捕虏体资料。实验为 1 GPa、1127–1277 °C，线截距粒径按原研究的 1.5 系数校正。与式 5 的 1.75 校正有别。','Linckens fit including xenolith data as summarized by Speciale et al., §2.4 and Table 1. For experiments at 1 GPa and 1127–1277 °C use the original 1.5-corrected intercept size. Equation 5 uses a different correction of 1.75.'],
+    model:scalar(grainInput(['已校正截距粒径 d','Corrected intercept diameter d'],8),[3,54],'d = 10²·⁶⁵ σ⁻⁰·⁷⁶',d=>(10**2.65/d)**(1/0.76),{inputRange:[3,54],stressRange:[100,500]})
   },
   {
     id:'halite-grain',family:'grain',phases:['hal'],name:['湿岩盐 · 动态再结晶','Wet halite · dynamic recrystallization'],
     output:differential,refs:['TH05','Ba23'],
-    note:['湿合成多晶盐，需约束温度、应变与重结晶粒群。溶解沉淀或第二相控制的基质粒度可高估应力。','Wet synthetic polycrystals. Constrain temperature, strain and recrystallized population. Solution transfer and second-phase pinning can bias matrix-based stresses high.']
+    note:['湿合成多晶盐，水含量 >10 ppm（质量），围压 50 MPa，75–240 °C，7–22 MPa。稳态粒径受温度影响。溶解沉淀或第二相控制的基质粒度可高估应力。','Wet synthetic aggregates, >10 ppm by weight, 50 MPa confinement, 75–240 °C, 7–22 MPa. Steady grain size is temperature sensitive. Solution transfer and second-phase pinning can bias matrix-based stresses high.']
   },
   {
     id:'hematite',family:'grain',phases:['hem'],name:['赤铁矿 · 高温扭转','Hematite · high-temperature torsion'],
-    output:['流动应力','Flow stress'],refs:['Si11'],
-    note:['高温扭转实验标定。对照原文重结晶颗粒定义、局部扭转应变和应力换算。','High-temperature torsion experiments. Match the grain definition, local torsional strain and stress conversion to the study.']
+    output:equivalent,refs:['Si11'],
+    note:['高温扭转，限完全再结晶样品。可查摘要显示 D = 1055 σ¹·⁰³，指数符号与文中粒径随等效应力增大而减小的趋势冲突。需复核原图及单位。','Fully recrystallized samples in high-temperature torsion. The indexed abstract displays D = 1055 σ¹·⁰³, inconsistent with the reported decrease in size with equivalent stress. Check the original figure and units.']
   },
   {
     id:'grain-theory',family:'grain',phases:['qz','ol','cal'],name:['温度与亚晶旋转模型','Temperature and subgrain rotation'],
     output:theory,refs:['Pl23','Sh08','Tw77','So20'],
     note:['从亚晶形成、旋转与晶粒长大分析粒度和应力。先选适合矿物和再结晶机制的参数，检查变形中冷却及后期长大。','Process models connect subgrain formation, rotation and growth. Match the mineral and recrystallization mechanism and assess cooling and post-deformation growth.']
   },
+  ...[true,false].map(dry=>({
+    id:dry?'sg-dry':'sg-wet',family:'subgrain',phases:['ol'],
+    name:dry?['干橄榄石 · 亚颗粒峰值应力','Dry olivine · subgrain peak stress']:['湿橄榄石 · 亚颗粒峰值应力','Wet olivine · subgrain peak stress'],
+    output:['峰值差应力','Peak differential stress'],refs:['Ross80','G20'],
+    note:['Mt. Burnet 纯橄岩，围压 1 GPa，1000–1300 °C。原文应力为 kbar。降应力时亚颗粒未随之长大，可能只保留峰值。勿套用 EBSD 1° 截距。','Mt. Burnet dunite, 1 GPa confinement and 1000–1300 °C. Original kbar scale. Subgrains did not coarsen on unloading and may retain only peak stress. Separate from 1° EBSD intercepts.'],
+    model:scalar(grainInput(['亚颗粒粒径 d','Subgrain size d'],dry?28:15),[3,46],
+      dry?'d = 28 (σ/100)⁻⁰·⁶²':'d = 15 (σ/100)⁻⁰·⁶⁹',d=>100*((dry?28:15)/d)**(1/(dry?0.62:0.69)),{stressRange:[50,1000]})
+  })),
   subgrain('sg-quartz','qz',['石英 · EBSD 1°','Quartz · EBSD 1°'],42,0.51,18,[20,240]),
   subgrain('sg-fo90','ol',['橄榄石 Fo90 · EBSD 1°','Olivine Fo90 · EBSD 1°'],77.8,0.5,9,[60,420]),
   subgrain('sg-fo50','ol',['橄榄石 Fo50 · EBSD 1°','Olivine Fo50 · EBSD 1°'],62.6,0.5,9,[60,420]),
+  {
+    id:'sg-custom',family:'subgrain',phases:['rock','fs','opx','qz','ol'],name:['多矿物 · 自定义弹性参数','Other phases · custom material properties'],
+    output:equivalent,refs:['G20','God23','Os24'],
+    note:['Goddard 等式 1。EBSD 以 1° 为界，含晶界，二维算术平均截距。示例取石英参数。更换矿物须提供对应剪切模量和主滑移系柏氏矢量，确认有足够亚晶界。原标定仅使用石英和橄榄石。','Goddard et al., Eq. 1. Use 2D arithmetic mean intercepts including grain boundaries with a 1° EBSD threshold. Example uses quartz. Supply phase-specific modulus and active Burgers vector. Verify adequate subgrain walls. Only quartz and olivine entered the calibration.'],
+    model:{fields:[spacing,field(['剪切模量 μ','Shear modulus μ'],'GPa',42),field(['柏氏矢量 b','Burgers vector b'],'nm',.51)],
+      formula:'λ/b = 10⁰·⁶ (σₑ/μ)⁻¹·²',calculate:(length,mu,b)=>1000*mu*(10**.6*b/(1000*length))**(1/1.2),
+      warn:()=>['跨矿物使用属于外推。石英与橄榄石请优先使用对应条目检查范围。','Using other minerals is an extrapolation. Use the quartz and olivine entries to check their bounds.']}
+  },
   {
     id:'sg-halite',family:'subgrain',phases:['hal'],name:['岩盐 · 亚晶等效圆直径','Halite · subgrain diameter'],
     output:differential,refs:['Ba23','SU05','C93'],
@@ -189,6 +236,7 @@ export const catalog = [
     output:theory,refs:['PD17','V07'],
     note:['图 6a 联合亚晶与新晶粒的斜率不确定性大。核部、边部亚晶要分别检验，避免直接套用再结晶颗粒公式。','Figure 6a pools subgrains and new grains with a poorly constrained slope. Assess core and mantle subgrains separately before interpreting sizes.']
   },
+  olivineSpacing,
   {
     id:'sg-classic',family:'subgrain',phases:['ol','qz'],name:['光学与 TEM 亚晶间距','Optical and TEM wall spacing'],
     output:theory,refs:['Tw86','Ross80','Ka80','Mer77'],
@@ -197,7 +245,7 @@ export const catalog = [
   {
     id:'rho-calcite',family:'density',phases:['cal'],name:['方解石单晶 · TEM','Calcite single crystals · TEM'],
     output:['稳态流动应力','Steady flow stress'],refs:['DB96'],
-    note:['550–800 °C 单轴压缩，TEM 测量稳态位错密度。多晶低于 40 MPa 时晶界附近的几何必需位错可造成明显偏离。','Uniaxial single-crystal tests at 550–800 °C with steady-state TEM densities. Polycrystals may deviate below 40 MPa due to geometrically necessary dislocations near boundaries.'],
+    note:['550–800 °C、3 × 10⁻⁸–3 × 10⁻⁴ s⁻¹ 单轴压缩，TEM 测量稳态位错密度。多晶低于 40 MPa 时晶界附近的几何必需位错可造成明显偏离。','Uniaxial single-crystal tests at 550–800 °C, 3 × 10⁻⁸–3 × 10⁻⁴ s⁻¹ with steady-state TEM densities. Polycrystals may deviate below 40 MPa due to geometrically necessary dislocations near boundaries.'],
     model:scalar(density,[1e11,1e14],'σ = 10⁻⁶·²¹ ρ⁰·⁶²',rho=>10**(-6.21)*rho**0.62)
   },
   {
@@ -210,29 +258,36 @@ export const catalog = [
     output:['流动应力','Flow stress'],refs:['Ch80','Tw86','KW80'],
     note:['石英糜棱岩的位错密度与再结晶粒度可能记录不同阶段。对比两者时，核对位错回复、后期变形和亚晶壁是否纳入统计。','Dislocation density and recrystallized grain size in quartz mylonites may record different stages. Check recovery, later deformation and whether the count includes wall dislocations.']
   },
+  olivineDensity,
   {
-    id:'rho-ol',family:'density',phases:['ol'],name:['橄榄石 · 自由位错密度','Olivine · free dislocations'],
-    output:['流动应力','Flow stress'],refs:['Bai92','KW80','Tw86'],
-    note:['区分自由位错与亚晶壁位错，按晶体方位、滑移系和成像条件选择关系。检查变形后的高温回复。','Distinguish free dislocations from wall dislocations. Match crystal orientation, slip systems and imaging protocol. Check post-deformation recovery.']
+    id:'rho-ol',family:'density',phases:['ol'],name:['橄榄石 · 参照样品换算','Olivine · matched-reference scaling'],
+    output:differential,refs:['Bai92','KW80','Tw86'],model:relativeDensity(true),
+    note:['可查摘要只报告比例指数。须提供同一晶向、氧逸度、缓冲体系和温度的实测参照密度与应力。San Carlos 单晶带载淬火，氧化装饰法。三组实验合计约 1300–1500 °C，单组范围更窄。','The abstract supplies a proportionality exponent only. Supply a measured reference at matching orientation, oxygen fugacity, buffer and temperature. Oxidation-decorated San Carlos single crystals quenched under load. Three groups span ~1300–1500 °C, individually narrower.']
   },
   {
-    id:'rho-halite',family:'density',phases:['hal'],name:['岩盐 · 位错密度','Halite · dislocation density'],
-    output:['流动应力','Flow stress'],refs:['Be88'],
-    note:['天然与合成 NaCl 的密度–应力关系。核对样品纯度、测量方式与回复历史。','Natural and synthetic NaCl. Select the experimental series by purity, counting method and recovery history.']
+    id:'rho-halite',family:'density',phases:['hal'],name:['岩盐 · 参照样品换算','Halite · matched-reference scaling'],
+    output:differential,refs:['Be88'],model:relativeDensity(false),
+    note:['原文指数约 1.3，需同条件参照样品的实测密度与应力。20–600 °C，天然或合成 NaCl 单晶，SEM 统计腐蚀解理面上的平均位错密度，避免只计刃型或螺型。','Exponent ≈1.3. Supply measured density and stress for a matched reference. Natural or synthetic NaCl single crystals at 20–600 °C. Use mean density on SEM images of etched cleavage surfaces, including both edge and screw dislocations.']
   },
   {
-    id:'taylor',family:'density',phases:['rock'],name:['Taylor 位错强化关系','Taylor hardening relation'],
-    output:['滑移系剪应力增量','Resolved shear stress increment'],refs:['Tay34','Tw86'],
-    note:['需要总位错密度和材料特定的相互作用系数。示例参数仅供演示。换算为宏观差应力需另行约束晶向和滑移系。','Use total dislocation density and a material-specific interaction factor. Example parameters are illustrative. Conversion to differential stress requires independent orientation and slip-system constraints.'],
-    model:{fields:[field(['位错密度 ρ','Dislocation density ρ'],'m⁻²',1e12),field(['剪切模量 G','Shear modulus G'],'GPa',70),
+    id:'taylor',family:'density',phases:['rock'],name:['Taylor 林位错强化关系','Taylor forest hardening'],
+    output:['滑移系分切应力','Resolved shear stress'],refs:['Kim24','Tay34','Tw86'],
+    note:['按 Kim 等图 3 及方法部分的林位错形式。输入穿过活跃滑移面的位错密度和材料特定的相互作用系数。晚期加工硬化模型，示例仅供演示。原研究对象为胶体晶体，岩石应用需独立约束 α、滑移系和晶向。','Forest-hardening form in Kim et al., Fig. 3 and Methods. Use density piercing active slip planes and a material-specific interaction factor. Late-stage hardening in colloidal crystals. Example values only. Rocks require independent constraints on α, slip systems and orientation.'],
+    model:{fields:[field(['林位错密度 ρf','Forest dislocation density ρf'],'m⁻²',1e12),field(['剪切模量 G','Shear modulus G'],'GPa',70),
       field(['柏氏矢量 b','Burgers vector b'],'nm',0.5),field(['相互作用系数 α','Interaction factor α'],'',0.3)],
-      domain:[1e10,1e15],formula:'Δτ = α G b √ρ',calculate:(rho,g,b,alpha)=>alpha*g*b*Math.sqrt(rho)/1e6}
+      domain:[1e10,1e15],formula:'τ = α G b √ρf',calculate:(rho,g,b,alpha)=>alpha*g*b*Math.sqrt(rho)/1e6}
+  },
+  {
+    id:'rho-mantle',family:'density',phases:['ring','brg'],name:['林伍德石与布里奇曼石 · 同载对照','Ringwoodite and bridgmanite · matched loading'],
+    output:['同载位错密度对照','Density comparison under matched loading'],refs:['Fei17'],
+    note:['约 23.3 GPa、2000 K 后继续加压 0.1 GPa。在同载假设下，TEM 所测林伍德石和布里奇曼石的位错密度分别为 2.65 和 1.83 µm⁻²。压机增压量不能当作样品差应力。没有独立的绝对应力标定。','At ~23.3 GPa and 2000 K, a further 0.1 GPa was applied. Under presumed equal loading, TEM densities were 2.65 and 1.83 µm⁻² in ringwoodite and bridgmanite. The pressure increment cannot provide differential stress. No absolute calibration.']
   },
   {
     id:'gnd',family:'density',phases:['qz','ol'],name:['HR-EBSD · 几何必需位错','HR-EBSD · GND density'],
     output:['局部应力非均匀性','Local stress heterogeneity'],refs:['Wi26','Wa19','Wa17','Wa16'],
-    note:['由取向梯度约束 GND 密度下限。步长、图样质量和可用滑移系都会影响反演。GND 只覆盖总位错的一部分。','Orientation gradients constrain a lower bound on GND density. Step size, pattern quality and slip systems matter. GNDs account for only part of the total density.']
+    note:['由取向梯度约束 GND 密度下限。步长、图样质量和可用滑移系都会影响反演。GND 只覆盖总位错的一部分。作者预印本式 1 为总密度估计，按所列参数和斜率 0.17 GPa² 复算约 1.96 × 10¹⁵ m⁻²，和表 1 的 6.1 × 10¹⁵ m⁻² 不符。','Orientation gradients constrain a lower bound on GND density. Step size, pattern quality and slip systems matter. GNDs account for only part of the total density. For total density, the preprint’s Eq. 1 at slope 0.17 GPa² gives ~1.96 × 10¹⁵ m⁻² with the stated constants, inconsistent with Table 1 (6.1 × 10¹⁵ m⁻²).']
   },
+  ...quartzElastic,
   {
     id:'raman',family:'elastic',phases:['qz','grt'],name:['石英包裹体 · 三峰拉曼','Quartz inclusions · three-band Raman'],
     output:residual,refs:['RZ23','Re18'],
@@ -244,16 +299,17 @@ export const catalog = [
     }
   },
   {
-    id:'radial-xrd',family:'elastic',phases:['rock'],name:['径向 X 射线衍射 · 晶格应变','Radial XRD · lattice strain'],
+    id:'radial-xrd',family:'elastic',phases:['rock'],name:['径向衍射 · 多峰平均','Radial XRD · reflection average'],
     output:['轴向差应力','Axial stress difference'],refs:['Sin14','Sin09','Sin98'],
-    note:['轴对称、小应变下，Q 为 d/dₚ 对 1−3cos²ψ 的无量纲斜率。用对应反射的有效衍射剪切模量。织构与弹性各向异性影响模量。','Axisymmetric small-strain limit. Q is the dimensionless slope of d/dₚ against 1−3cos²ψ. Use the effective diffraction shear modulus for that reflection. Texture and anisotropy affect it.'],
-    model:{fields:[field(['衍射斜率 Q','Diffraction slope Q'],'',0.001),field(['衍射剪切模量 G','Diffraction shear modulus G'],'GPa',50)],
-      formula:'t = 6 G Q',calculate:(q,g)=>6000*q*g,domain:[1e-5,0.005]}
+    note:['式 6，轴对称压缩。逐峰拟合 d/dₚ 对 1−3cos²ψ 的斜率，再取平均。使用该压力下的集合体剪切模量，假设各向异性修正 f ≈ 1。若只有一个反射，改用单晶面法。','Equation 6 for axial compression. Average the per-reflection slopes of d/dₚ against 1−3cos²ψ. Use aggregate shear modulus at pressure. Assumes f ≈ 1. For a single reflection use the individual-reflection method.'],
+    model:{fields:[field(['多峰平均斜率 ⟨Q⟩','Mean slope ⟨Q⟩'],'',0.001),field(['集合体剪切模量 G','Aggregate shear modulus G'],'GPa',50)],
+      formula:'t = 6 G ⟨Q⟩   (GPa)',calculate:(q,g)=>6000*q*g,domain:[1e-5,0.005]}
   },
+  ...diffraction,
   {
     id:'hr-ebsd',family:'elastic',phases:['ol','qz','cpx','rock'],name:['HR-EBSD · 弹性畸变','HR-EBSD · elastic distortion'],
-    output:['相对残余应力场','Relative residual stress field'],refs:['Wi26','Wa17','V24'],
-    note:['用参考花样的互相关求弹性应变，再用旋转后的弹性刚度和自由表面条件求应力。需明确参考点应力。应用实例包括下地壳断层中的透辉石。','Cross-correlate against a reference pattern and apply rotated elastic stiffness and surface boundary conditions. Specify reference stress. Applications include diopside in lower-crustal faults.']
+    output:['相对残余应力场','Relative residual stress field'],refs:['Wi26','Wa17','V24','Go25'],model:elasticTensor,
+    note:['仅进行应变到应力的换算。先用参考花样和自由表面条件恢复完整的相对弹性应变。输入无量纲张量应变（拉伸为正，剪切项无需自行乘 2）。刚度矩阵须与应变同坐标系，顺序 11、22、33、23、13、12。示例用 Gonzalez 等表 S3 的石英晶体刚度，其他矿物或取向请替换。输出为相对参考点的应力变化。','Strain-to-stress conversion only. Recover full relative elastic strain first using reference patterns and the free surface condition. Use dimensionless tensor strains, tension positive, without doubling shear terms. Match stiffness and strain frames. Voigt order 11, 22, 33, 23, 13, 12. Replace the example quartz crystal stiffness (Gonzalez et al., Table S3) for other orientations or minerals. Outputs are stress changes from the reference.']
   },
   {
     id:'quig',family:'elastic',phases:['qz','grt'],name:['石榴子石包石英 · QuiG','Quartz in garnet · QuiG'],
@@ -278,12 +334,22 @@ export const catalog = [
   {
     id:'spinel-olivine',family:'elastic',phases:['sp','ol'],name:['橄榄石包尖晶石 · 地幔捕虏体','Spinel in olivine · mantle xenoliths'],
     output:pressure,refs:['Ha22','Ha22a'],
-    note:['用尖晶石状态方程、残余压力、捕获温度及橄榄石弹性参数约束捕获条件。需按成分修正端元性质，检查裂隙与界面松弛。','Combine the spinel equation of state, residual pressure, entrapment temperature and olivine elasticity. Adjust end-member properties for composition and check for cracks or interfacial relaxation.']
+    note:['图 7a 中正残余压力要求地表热流约高于 45–50 mW/m²。用尖晶石状态方程、残余压力、捕获温度及橄榄石弹性参数约束捕获条件。需按成分修正端元性质，检查裂隙与界面松弛。','Positive residual pressure in Fig. 7a requires surface heat flow above ~45–50 mW/m². Combine the spinel equation of state, residual pressure, entrapment temperature and olivine elasticity. Adjust end-member properties for composition and check for cracks or interfacial relaxation.']
   },
   {
-    id:'ruby',family:'elastic',phases:['ruby'],name:['红宝石 · 荧光谱线分裂','Ruby · fluorescence splitting'],
-    output:['非静水应力约束','Nonhydrostatic stress constraint'],refs:['Mo84','To08'],
-    note:['应力引起荧光谱线分裂。需晶向、加载几何、温度与无应力参照谱。常规静水压力标尺不能直接换算差应力。','Stress splits the fluorescence lines. Establish crystal orientation, loading geometry, temperature and an unstressed reference spectrum. A hydrostatic pressure scale alone cannot yield differential stress.']
+    id:'spinel-opx',family:'elastic',phases:['sp','opx'],name:['斜方辉石包尖晶石','Spinel in orthopyroxene'],
+    output:pressure,refs:['Ha22'],
+    note:['MgAl₂O₄ 包裹体，图 7b 中正残余压力要求地温线对应的地表热流约高于 50–60 mW/m²。需状态方程、捕获温度和阳离子有序度校正。','For MgAl₂O₄ inclusions, positive residual pressure in Fig. 7b requires geotherms equivalent to surface heat flow above ~50–60 mW/m². Supply equations of state, trapping temperature and a cation-order correction.']
+  },
+  {
+    id:'spinel-host',family:'elastic',phases:['sp','ol','opx','cpx'],name:['尖晶石包橄榄石或辉石','Olivine or pyroxene in spinel'],
+    output:pressure,refs:['Ha22'],
+    note:['MgAl₂O₄ 为主矿物。图 9 中橄榄石、斜方辉石和单斜辉石包裹体保持正残余压力对应的地表热流分别约低于 50、60 和 70 mW/m²。需主客矿物状态方程和温度约束。','MgAl₂O₄ host. Figure 9 predicts positive residual pressures below surface heat flows of ~50, 60 and 70 mW/m² for olivine, orthopyroxene and clinopyroxene inclusions, respectively. Requires both equations of state and a temperature constraint.']
+  },
+  {
+    id:'ruby',family:'elastic',phases:['ruby'],name:['红宝石 · R₁ 与 R₂ 荧光','Ruby · R₁ and R₂ fluorescence'],
+    output:['有符号应力分量','Signed stress components'],refs:['Co19','Co17','Mo84','To08'],model:rubyModel,
+    note:['刚玉中 Cr³⁺ 谱线。输入已扣除温度和成分效应的波数位移，压缩为负。σₐ = (σ₁₁ + σ₂₂)/2。双峰可分解两项独立分量。限线性响应，勿代替高压非线性标尺。','Cr³⁺ in corundum. Subtract thermal and composition effects. Wavenumber shifts are negative in compression. σₐ = (σ₁₁ + σ₂₂)/2. Two independent components in the linear regime. Avoid high-pressure nonlinear scales.']
   },
   {
     id:'zig',family:'elastic',phases:['zrn','grt'],name:['石榴子石包锆石 · ZiG','Zircon in garnet · ZiG'],
@@ -291,9 +357,9 @@ export const catalog = [
     note:['锆石包裹体应变可受后期应力重置。结合生长环带、热史与弹性松弛评估记录阶段。','Test for resetting of zircon strain. Use growth zoning, thermal history and elastic relaxation to identify which stage is preserved.']
   },
   {
-    id:'diamond',family:'elastic',phases:['dia','ol'],name:['金刚石包裹体 · 拉曼','Diamond-hosted inclusions · Raman'],
-    output:pressure,refs:['Iz99'],
-    note:['由包裹体残余压力和主客矿物热弹性差约束形成条件，需独立温度和包裹体成分。','Use inclusion pressure and host–inclusion thermoelastic contrast with independent temperature and inclusion chemistry to constrain formation.']
+    id:'diamond',family:'elastic',phases:['dia','ol'],name:['金刚石包橄榄石 · 源区压力','Olivine in diamond · source pressure'],
+    output:['源区压力 P₀','Source pressure P₀'],refs:['Iz99'],model:diamondModel,
+    note:['Izraeli 等的线性近似。输入橄榄石包裹体内压（GPa）和独立温度（°C）。西伯利亚样品约 1200 °C，源区约 4.4–5.2 GPa。该范围为应用实例。','Izraeli et al. linear approximation with olivine inclusion pressure (GPa) and independent temperature (°C). The Siberian example at ~1200 °C gave 4.4–5.2 GPa. This is a case study range.']
   },
   {
     id:'twins',family:'twin',phases:['cal'],name:['方解石 · 孪晶密度 Hill 拟合','Calcite · twin density, Hill fit'],
@@ -302,15 +368,16 @@ export const catalog = [
     model:scalar(field(['真实孪晶密度 ρ','True twin density ρ'],'mm⁻¹',35),[1,300],
       'σ = 545 / [1 + (71.6/ρ)⁰·⁶⁹]', rho=>545/(1+(71.6/rho)**0.69))
   },
+  ...twinFits,
   {
     id:'twin-phase',family:'twin',phases:['cal','rock'],name:['多矿物岩石 · 方解石孪晶','Calcite twins in polymineralic rocks'],
     output:['应力与应变指标','Stress and strain indicators'],refs:['Sa25','Ry13'],
     note:['按岩性及基质选取方解石孪晶指标。核对粒度、应变及相间应力分配，区别于纯大理岩。','Match the calcite twin indicator to lithology and matrix. Assess grain size, strain and stress partitioning between phases.']
   },
   {
-    id:'twin-tensor',family:'twin',phases:['cal'],name:['多期方解石孪晶反演','Polyphase calcite twin inversion'],
-    output:['偏应力张量','Deviatoric stress tensor'],refs:['Sh25','Ya15','La92'],
-    note:['使用孪生和未孪生的 e 面产状、滑移方向及临界分切应力。2025 年方法联合求解多期偏应力，需检验期次与方向解的稳定性。','Use twinned and untwinned e-plane orientations, slip directions and critical resolved shear stress. The 2025 method estimates multiple deviatoric tensors jointly. Test phase separation and orientation stability.']
+    id:'twin-tensor',family:'twin',phases:['cal'],name:['多期方解石孪晶 · 反演后主应力','Polyphase calcite twins · post-inversion stresses'],
+    output:['主应力大小','Principal stress magnitudes'],refs:['Ya26','Sh25','Ya15','La92'],model:twinPrincipal,
+    note:['先用孪生及未孪生 e 面产状与滑移方向分离各期张量。本步只将单期反演的 k 和 Φ 换算为主应力，压缩为正。需独立确定临界分切应力和平均应力。示例为模拟值。2026 年研究指出 k > 30 时量值精度降低。','First separate stress tensors using twinned and untwinned e-plane orientations and slip directions. This step converts recovered k and Φ for one event to compression-positive magnitudes. Supply independent CRSS and mean stress. Synthetic example. The 2026 study reports reduced accuracy for k > 30.']
   },
   {
     id:'sedimentary',family:'geometry',phases:['cal','rock'],name:['层平行缝合线 · 埋藏应力','Bedding-parallel stylolites · burial'],
@@ -319,9 +386,12 @@ export const catalog = [
   },
   {
     id:'tectonic',family:'geometry',phases:['cal','rock'],name:['构造缝合线 · 倾角校正','Tectonic stylolites · tilt correction'],
-    output:['主应力大小','Principal stress magnitudes'],refs:['Koe26'],
-    note:['采用 2026 年倾斜主应力校正。需要多方向交叉长度、应力轴倾角和独立垂向应力。每条缝合线需检验取样长度效应。','Use the 2026 tilted-axis correction. Supply directional crossover lengths, stress-axis tilt and independent vertical stress. Assess sampling-length sensitivity.']
+    output:['主应力大小','Principal stress magnitudes'],refs:['Koe26','Eb10'],model:tectonicModel,
+    note:['垂直构造缝合线，σ₁ 垂直于缝合面，θ 为 σ₂ 与铅直的夹角。由式 2–4、9 联立求全压缩解，避免附录角度代换的符号不一致。需要独立垂向应力和面内交叉长度极值。','Vertical plane with σ₁ normal to it. θ measures the tilt of σ₂ from vertical. Solve the compressive branch of Eqs. 2–4 and 9 directly to avoid inconsistent signs in the appendix. Supply independent overburden stress and in-plane extrema.']
   },
+  styloliteKnown,
+  ...boudinFits,
+  nearEnd,
   {
     id:'boudin-fs',family:'geometry',phases:['fs','qz'],name:['长石显微布丁构造','Feldspar microboudinage'],
     output:differential,refs:['Ji21','Li20','Mat17'],
@@ -330,7 +400,7 @@ export const catalog = [
   {
     id:'boudin-gl',family:'geometry',phases:['gl','qz'],name:['蓝闪石显微布丁构造','Glaucophane microboudinage'],
     output:differential,refs:['Toy26','Li20'],
-    note:['2026 年修订模型用 XZ 面长宽比和分段间距重建应力变化。研究中以石英再结晶粒度独立定标蓝闪石抗拉强度。','The 2026 revision uses XZ aspect ratios and interboudin gaps to infer changes in stress. Recrystallized quartz provided an independent strength calibration in the study.']
+    note:['2026 年修订模型用 XZ 面长宽比和分段间距重建应力变化。研究中以石英再结晶粒度独立定标蓝闪石抗拉强度。近端断裂条目可复算单阶段剪应力，完整应力历程仍需分段数据。','The 2026 revision uses XZ aspect ratios and interboudin gaps to infer changes in stress. Recrystallized quartz provided an independent strength calibration in the study. The near-end calculator reproduces the shear stress for one stage. The full history requires segment data.']
   },
   {
     id:'fault-slip',family:'geometry',phases:['rock'],name:['断层滑动资料 · 应力反演','Fault-slip stress inversion'],
@@ -342,6 +412,12 @@ export const catalog = [
     output:relative,refs:['Mae16'],
     note:['结合裂隙产状、相互作用和边界荷载反演古应力。报告主轴和应力比，绝对大小需要独立尺度。','Invert fracture orientations, interactions and boundary loads for paleostress. Report axes and ratios. Magnitudes require an independent scale.']
   },
+  {
+    id:'lamellae',family:'geometry',phases:['qz'],name:['石英变形纹与应力轴','Quartz deformation lamellae'],
+    output:['应力轴方向','Stress orientations'],refs:['Sc65'],
+    note:['由石英光轴、变形纹极点与褶皱几何重建应力轴。需考虑早期变形纹后期被动旋转和主轴互换。单独使用不约束 MPa 量值。','Use quartz optic axes, lamella poles and fold geometry. Check passive rotation and ambiguity in assigning principal directions. Orientations alone lack a stress scale.']
+  },
+  ...griggsCorrections,
   ...[0.2,1].map(step=>({
     id:step===1?'perimeter-1':'perimeter-02',family:'other',phases:['qz'],
     name:['石英 · 全颗粒周长密度 '+step+' µm','Quartz · perimeter density '+step+' µm'],
@@ -354,7 +430,7 @@ export const catalog = [
   {
     id:'orientation',family:'other',phases:['fs','cpx'],name:['成分与晶向耦合应力计','Coupled orientation piezometry'],
     output:tensor,refs:['He24','H26'],
-    note:['结合多组分矿物的晶体取向、成分和热力学模型反演应力。需检验平衡、扩散及分析精度。','Invert chemistry and orientation of multicomponent minerals using a thermodynamic model. Check equilibration, diffusion and analytical precision.']
+    note:['结合多组分矿物的晶体取向、成分和热力学模型反演应力。需检验平衡、扩散及分析精度。2026 年摘要中，数百 MPa 使模拟单斜辉石和长石的粒间摩尔分数相差约 0.04–0.05。','Invert chemistry and orientation of multicomponent minerals using a thermodynamic model. Check equilibration, diffusion and analytical precision. The 2026 abstract reports simulated mole fraction spreads of ~0.04–0.05 for clinopyroxene and feldspar at a few hundred MPa.']
   },
   {
     id:'chemistry',family:'other',phases:['fs','cpx'],name:['成分离散度应力计','Decoupled orientation piezometry'],
@@ -362,9 +438,9 @@ export const catalog = [
     note:['仅用固溶体成分分布，缺少晶向时通常约束差应力大小。须排查成分环带和多阶段生长。','Uses solid-solution chemistry alone. Without orientations it generally constrains differential magnitude. Check zoning and multistage growth.']
   },
   {
-    id:'ol-in-situ',family:'other',phases:['ol'],name:['橄榄石 · 高压装置原位应力计','Olivine · in situ high-pressure gauge'],
+    id:'ol-in-situ',family:'density',phases:['ol'],name:['橄榄石 · 高压装置原位应力计','Olivine · in situ high-pressure gauge'],
     output:['装置内应力约束','Stress constraint in a pressure assembly'],refs:['W88','KW80'],
-    note:['用于约束高压装置内的样品应力。需核对原实验的加载路径、温度、橄榄石状态及应力定义，避免把装置围压当作差应力。','Constrains sample stress in high-pressure apparatus. Check loading path, temperature, olivine state and stress definition. Keep confining pressure distinct from differential stress.']
+    note:['天然橄榄石自由位错。NaCl 组 2 × 10⁶ cm⁻² 对应 <14 MPa，BN 组约 10⁹ cm⁻² 对应约 300 MPa。两组为不同条件下的观察值，不宜连成标定曲线。','Free dislocations in natural olivine. The NaCl assembly yielded 2 × 10⁶ cm⁻² (<14 MPa) and BN ~10⁹ cm⁻² (~300 MPa). These observations under different conditions do not define a calibration curve.']
   },
   {
     id:'wattmeter',family:'other',phases:['qz'],name:['石英 · 古功率计','Quartz · paleowattmeter'],
@@ -375,17 +451,24 @@ export const catalog = [
 
 export function evaluate(entry, values) {
   const {model} = entry;
-  if (!model || values.length!==model.fields.length || !values.every(Number.isFinite)) return null;
-  if (entry.id==='raman') {
+  if (!model || values.length!==model.fields.length) return null;
+  const parsed = values.map((v,i)=>model.fields[i].parse ? model.fields[i].parse(v) : v);
+  if (!parsed.every((v,i)=>model.fields[i].matrix ? Array.isArray(v) : Number.isFinite(v))) return null;
+  values = parsed;
+  if (model.valid) {
+    if (!model.valid(values)) return null;
+  } else if (entry.id==='raman') {
     if (values[0]<0) return null;
   } else if (values.some(n=>n<=0)) return null;
   if (entry.id==='sedimentary' && values[2]>=0.5) return null;
   const result = model.calculate(...values);
   const outputs = Array.isArray(result) ? result : [result];
   if (!outputs.every(Number.isFinite)) return null;
-  if (entry.id!=='raman' && result<=0) return null;
+  if (!Array.isArray(result) && (result<0 || (!result && !model.allowZero))) return null;
   const outside = (x,limits) => limits && (x<limits[0] || x>limits[1]);
   const warnings = [];
+  const warning=model.warn?.(values);
+  if(warning) warnings.push(warning);
   if (outside(values[0],model.inputRange) || outside(outputs[0],model.stressRange)) {
     warnings.push(['超出标定区间，结果为外推。','Outside the calibration range. This estimate is an extrapolation.']);
   }
@@ -397,5 +480,5 @@ export function evaluate(entry, values) {
     if (Math.abs(s128-s464)>1000)
       warnings.push(['两峰结果相差超过 1 GPa，按作者标准应剔除。','The two estimates differ by more than 1 GPa. Reject this inclusion following the authors’ criterion.']);
   }
-  return {outputs,warnings};
+  return {outputs,warnings,fit:model.fit?.(values)};
 }
