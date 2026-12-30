@@ -1,5 +1,7 @@
+import {olivineCrystal,halite,plattSubgrains,plattAngle,plattGrains,plattDensity,quartzGeometry,
+  quartzWork,uhpDensity,calciteTwins} from './piezo-calibrations.mjs?v=p3';
 import {twinPrincipal,nearEnd,elasticTensor,olivineSpacing,olivineDensity,relativeDensity,quartzElastic,diamondModel,rubyModel,
-  diffraction,twinFits,tectonicModel,styloliteKnown,boudinFits,griggsCorrections} from './piezo-inversions.mjs?v=p2';
+  diffraction,twinFits,tectonicModel,styloliteKnown,boudinFits,griggsCorrections} from './piezo-inversions.mjs?v=p3';
 
 // Piezometry inputs are in the displayed units. All numeric outputs are MPa.
 export const families = {
@@ -99,6 +101,7 @@ export const catalog = [
     note:['GOS 分离再结晶颗粒，全图步长 1 µm。对数截距 3.91 ± 0.41，斜率 −1.41 ± 0.21。细粒端容易漏检，粒度低于 10 µm 时请复测更高分辨率。','GOS-separated recrystallized grains on a fixed 1 µm grid. Log intercept 3.91 ± 0.41, slope −1.41 ± 0.21. Recheck diameters below 10 µm with higher-resolution maps.'],
     model:scalar(grainInput(),[2,100],'D = 10³·⁹¹ σ⁻¹·⁴¹', d => (10**3.91/d)**(1/1.41),{inputRange:[5,61],stressRange:[34,189]})
   },
+  ...quartzGeometry,
   {
     id:'qz-optical', family:'grain', phases:['qz'], name:['石英 · 光学显微镜','Quartz · optical microscopy'],
     output:differential, refs:['ST03','HK10','St06','GP93'],
@@ -129,6 +132,7 @@ export const catalog = [
     note:['采用 Speciale 等表 1 的对数系数。输入已校正的粒径。按该文复算时，中间轴几何平均径乘 1.75，仅做一次。汇总拟合包含 Karato 等的低压结果。1100–1650 °C。超过约 800 ppm H/Si 的橄榄石可能明显偏粗。','Use the corrected diameter. To reproduce Speciale et al., Table 1 and §3, multiply the geometric mean intermediate axis by 1.75 once. Pooled fit includes Karato et al. at atmospheric pressure. 1100–1650 °C. Olivine above ~800 ppm H/Si may coarsen substantially.'],
     model:scalar(grainInput(['已校正粒径 D','Corrected diameter D'],40),[7,170],'D = 10⁴·¹⁸ σ⁻¹·³³',d=>(10**4.18/d)**(1/1.33),{stressRange:[30,300]})
   },
+  olivineCrystal[0],
   {
     id:'ol-ross',family:'grain',phases:['ol'],name:['干橄榄石 · Mt. Burnet 纯橄岩','Dry olivine · Mt. Burnet dunite'],
     output:differential,refs:['Ross80','Wal93'],
@@ -176,18 +180,15 @@ export const catalog = [
     note:['按 Speciale 等表 1 转录 Linckens 拟合，含捕虏体资料。实验为 1 GPa、1127–1277 °C，线截距粒径按原研究的 1.5 系数校正。与式 5 的 1.75 校正有别。','Linckens fit including xenolith data as summarized by Speciale et al., §2.4 and Table 1. For experiments at 1 GPa and 1127–1277 °C use the original 1.5-corrected intercept size. Equation 5 uses a different correction of 1.75.'],
     model:scalar(grainInput(['已校正截距粒径 d','Corrected intercept diameter d'],8),[3,54],'d = 10²·⁶⁵ σ⁻⁰·⁷⁶',d=>(10**2.65/d)**(1/0.76),{inputRange:[3,54],stressRange:[100,500]})
   },
-  {
-    id:'halite-grain',family:'grain',phases:['hal'],name:['湿岩盐 · 动态再结晶','Wet halite · dynamic recrystallization'],
-    output:differential,refs:['TH05','Ba23'],
-    note:['湿合成多晶盐，水含量 >10 ppm（质量），围压 50 MPa，75–240 °C，7–22 MPa。稳态粒径受温度影响。溶解沉淀或第二相控制的基质粒度可高估应力。','Wet synthetic aggregates, >10 ppm by weight, 50 MPa confinement, 75–240 °C, 7–22 MPa. Steady grain size is temperature sensitive. Solution transfer and second-phase pinning can bias matrix-based stresses high.']
-  },
+  ...halite,
   {
     id:'hematite',family:'grain',phases:['hem'],name:['赤铁矿 · 高温扭转','Hematite · high-temperature torsion'],
     output:equivalent,refs:['Si11'],
     note:['高温扭转，限完全再结晶样品。可查摘要显示 D = 1055 σ¹·⁰³，指数符号与文中粒径随等效应力增大而减小的趋势冲突。需复核原图及单位。','Fully recrystallized samples in high-temperature torsion. The indexed abstract displays D = 1055 σ¹·⁰³, inconsistent with the reported decrease in size with equivalent stress. Check the original figure and units.']
   },
+  ...plattGrains,
   {
-    id:'grain-theory',family:'grain',phases:['qz','ol','cal'],name:['温度与亚晶旋转模型','Temperature and subgrain rotation'],
+    id:'grain-theory',family:'grain',phases:['qz','ol','cal','fs'],name:['温度与亚晶旋转模型','Temperature and subgrain rotation'],
     output:theory,refs:['Pl23','Sh08','Tw77','So20'],
     note:['从亚晶形成、旋转与晶粒长大分析粒度和应力。先选适合矿物和再结晶机制的参数，检查变形中冷却及后期长大。','Process models connect subgrain formation, rotation and growth. Match the mineral and recrystallization mechanism and assess cooling and post-deformation growth.']
   },
@@ -237,6 +238,9 @@ export const catalog = [
     note:['图 6a 联合亚晶与新晶粒的斜率不确定性大。核部、边部亚晶要分别检验，避免直接套用再结晶颗粒公式。','Figure 6a pools subgrains and new grains with a poorly constrained slope. Assess core and mantle subgrains separately before interpreting sizes.']
   },
   olivineSpacing,
+  olivineCrystal[1],
+  ...plattSubgrains,
+  plattAngle,
   {
     id:'sg-classic',family:'subgrain',phases:['ol','qz'],name:['光学与 TEM 亚晶间距','Optical and TEM wall spacing'],
     output:theory,refs:['Tw86','Ross80','Ka80','Mer77'],
@@ -248,11 +252,7 @@ export const catalog = [
     note:['550–800 °C、3 × 10⁻⁸–3 × 10⁻⁴ s⁻¹ 单轴压缩，TEM 测量稳态位错密度。多晶低于 40 MPa 时晶界附近的几何必需位错可造成明显偏离。','Uniaxial single-crystal tests at 550–800 °C, 3 × 10⁻⁸–3 × 10⁻⁴ s⁻¹ with steady-state TEM densities. Polycrystals may deviate below 40 MPa due to geometrically necessary dislocations near boundaries.'],
     model:scalar(density,[1e11,1e14],'σ = 10⁻⁶·²¹ ρ⁰·⁶²',rho=>10**(-6.21)*rho**0.62)
   },
-  {
-    id:'rho-uhp',family:'density',phases:['coe','qz'],name:['柯石英与石英 · 超高压剪切','Coesite and quartz · UHP shear'],
-    output:differential,refs:['Zh26'],
-    note:['903–1607 MPa 剪切实验。摘要报告柯石英 σ = 3.65 × 10⁻²³ ρ²·³⁹，石英 σ = 2.51 × 10⁻⁴ ρ⁰·⁶⁴。密度归一化和单位仍需核实，请勿直接代入或外推。','Shear experiments at 903–1607 MPa. The abstract gives σ = 3.65 × 10⁻²³ ρ²·³⁹ for coesite and σ = 2.51 × 10⁻⁴ ρ⁰·⁶⁴ for quartz. Density normalization and units still need verification. Do not directly apply or extrapolate.']
-  },
+  ...uhpDensity,
   {
     id:'rho-quartz',family:'density',phases:['qz'],name:['石英糜棱岩 · 位错密度','Quartz mylonites · dislocation density'],
     output:['流动应力','Flow stress'],refs:['Ch80','Tw86','KW80'],
@@ -269,6 +269,7 @@ export const catalog = [
     output:differential,refs:['Be88'],model:relativeDensity(false),
     note:['原文指数约 1.3，需同条件参照样品的实测密度与应力。20–600 °C，天然或合成 NaCl 单晶，SEM 统计腐蚀解理面上的平均位错密度，避免只计刃型或螺型。','Exponent ≈1.3. Supply measured density and stress for a matched reference. Natural or synthetic NaCl single crystals at 20–600 °C. Use mean density on SEM images of etched cleavage surfaces, including both edge and screw dislocations.']
   },
+  plattDensity,
   {
     id:'taylor',family:'density',phases:['rock'],name:['Taylor 林位错强化关系','Taylor forest hardening'],
     output:['滑移系分切应力','Resolved shear stress'],refs:['Kim24','Tay34','Tw86'],
@@ -369,11 +370,7 @@ export const catalog = [
       'σ = 545 / [1 + (71.6/ρ)⁰·⁶⁹]', rho=>545/(1+(71.6/rho)**0.69))
   },
   ...twinFits,
-  {
-    id:'twin-phase',family:'twin',phases:['cal','rock'],name:['多矿物岩石 · 方解石孪晶','Calcite twins in polymineralic rocks'],
-    output:['应力与应变指标','Stress and strain indicators'],refs:['Sa25','Ry13'],
-    note:['按岩性及基质选取方解石孪晶指标。核对粒度、应变及相间应力分配，区别于纯大理岩。','Match the calcite twin indicator to lithology and matrix. Assess grain size, strain and stress partitioning between phases.']
-  },
+  ...calciteTwins,
   {
     id:'twin-tensor',family:'twin',phases:['cal'],name:['多期方解石孪晶 · 反演后主应力','Polyphase calcite twins · post-inversion stresses'],
     output:['主应力大小','Principal stress magnitudes'],refs:['Ya26','Sh25','Ya15','La92'],model:twinPrincipal,
@@ -442,11 +439,7 @@ export const catalog = [
     output:['装置内应力约束','Stress constraint in a pressure assembly'],refs:['W88','KW80'],
     note:['天然橄榄石自由位错。NaCl 组 2 × 10⁶ cm⁻² 对应 <14 MPa，BN 组约 10⁹ cm⁻² 对应约 300 MPa。两组为不同条件下的观察值，不宜连成标定曲线。','Free dislocations in natural olivine. The NaCl assembly yielded 2 × 10⁶ cm⁻² (<14 MPa) and BN ~10⁹ cm⁻² (~300 MPa). These observations under different conditions do not define a calibration curve.']
   },
-  {
-    id:'wattmeter',family:'other',phases:['qz'],name:['石英 · 古功率计','Quartz · paleowattmeter'],
-    output:['功率密度约束','Work-rate constraint'],refs:['Jo26','TH21','AE07'],
-    note:['按 2026 年应力不变量框架对照轴压和一般剪切。需粒度、应变率、温度和晶粒生长律，区分应力口径。','Compare axial and general shear with the 2026 stress-invariant framework. Supply grain size, strain rate, temperature and growth law, with consistent stress measures.']
-  }
+  ...quartzWork
 ];
 
 export function evaluate(entry, values) {

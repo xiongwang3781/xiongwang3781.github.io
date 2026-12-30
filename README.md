@@ -94,6 +94,20 @@ The high-stress quartz branch now uses the Bishop linear-intercept fit in
 entry had conflicting regime labels. For the perimeter method, see the
 [authors’ MTEX script and dataset](https://doi.org/10.6084/m9.figshare.31252141).
 
+The [quartz compilation](https://doi.org/10.1016/j.jsg.2026.105674) uses 2D RMS sizes.
+Axial and shear limits come from [Table S1](https://ars.els-cdn.com/content/image/1-s2.0-S019181412600060X-mmc1.xlsx).
+Matching the nine Cross grain sizes to the original run IDs yields 36 axial size observations,
+including repeats, and 20 shear observations. The app retains the printed coefficients.
+For the [coesite and quartz TEM method](https://doi.org/10.2138/am-2025-10052), enter total
+density in cm⁻² or paste intersection count, thickness (nm), line length (µm) and area (µm²)
+per image. The calculation averages densities by area before applying the power law.
+The article's rounded inputs and printed fits do not exactly reproduce its supplementary predictions.
+For [wet halite](https://doi.org/10.1016/j.tecto.2004.10.002), Eq. 1 and Table 2 determine
+the positive thermal term and the two sets of regression coefficients.
+The [Platt models](https://doi.org/10.1016/j.jsg.2023.104987) use metres and pascals internally.
+Their approximate grain-size curves use Appendix B for quartz, olivine and calcite and the
+published Section 11 prefactor for feldspar.
+
 Some calculators are conversions. Matched-reference density scaling requires an actual density and
 stress pair from comparable conditions. For tourmaline microboudins, paste one row per aspect-ratio
 class with aspect ratio, fractured count and total count. The elastic matrix fit maximizes the grouped

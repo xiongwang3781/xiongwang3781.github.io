@@ -1,6 +1,6 @@
-import {catalog, families, minerals, evaluate} from './piezometers.mjs?v=p2';
-import {references} from './piezo-references.mjs?v=p2';
-import {audit,evidenceTypes} from './piezo-audit.mjs?v=p2';
+import {catalog, families, minerals, evaluate} from './piezometers.mjs?v=p3';
+import {references} from './piezo-references.mjs?v=p3';
+import {audit,evidenceTypes} from './piezo-audit.mjs?v=p3';
 import {referenceURL, referenceRIS} from './sources.mjs?v=p1';
 import {escapeText as esc} from './flow-plot.mjs?v=flow3';
 
@@ -150,7 +150,7 @@ export function mountPiezometers(root,{t,icon,download}) {
     const outputs=model.outputs??[entry.output];
     $('numbers').innerHTML=`<div class="pz-values">${outputs.map((pair,i)=>`<div>
       <span>${tr(pair)}</span><strong>${format(result.outputs[i])} <small>MPa</small></strong></div>`).join('')}</div>
-      ${result.fit?`<p class="pz-limits">${t('最大似然估计','Maximum likelihood')}　${result.fit.label} = ${format(result.fit.value,6)}</p>`:''}
+      ${result.fit?`<p class="pz-limits">${result.fit.title?tr(result.fit.title):t('最大似然估计','Maximum likelihood')}　${result.fit.label} = ${format(result.fit.value,6)}${result.fit.unit?' '+result.fit.unit:''}</p>`:''}
       ${result.warnings.map(w=>`<p class="pz-warning">${tr(w)}</p>`).join('')}`;
     $('curve').innerHTML=model.domain?curve(model,values,tr,t):'';
   }
