@@ -4,7 +4,7 @@
 import {laws, wetOlivine, quartz, anorthite, wetAn60, strengthQuartz, clinopyroxene, wetCpx, cpxFugacity,
   orthopyroxene, wetOpx, calciteTerms, bridgmaniteFits, bridgmaniteAtOneMPa, bridgmaniteDiffusion}
   from './models.mjs?v=flow4';
-import {sources} from './sources.mjs?v=flow3';
+import {sources} from './sources.mjs?v=flow5';
 
 export const materials = {
   ol:['橄榄石','Olivine'], qz:['石英','Quartz'], an:['钙长石','Anorthite','plagioclase 斜长石 An100'],
@@ -124,7 +124,12 @@ for (const condition of ['dry','wet']) {
 wetAn60.forEach((law,i)=>add(i?'pl-dis':'pl-diff','pl',['湿 · An₆₀','Wet · An₆₀'],null,law,'RD04','Table 1 · p. 175',
   ['合成拉长石（An₆₀），0.3 wt% H₂O。采用 Rybacki 与 Dresen 汇编的 Dimanov 等未发表数据。水的影响已包含在参数中。',
     'Synthetic labradorite (An₆₀), 0.3 wt% H₂O. Rybacki & Dresen tabulated unpublished data from Dimanov et al. Water content is implicit.'],
-  {map:'wet-an60',source:'table',geo:i?'dis1687':'diff540'}));
+  {map:'wet-an60',composition:'An60',source:'table',geo:i?'dis1687':'diff540'}));
+add('pl-bai24','pl',['湿 · 天然样品 · Griggs','Wet · natural · Griggs'],'dislocation',
+  power(10**(-3.9),3,168),'Bai24','Abstract · wet plagioclase',
+  ['天然斜长石加水后约含 0.29 wt% H₂O。Griggs 型装置轴向压缩，1 GPa 为稳定域实验围压。公式和范围据作者摘要，未确认 An 含量。1.5 GPa 涉及分解反应。不可直接与合成 An₆₀ 扩散项配对。',
+   'Natural plagioclase with added water (≈0.29 wt% H₂O). Griggs-type axial compression at 1 GPa in the stability field. Equation and bounds from the abstract. An content unconfirmed. Breakdown occurs at 1.5 GPa. Do not pair with the synthetic An₆₀ diffusion fit.'],
+  {fixedP:1,temperature:[973.15,1073.15],rate:[1e-6,1e-5]});
 
 clinopyroxene.forEach((law,i)=>add(i?'cpx-dis':'cpx-diff','cpx',['干 · 热压','Dry · hot pressed'],null,law,
   'BM01 BD08','Eq. 5 · Suppl. Table 1',['热压单斜辉石岩的混合拟合，位错项 log₁₀ A = 10.8。','Mixed fit for hot-pressed clinopyroxenite with dislocation log₁₀ A = 10.8.'],
@@ -409,7 +414,7 @@ export const publicationYear=l=>sources[l.refs[0]].year;
 // Filter first so searches for earlier experiments and selected rows stay reachable.
 // Keep every fit from the latest year, including tied years and distinct water terms.
 export function rankedLaws(rows,latest=true) {
-  const group=l=>[l.material,l.mechanism,l.water||(l.r?'fH2O':''),
+  const group=l=>[l.material,l.composition||'',l.mechanism,l.water||(l.r?'fH2O':''),
     l.variant[1].match(/\b(Dry|Wet|As received|As-is|Water saturated)\b/i)?.[0].toLowerCase()||'',
     derivation(l)].join('/');
   const years=new Map();

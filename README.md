@@ -162,13 +162,18 @@ binomial likelihood in [Matsumura et al., Eqs. 1, 7, 9 and 11](https://doi.org/1
 
 The [catalogue](AIMER/#flow-law) covers the terms used in all eleven mechanism maps
 and both ductile layers of the strength profile. It also includes additional
-mineral and whole-rock fits. The 130 rows cover 19 mineral and 11 rock categories,
-with 66 DOI records and 3 additional archival links. Alternative fits, estimates, extrapolation scenarios,
+mineral and whole-rock fits. The 131 rows cover 19 mineral and 11 rock categories,
+with 67 DOI records and 3 additional archival links. Alternative fits, estimates, extrapolation scenarios,
 model inputs, inversions and proxies have separate entries. The collection is
 selective. Check the linked experiments before using a fit in a model.
 
+* [Wet natural plagioclase](AIMER/#flow-law?example=pl-bai24) uses the
+  [Baïsset et al. (2024)](https://doi.org/10.1016/j.jsg.2023.105010)
+  abstract's dislocation law for water-added natural samples (≈0.29 wt% H₂O)
+  in a Griggs-type apparatus at 1 GPa, 700–800 °C. No An content is
+  assigned. This fit is kept separate from both synthetic An₆₀ terms.
 * [Latest fits](AIMER/#flow-catalog) keeps all ties from the most recent lead
-  publication year for each material, mechanism, water variable and treatment
+  publication year for each material, specified composition, mechanism, water variable and treatment
   in this catalogue. The lead source can be a compilation. Year alone does
   not indicate applicability. All versions restores older fits, model inputs,
   estimates and scenarios. Search by author or DOI across versions.

@@ -2,9 +2,9 @@ import {creep, fabric, strain, mapDefaults, stressDomain, readSamples, temperatu
 import {mechanism, distributions, deformation, pretty, scientific, mechanismKey, strengthFigure, poleFigure, vpscFigure} from './figures.mjs?v=pyroxene1';
 import {runs} from './olivine.mjs';
 import {envelope, pole, readCtf, readRun} from './research.mjs?v=flow4';
-import {sources} from './sources.mjs?v=flow3';
-import {flowBanner,mountFlow,compareMap,compareStrength,resizeComparison,restoreComparison} from './flow-ui.mjs?v=flow4';
-import {piezoBanner,mountPiezometers} from './piezo-ui.mjs?v=p6a';
+import {sources} from './sources.mjs?v=flow5';
+import {flowBanner,mountFlow,compareMap,compareStrength,resizeComparison,restoreComparison} from './flow-ui.mjs?v=flow5';
+import {piezoBanner,mountPiezometers} from './piezo-ui.mjs?v=p6b';
 
 const $ = id => document.getElementById(id);
 const newMap = mineral => ({mineral, ...mapDefaults[mineral], contours:true, rows:[]});
@@ -672,9 +672,10 @@ function mapMethods(s) {
       ${referenceLink(references.RB04ic,t('晶内塑性','Intracrystalline flow'))}
       <p>${t('两组石英集合体实验的围压均为 300 MPa，但含水条件不同。粒径敏感项固定 n = 1、p = 2，无显式水逸度项。仅晶内塑性项乘以水逸度 fH₂O，默认 300 MPa。晶内塑性实验温度为 1273–1473 K。两项并列用于比较，叠加结果未经联合标定。','Both quartz studies used 300 MPa confining pressure but different water conditions. The grain-size-sensitive fit fixes n = 1 and p = 2. Only the intracrystalline term depends explicitly on water fugacity fH₂O (default 300 MPa). The intracrystalline experiments spanned 1273–1473 K. The two laws were fitted separately and their sum has no joint calibration.')}</p>`
     : s.mineral==='wet-an60' ? `${referenceLink(references.RD04,t('表 1，第 175 页','Table 1, p. 175'))}
-      <p>${t('合成拉长石（An₆₀），含 0.3 wt% H₂O。采用 Rybacki 与 Dresen 汇编的 Dimanov 等未发表实验参数，已对照 GeoParams 转录值核查。扩散与位错蠕变的 log₁₀ A 分别为 1.1 ± 0.6 和 −1.5 ± 0.5，图中使用中心值。两项均未另加水逸度或压力项。实验温度和应力范围尚未核实。','Synthetic labradorite (An₆₀), 0.3 wt% H₂O. Rybacki &amp; Dresen compiled unpublished data from Dimanov et al. Coefficients checked against the GeoParams transcription. The map uses central log₁₀ A values of 1.1 ± 0.6 for diffusion and −1.5 ± 0.5 for dislocation creep. Neither term adds a fugacity or pressure correction. Experimental temperature and stress bounds remain unverified.')}</p>
+      <p>${t('合成拉长石（An₆₀），含 0.3 wt% H₂O。采用 Rybacki 与 Dresen 汇编的 Dimanov 等未发表实验参数，已对照 GeoParams 转录值核查。扩散与位错蠕变的 log₁₀ A 分别为 1.1 ± 0.6 和 −1.5 ± 0.5，图中使用中心值。两项均未另加水逸度或压力项。实验是否采用 Paterson 型装置以及温度和应力范围尚待核实。','Synthetic labradorite (An₆₀), 0.3 wt% H₂O. Rybacki &amp; Dresen compiled unpublished data from Dimanov et al. Coefficients checked against the GeoParams transcription. The map uses central log₁₀ A values of 1.1 ± 0.6 for diffusion and −1.5 ± 0.5 for dislocation creep. Neither term adds a fugacity or pressure correction. Use of a Paterson-type apparatus and the experimental temperature and stress bounds remain unverified.')}</p>
       <p class="math">d<sub>c</sub> = [10<sup>2.6</sup> exp(82000 / RT) / σ²]<sup>1/3</sup> μm</p>
-      <p>${t('固定温度和差应力时，小于临界粒径以扩散蠕变为主，大于临界粒径以位错蠕变为主。','At fixed temperature and differential stress, diffusion dominates below the critical grain diameter and dislocation creep dominates above it.')}</p>`
+      <p>${t('固定温度和差应力时，小于临界粒径以扩散蠕变为主，大于临界粒径以位错蠕变为主。','At fixed temperature and differential stress, diffusion dominates below the critical grain diameter and dislocation creep dominates above it.')}</p>
+      <p><a href="#flow-law?example=pl-bai24">${t('天然湿斜长石 · Baïsset 等（2024）','Wet natural plagioclase · Baïsset et al. (2024)')} ↗</a> · ${t('Griggs 型装置，约 0.29 wt% H₂O。该位错蠕变公式单独计算，未用于本图。','Griggs-type apparatus, ≈0.29 wt% H₂O. This independent dislocation creep fit is excluded from the map.')}</p>`
     : s.mineral==='clinopyroxene' ? `${referenceLink(references.BM01,t('式 5','Eq. 5'))}
       <p>${t('干燥热压单斜辉石集合体（Ca₁.₀Mg₀.₈Fe₀.₂Si₂O₆），实验围压 300–430 MPa，温度 1100–1250 °C。两项采用热压样品的混合蠕变拟合，位错项 log₁₀ A = 10.8。天然粗粒样品另有拟合。此图不适用于斜方辉石。','Dry hot-pressed clinopyroxenite (Ca₁.₀Mg₀.₈Fe₀.₂Si₂O₆), 300–430 MPa confinement and 1100–1250 °C. The mixed fit uses log₁₀ A = 10.8 for dislocation creep. Natural coarse-grained samples have a distinct fit. These laws exclude orthopyroxene.')}</p>`
     : `${referenceLink(references.RD00,t('表 2','Table 2'))}

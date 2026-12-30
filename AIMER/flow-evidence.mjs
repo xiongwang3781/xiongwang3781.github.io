@@ -1,8 +1,8 @@
 import {reviewRows,names,resolvedStatus} from './flow-review.mjs?v=flow3';
-import {byKey,materials} from './flow-laws.mjs?v=flow4';
+import {byKey,materials} from './flow-laws.mjs?v=flow5';
 import {quartzRuns} from './flow-samples.mjs?v=flow3';
-import {sources,reading,referenceRIS} from './sources.mjs?v=flow3';
-import {csv,colors,marker,scientific,termUnits,escapeText as esc} from './flow-plot.mjs?v=flow4';
+import {sources,reading,referenceRIS} from './sources.mjs?v=flow5';
+import {csv,colors,marker,scientific,termUnits,escapeText as esc} from './flow-plot.mjs?v=flow5';
 
 const $=id=>document.getElementById(id);
 const doiLink=(doi,text=doi)=>'<a href="https://doi.org/'+esc(doi)+'" target="_blank" rel="noopener">'+esc(text)+' ↗</a>';

@@ -3,7 +3,7 @@ import {catalog, families, minerals, evaluate} from './piezometers.mjs?v=p6';
 import {references} from './piezo-references.mjs?v=p6';
 import {audit,evidenceTypes} from './piezo-audit.mjs?v=p6';
 import {referenceURL, referenceRIS} from './sources.mjs?v=p1';
-import {escapeText as esc} from './flow-plot.mjs?v=flow4';
+import {escapeText as esc} from './flow-plot.mjs?v=flow5';
 
 const all = {family:'', mineral:'', query:'', evidence:'', numeric:false};
 const grainInputs=new Map();

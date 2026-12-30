@@ -49,6 +49,21 @@ test('Wet An60 selects only the matching plagioclase pair, independently of anor
   }
 });
 
+test('Baïsset et al. (2024) wet natural plagioclase is a separate Griggs fit',()=>{
+  const l=byKey.get('pl-bai24');
+  assert.equal(l.map,undefined);
+  assert.deepEqual(inputs(l),['T']);
+  assert.deepEqual(l.refs,['Bai24']);
+  const sample={T:1023.15,stress:200};
+  const result=calc(l.key,sample);
+  close(10**result.logRate,2.666337503852106e-6);
+  close(10**calc(l.key,{...sample,exponent:result.logRate},true).logStress,200);
+  assert.equal(result.P,1);
+  assert.deepEqual(result.issues,[]);
+  assert.ok(calc(l.key,{T:1173,stress:200}).issues.includes('T'));
+  assert.ok(calc(l.key,{T:1023.15,stress:10}).issues.includes('ε̇'));
+});
+
 test('Every term in the mechanism maps uses matching coefficients, conditions and units',()=>{
   const seen=new Set();
   for(const [mineral,set] of Object.entries(mapDefaults)) {
@@ -232,7 +247,7 @@ test('RIS deduplicates sources and preserves each author and DOI',()=>{
 });
 
 test('Shared plots round-trip without unrelated inputs and reject invalid URL parameters',()=>{
-  for(const q of ['example=pl-diff','example=amp-wang','example=wang-s1-2&view=stress&T=1050.15',
+  for(const q of ['example=pl-diff','example=pl-bai24','example=amp-wang','example=wang-s1-2&view=stress&T=1050.15',
     'laws=ol-dis%2Cqt-hirth&points=0&P=1.1&stress=120&f=400']) {
     assert.equal(restoreComparison(q),true);
     assert.equal(comparisonHash(),'#flow-law?'+q);
