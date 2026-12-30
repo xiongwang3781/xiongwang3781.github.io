@@ -1,6 +1,6 @@
-import {evaluate,materials,mechanisms,measures,geoURL,derivation} from './flow-laws.mjs?v=flow1';
-import {sources} from './sources.mjs?v=flow1';
-import {experiments} from './flow-samples.mjs?v=flow1';
+import {evaluate,materials,mechanisms,measures,geoURL,derivation} from './flow-laws.mjs?v=flow2';
+import {sources} from './sources.mjs?v=flow2';
+import {experiments} from './flow-samples.mjs?v=flow2';
 
 export const colors=['#08786e','#c05020','#5253ad','#977012','#ae3474'];
 export const escapeText=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;')
@@ -22,7 +22,7 @@ export function settingsLine(l,p) {
     p.f?'fH₂O '+p.f+' MPa':'',p.XMg?'XMg '+p.XMg:''].filter(Boolean).join(' · ');
 }
 export function flags(p,t) {
-  if(p.inactive) return p.issues.includes('T')?t('温度不适用','Inactive at this T'):t('粒径不适用','Inactive at this d');
+  if(p.inactive) return p.issues.includes('T')?t('温度不适用','Inactive at this T'):p.issues.includes('σ')?t('超出实验应力','Outside stress range'):t('粒径不适用','Inactive at this d');
   if(!p.issues.length) return '';
   return t('外推','Extrapolation')+' · '+p.issues.map(x=>x==='scenario'?t('情景','scenario'):x).join(', ');
 }
@@ -64,7 +64,7 @@ export function series(laws,s,inverse,overlay=true) {
     };
     const point=sample(dot?law.fixedT:probe);
     let points=[];
-    if(!at.inactive || (inverse && law.limitedT)) {
+    if(!at.inactive || (inverse && law.limitedT) || (!inverse && law.limitedStress && at.issues.includes('σ'))) {
       const extra=inverse?law.temperature:law.stress?.map(v=>v==null?null:log10(v));
       const xs=[...linspace(x0,x1,160),probe,...(extra||[])].filter(x=>x!=null&&x>=x0&&x<=x1);
       points=dot?[point]:Array.from(new Set(xs)).sort((a,b)=>a-b).map(sample).filter(pt=>!pt.p.inactive);
@@ -82,8 +82,10 @@ export function series(laws,s,inverse,overlay=true) {
   if(!inverse) for(const [i,a] of traces.entries()) for(const [j,b] of traces.entries()){
     if(j<=i || !a.points.length || !b.points.length || a.law.alpha || b.law.alpha || a.law.n===b.law.n ||
       a.law.measure!==b.law.measure || a.point.p.T!==b.point.p.T || a.point.p.P!==b.point.p.P) continue;
-    const x=probe+(b.point.y-a.point.y)/(a.law.n-b.law.n);
-    if(x>=x0 && x<=x1) crossings.push({i,j,x,stress:short(10**x)});
+    const intercept=tr=>tr.points[0].y-tr.law.n*tr.points[0].x;
+    const x=(intercept(b)-intercept(a))/(a.law.n-b.law.n);
+    if([a,b].every(tr=>x>=tr.points[0].x && x<=tr.points.at(-1).x))
+      crossings.push({i,j,x,stress:short(10**x)});
   }
   return {x0,x1,y0,y1,traces,probe,variable,inverse,crossings:crossings.sort((a,b)=>a.x-b.x)};
 }
@@ -100,7 +102,7 @@ export function probeText(data,s,t) {
 }
 export const pointValue=(point,inverse)=>point.p.inactive?'—':scientific(point.y)+(inverse?' MPa':' s⁻¹');
 
-function marker(x,y,color,index,r=5) {
+export function marker(x,y,color,index,r=5) {
   const shape=[
     `<circle r="${r}"/>`,
     `<rect x="${-r*.86}" y="${-r*.86}" width="${r*1.72}" height="${r*1.72}" rx="1"/>`,
@@ -191,7 +193,7 @@ export function chart(data,s,t,{compact=false,poster=false}={}) {
 
 // Use full numeric values in CSV. Only the UI rounds for readability.
 const csvRow=row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',');
-const csv=rows=>'\uFEFF'+rows.map(csvRow).join('\r\n')+'\r\n';
+export const csv=rows=>'\uFEFF'+rows.map(csvRow).join('\r\n')+'\r\n';
 const provenance=l=>[l.key,materials[l.material][0],materials[l.material][1],l.kind,derivation(l),
   ...l.variant,l.mechanism,l.measure,l.refs.map(id=>sources[id].doi).join(' | ')];
 const identity=['id','material_zh','material_en','type','derivation','variant_zh','variant_en','mechanism','stress_convention','doi'];
@@ -212,7 +214,7 @@ export function parameterCSV(laws) {
       'experiment_min_P_GPa','experiment_max_P_GPa','P_max_exclusive','min_stress_MPa','max_stress_MPa',
       'min_d_um','max_d_um','applicable_min_d_um','applicable_max_d_um','min_XMg','max_XMg',
       'D_m2_s','delta_D_m3_s','molar_volume_m3_mol','ln_rate0_s-1','alpha_MPa-1','min_rate_s-1','max_rate_s-1','restricted_T','original_notation','map','strength','source_type','locator',
-      'references','coefficient_record','notes_zh','notes_en','normalized_variables'],
+      'references','coefficient_record','notes_zh','notes_en','normalized_variables','limited_stress','publication_year'],
     ...laws.map(l=>[...provenance(l),l.A,l.A?Math.log10(l.A):null,l.C,termUnits(l),l.n,l.p,l.r,l.r?l.water||'fH2O_MPa':'',l.u,
       l.enthalpy?null:l.E,l.enthalpy?l.E:null,l.V,l.C||l.alpha?null:l.R??8.314,l.neck?'L':l.p||l.transport?'d':'',
       l.effectiveP?'Peff':l.V!=null?'P':'',l.fixedT,l.fixedP,l.fixedF,l.pair?'0.15/140 | 0.30/280':'',
@@ -220,7 +222,7 @@ export function parameterCSV(laws) {
       ...range(l.activeSize),...range(l.mgRange),l.transport?.D,l.transport?.deltaD,l.transport?.omega,
       l.lnRate0,l.alpha,...range(l.rate),!!l.limitedT,l.original,l.map,!!l.strength,l.source||(l.scenario?'scenario':l.geo?'GeoParams':'study'),l.locator,
       l.refs.map(id=>{const b=sources[id];return [b.author,b.title,b.publication].join('. ');}).join(' | '),geoURL(l),...l.note,
-      l.normalized?'sigma_eq / (1 MPa), d / (1 μm)':''])
+      l.normalized?'sigma_eq / (1 MPa), d / (1 μm)':'',!!l.limitedStress,sources[l.refs[0]].year])
   ]);
 }
 

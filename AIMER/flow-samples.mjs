@@ -1,4 +1,4 @@
-// Table 1 in each cited study. Only display experimental data where the
+// Only display experimental data where the
 // temperature matches exactly. The observations are never used as model inputs.
 const observations=[];
 function add(key,run,T,P,rows,source='experiment') {
@@ -38,6 +38,35 @@ for(const [run,celsius,logPairs] of [
   ['22',1040,[[2.48,-5.68]]],
   ['22',980,[[2.48,-7.16]]],
 ]) add('gab',run,celsius+273.15,.3,logPairs.map(([x,y])=>[10**x,10**y]),'time_corrected');
+
+// ISTO loading and temperature steps only. Exclude the two peak stresses
+// (689, 691) and OR116, which has no reported stress–rate pair.
+export const quartzRuns=[];
+function steps(ref,run,material,water,pairs) {
+  for(const [stress,rate,celsius=900] of pairs) {
+    const T=celsius+273.15;
+    quartzRuns.push({ref,run,material,water,T,P:1,stress,rate});
+    // Only the water-added Tana runs belong on the 2022 Eq. 4 curve.
+    if(ref==='G22' && water==='added') add('qt-ghosh',run,T,1,[[stress,rate]]);
+  }
+}
+// Ghosh et al. (2022), Tables 2a and 2b.
+steps('G22','OR86','Tana','added',[[287.28,1.73e-6,850],[55.90,8.94e-8,850],[113.76,2.20e-7,850],
+  [82.63,9.89e-8,850],[154.84,3.19e-7,850],[196.77,4.53e-7,850],[234.40,5.71e-7,850]]);
+steps('G22','OR89','Tana','added',[[96.56,3.34e-7],[39.83,8.47e-8],[237.28,1.57e-6],
+  [278.59,1.95e-6],[312.75,2.29e-6],[118.26,2.02e-7],[175.83,5.06e-7]]);
+steps('G22','OR90','Tana','as-is',[[39.59,3.39e-8],[67.89,5.20e-8],[97.71,8.21e-8],[144.84,1.77e-7],
+  [61.50,2.46e-8],[29.22,7.40e-9],[191.98,3.05e-7],[285.85,6.63e-7],[378.39,1.12e-6],[462.91,1.72e-6]]);
+steps('G22','OR94','Tana','added',[[136.32,7.08e-7],[132.77,4.44e-7,850],[130.34,2.29e-7,800],[126.67,1.40e-7,750]]);
+steps('G22','OR97','Tana','added',[[153.51,5.36e-7],[150.21,3.44e-7,850],[147.86,1.93e-7,800],[143.80,1.06e-7,750]]);
+steps('G22','OR102','Tana','as-is',[[146.48,6.69e-7],[142.71,4.25e-7,850],[139.21,2.45e-7,800],[135.76,1.39e-7,750]]);
+// Ghosh et al. (2024), accepted manuscript, Table 1. Observation only.
+steps('G24','OR105','Novaculite','added',[[105.08,1.63e-6],[157.54,2.95e-6],[198.75,4.19e-6],[20.56,6.11e-8],[66.82,4.24e-7]]);
+steps('G24','OR107','Novaculite','as-is',[[136.55,9.94e-7],[76.82,2.86e-7],[42.59,7.49e-8],[183.67,1.33e-6],
+  [224.40,1.89e-6],[263.37,2.57e-6],[75.31,1.40e-7],[130.61,4.78e-7],[182.39,1.13e-6],[222.16,1.76e-6],[42.33,2.91e-8]]);
+steps('G24','OR113','Novaculite','dry',[[62.17,1.43e-7],[159.43,7.72e-7],[205.44,1.15e-6],[100.10,2.25e-7],
+  [251.96,1.67e-6],[127.28,2.82e-7],[244.21,1.53e-6],[283.00,2.19e-6],[171.51,8.39e-7],[282.73,2.10e-6]]);
+steps('G24','OR111','Novaculite','as-is',[[158.79,8.04e-7],[154.86,5.09e-7,850],[150.35,2.83e-7,800],[146.86,1.36e-7,750]]);
 
 export function experiments(law,temperature) {
   return observations.filter(o=>o.key===law.key && (temperature==null || Math.abs(o.T-temperature)<1e-8));

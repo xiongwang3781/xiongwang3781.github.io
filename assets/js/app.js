@@ -1116,7 +1116,7 @@
           if (!r.ok) throw new Error('publications.json');
           return r.json();
         }),
-        fetch('data/products.json?v=aimer-lab7').then((r) => {
+        fetch('data/products.json?v=aimer-lab8').then((r) => {
           if (!r.ok) throw new Error('products.json');
           return r.json();
         })

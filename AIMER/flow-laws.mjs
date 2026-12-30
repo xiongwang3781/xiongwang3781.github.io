@@ -3,8 +3,8 @@
 // Map and strength coefficients are imported to keep the calculators in sync.
 import {laws, wetOlivine, quartz, anorthite, strengthQuartz, clinopyroxene, wetCpx, cpxFugacity,
   orthopyroxene, wetOpx, calciteTerms, bridgmaniteFits, bridgmaniteAtOneMPa, bridgmaniteDiffusion}
-  from './models.mjs?v=flow1';
-import {sources} from './sources.mjs?v=flow1';
+  from './models.mjs?v=flow2';
+import {sources} from './sources.mjs?v=flow2';
 
 export const materials = {
   ol:['橄榄石','Olivine'], qz:['石英','Quartz'], an:['钙长石','Anorthite','plagioclase 斜长石 An100'],
@@ -83,6 +83,16 @@ add('ol-mei-dis','ol',['湿 · 高应力','Wet · high stress'],'bulk',power(1.5
   'MK00b','Eq. 2',['高应力段拟合包含扩散贡献，不能再叠加扩散项。','High-stress fit includes a diffusion contribution. Do not add diffusion again.'],
   {geo:'dis641',...wetOlBounds,stress:[120,null]});
 
+// Ghosh et al. (2022), Eq. 4 and the alternative r immediately below it.
+// Use the numerical fugacity in MPa, independently of confining pressure.
+for(const alt of [false,true]) add(alt?'qt-ghosh-r092':'qt-ghosh','qt',
+  ['加水 · Tana · r = '+(alt?'0.92':'1'),'Wet · Tana · r = '+(alt?'0.92':'1')],'mixed',
+  power(alt?2.83e-9:1.56e-9,2,110,0,{r:alt ? .92 : 1}),'G22',alt?'After Eq. 4 · r = 0.92':'Eq. 4 · Tables 2a–b',
+  [ '奥尔良大学 ISTO 恒载实验，Tana 石英岩约 200 μm，添加 0.1 wt% H₂O。位错滑移与晶界过程共同作用。水逸度由用户指定，原文以压力和温度求取。两套 r 共用实验。'+(alt?'此为文中备选值。':''),
+    'ISTO, Université d’Orléans. Constant-load Tana quartzite, ~200 μm, 0.1 wt% added H₂O. Glide accommodated by boundary processes. Enter fugacity separately. The authors calculated it from P and T. Both r values use the same experiments.'+(alt?' Alternative value.':'')],
+  {fixedP:1,temperature:[1023.15,1173.15],stress:[39.83,312.75],rate:[8.47e-8,2.29e-6],
+    original:alt?'A = 2.83 × 10⁻⁹, r = 0.92':'A = 1.56 × 10⁻⁹, r = 1',
+    ...(alt?{scenario:true}:{sampleTable:'Tables 2a–b'})});
 add('qz-gss','qz',['热压 · 巴西石英','Hot-pressed · Brazil'],null,quartz[0],'RB04gss','§4.1 · JSG 26, 2011–2023',
   ['固定 n = 1、p = 2。含水条件与晶内塑性实验不同。GeoParams 复核认为原式比部分实测值慢约 0.4 个对数单位，仍在拟合误差内。','Fixed n = 1 and p = 2. Water conditions differ from the intracrystalline study. GeoParams reports an offset of about −0.4 log units for part of the data, within the fit uncertainty.'],
   {map:'quartz',fixedP:.3,geo:'diff422',enthalpy:true,original:'log₁₀ A = −0.4 ± 2.1, H = 220 kJ/mol'});
@@ -196,8 +206,26 @@ add('anh','anh',['压痕','Indentation'],'bulk',power(4.8e-19*10**(6*3.9),3.9,33
   ['压痕换算单轴参考应力，取式 4 与摘要的 338 kJ/mol。原文结论段数字不一致。','Indentation converted to uniaxial reference stress. Eq. 4 and the abstract give 338 kJ/mol. The conclusion differs.'],
   {measure:'indent',temperature:[981.15,1193.15],stress:[7,30],rate:[6.4e-9,1.2e-4],fixedP:.000101325,original:'A = 4.8 × 10⁻¹⁹ Pa⁻³·⁹ s⁻¹'});
 
+// Natural logarithms in Table 2. Row 12 of the Ji et al. pyroxene group
+// labels the jadeite endmember En. The original table identifies it as jd.
+for(const [code,mineral,name,lnA,n,Q,T,stress,rate,error] of [
+  ['di','di','Di₁₀₀',-29.6,8.1,391,[882,1127],[497,1647],[1.1e-6,7.9e-5],[4.8,1.5,79]],
+  ['75','omp','Di₇₅Jd₂₅',-10.3,5.5,414,[887,1114],[450,2024],[1.1e-6,1.5e-5],[3.2,1.9,136]],
+  ['50','omp','Di₅₀Jd₅₀',-4.7,3.5,323,[900,1105],[410,2700],[1.1e-6,8.5e-5],[1.1,.2,18]],
+  ['jd','jd','Jd₁₀₀',3.5,4.2,413,[907,1108],[50,1037],[1.1e-6,7.5e-5],[6.3,.8,79]]
+]) add('mo-'+code,mineral,[name,name],'bulk',power(Math.exp(lnA),n,Q),'Mo10','Eq. 1 · Tables 1–2 · pp. 926, 930, 936',
+  ['合成辉石，取表 2 的经验幂律。作者指出不宜可靠外推到地质条件。仅显示实验温度和应力范围内的预测。',
+   'Synthetic pyroxene. The authors caution against extrapolating these empirical fits to geological conditions. Predictions are restricted to reported temperatures and stresses.'],
+  {temperature:T.map(c=>c+273.15),fixedP:2.5,stress,rate,limitedT:true,limitedStress:true,
+    original:'ln A = '+lnA+' ± '+error[0]+', n′ = '+n+' ± '+error[1]+', Q = '+Q+' ± '+error[2]+' kJ/mol'});
+
 // Whole-rock fits are separate from monomineralic terms. A bulk stress
 // exponent alone is insufficient evidence to assign a microscopic mechanism.
+for(const w of [true,false]) add('qt-koch-'+(w?'wet':'dry'),'qt',w?['湿 · Simpson','Wet · Simpson']:['原样 · Simpson','As received · Simpson'],
+  'bulk',w?power(5.05e-6,2.61,145):power(1.16e-7,2.72,134),'Ko89','Abstract · p. 13975',
+  ['α 石英稳定域。原文的干样为原样，湿样的水来自围压介质中滑石脱水。采用原文的活化焓和未取整的 n。','α-quartz field. Dry denotes as-received samples. Talc dehydration supplied water to the wet samples. Uses the reported enthalpy and unrounded n.'],
+  {enthalpy:true,temperature:[1023.15,1173.15],pressure:[1,1.25],rate:[1e-7,1e-4],
+    original:w?'n = 2.61 ± 0.15, H = 145 ± 17 kJ/mol':'n = 2.72 ± 0.19, H = 134 ± 32 kJ/mol'});
 add('qt-hirth','qt',['湿 · 强度剖面','Wet · strength profile'],'dislocation',strengthQuartz,'HT01 BD08','Eq. 2 · Suppl. Table 1',
   ['岩石圈强度剖面固定 fH₂O = 100 MPa。此处用原始 A 并显式乘以水逸度。','The strength profile uses fH₂O = 100 MPa. Here the original A is multiplied by fugacity explicitly.'],
   {strength:true,source:'table'});
@@ -334,6 +362,18 @@ export const derivations={
   proxy:['替代参数','Proxies']
 };
 export const derivation=l=>l.scenario?'scenario':Object.hasOwn(derivations,l.source)?l.source:'fit';
+export const publicationYear=l=>sources[l.refs[0]].year;
+// Filter first so searches for earlier experiments and selected rows stay reachable.
+// Keep every fit from the latest year, including tied years and distinct water terms.
+export function rankedLaws(rows,latest=true) {
+  const group=l=>[l.material,l.mechanism,l.water||(l.r?'fH2O':''),
+    l.variant[1].match(/\b(Dry|Wet|As received|As-is|Water saturated)\b/i)?.[0].toLowerCase()||'',
+    derivation(l)].join('/');
+  const years=new Map();
+  for(const l of rows) years.set(group(l),Math.max(years.get(group(l))||0,publicationYear(l)));
+  return rows.filter(l=>!latest || (derivation(l)==='fit' && publicationYear(l)===years.get(group(l))))
+    .sort((a,b)=>publicationYear(b)-publicationYear(a)||a.material.localeCompare(b.material)||a.mechanism.localeCompare(b.mechanism));
+}
 export const geoBase='https://github.com/JuliaGeodynamics/GeoParams.jl/blob/bfd43c6bf2e2262a6da90f41e432bb3f1883dc11/src/CreepLaw/Data/';
 
 
@@ -410,6 +450,8 @@ export function evaluate(l,s,inverse=false) {
   if(P!=null && outside(P,l.pressure,l.upperOpen)) issues.push(l.effectiveP?'Pₑ':'P');
   if(outside(d,l.size)) issues.push('d');
   if(outside(stress,l.stress)) issues.push('σ');
+  if(l.limitedStress && (stress<l.stress[0]*(1-1e-12)||stress>l.stress[1]*(1+1e-12)))
+    return {...conditions,inactive:true,issues};
   if(outside(10**logRate,l.rate)) issues.push('ε̇');
   if(outside(XMg,l.mgRange)) issues.push('XMg');
   if(l.source==='scenario' || l.scenario) issues.push('scenario');

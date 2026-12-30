@@ -217,3 +217,70 @@
   .flow-actions .flow-switch {width:100%}
   .flow-actions {row-gap:9px}
 }
+
+/* Catalogue versions and links back to the experiments */
+:lang(en) .tabbar a:first-child {max-width:185px;white-space:normal;text-align:center;line-height:1.18}
+@media(min-width:781px) and (max-width:1270px) {
+  :lang(en) .tabbar .wrap {gap:6px}
+  :lang(en) .tabbar a {font-size:14px;gap:5px}
+  :lang(en) .tabbar a svg {display:none}
+}
+@media(max-width:425px) {
+  :lang(en) .tabbar a:first-child,:lang(en) .tabbar a:nth-child(4) {grid-column:span 4}
+  :lang(en) .tabbar a:nth-child(2),:lang(en) .tabbar a:nth-child(3) {grid-column:span 2}
+}
+@media(min-width:541px) {
+  .banner:has(.flow-intro) .wrap {height:auto;min-height:clamp(175px,14vw,220px);padding-block:16px}
+}
+.flow-versions {display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;padding:10px 22px;color:var(--soft);font-size:13px;border-bottom:1px solid var(--line)}
+.flow-versions span {flex:1 1 315px}
+.flow-versions .flow-link {font-weight:600}
+.flow-year {display:inline-block;border-radius:4px;color:var(--teal);background:#e6f3f1;padding:0 5px;font-size:12px}
+.evidence {margin-top:22px;scroll-margin-top:16px}
+.evidence a {color:var(--teal);overflow-wrap:anywhere}
+.evidence a:hover {text-decoration:underline}
+.evidence .panel-title {flex-wrap:wrap;gap:10px;height:auto;padding-block:13px}
+.isto-grid {display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr);gap:24px;padding:20px 24px 24px}
+.isto-grid .flow-row {justify-content:flex-start;font-size:14px}
+.isto-grid select,.review-controls select {width:auto;font-size:14px;height:38px;margin:0}
+#isto-plot svg {display:block;width:100%;margin:12px 0}
+#isto-key {display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#isto-key button {border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:13px;gap:4px}
+#isto-key button[hidden] {display:none}
+#isto-key button[aria-pressed=false] {opacity:.6;text-decoration:line-through}
+#isto-key button[aria-pressed=true]:disabled {opacity:1}
+.study-list,.review-info {font-size:14px;line-height:1.6;color:#405964}
+.study-list h3 {font-size:17px;color:var(--ink)}
+.study-list p,.review-info p {margin:8px 0}
+.study-list .notice {border-left:3px solid #d29d55;padding:7px 12px;background:#fff9ee;font-size:13px}
+.study-list summary {color:var(--teal);font-weight:600;padding:5px 0;gap:6px}
+.study-list article {padding:10px 0;border-top:1px solid var(--line)}
+.study-list article p {margin:3px 0}
+.review-info {padding:0 24px}
+.review-controls {display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 24px 18px}
+.review-controls input {flex:1 1 210px;border-radius:8px;border:1px solid var(--line);padding:0 12px;height:38px;font-size:14px}
+.review-scroll {max-height:65vh;overflow:auto;border-radius:0 0 14px 14px}
+.review-scroll table {width:100%;min-width:960px;border-collapse:separate;border-spacing:0;font-size:13px}
+.review-scroll th,.review-scroll td {border:0;border-top:1px solid var(--line);padding:10px 14px;text-align:left;vertical-align:top}
+.review-scroll th {position:sticky;top:0;background:#f3f7f8;color:#465c68}
+.review-scroll td small {display:block;font-size:12px;line-height:1.5;color:var(--soft);margin-top:4px}
+.review-scroll td:nth-child(-n+5) {white-space:nowrap}
+.review-scroll td:nth-child(2) {white-space:normal;width:18%}
+.review-scroll td:nth-child(6) {width:22%}
+.review-scroll td:last-child {width:29%}
+.review-scroll tr:hover td {background:#f5faf9}
+.review-scroll .fit-summary {color:var(--teal);font-variant-numeric:tabular-nums}
+@media(max-width:900px) {
+  .isto-grid {grid-template-columns:1fr;gap:18px}
+}
+@media(max-width:780px) {
+  .flow-versions,.review-info,.review-controls,.isto-grid {padding-inline:14px}
+  .evidence .panel-title {padding-inline:14px}
+  .evidence .actions {flex-wrap:wrap;gap:6px}
+  .evidence .outline {font-size:13px;padding:0 10px}
+  .evidence select,.review-controls input {font-size:16px}
+  .review-controls input {flex-basis:100%}
+  .review-controls select {flex:1 1 130px;min-width:0;padding-inline:7px 20px;background-position:right 5px center}
+  #ji-review summary {font-size:14px;gap:6px;padding:14px}
+  #ji-review summary svg {flex-shrink:0}
+}

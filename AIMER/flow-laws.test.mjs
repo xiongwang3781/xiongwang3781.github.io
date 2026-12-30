@@ -73,7 +73,7 @@ test('Both layers of the existing yield envelope reproduce ductile stress at eve
   }
 });
 test('Forward and inverse operators round-trip for all flow laws across the range',()=>{
-  for(const l of rows) for(const T of l.limitedT?l.temperature:[300,1234,2200]) for(const stress of [.001,67,3000]) {
+  for(const l of rows) for(const T of l.limitedT?l.temperature:[300,1234,2200]) for(const stress of l.limitedStress?l.stress:[.001,67,3000]) {
     const p=calc(l.key,{T,stress});
     assert.ok(Number.isFinite(p.logRate),l.key);
     close(10**calc(l.key,{T,exponent:p.logRate},true).logStress,stress);

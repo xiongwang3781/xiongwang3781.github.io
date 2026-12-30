@@ -1,9 +1,9 @@
-import {creep, fabric, strain, mapDefaults, stressDomain, readSamples, temperatureLimits, cpxFugacity, calciteTerms} from './models.mjs?v=flow1';
+import {creep, fabric, strain, mapDefaults, stressDomain, readSamples, temperatureLimits, cpxFugacity, calciteTerms} from './models.mjs?v=flow2';
 import {mechanism, distributions, deformation, pretty, scientific, mechanismKey, strengthFigure, poleFigure, vpscFigure} from './figures.mjs?v=pyroxene1';
 import {runs} from './olivine.mjs';
-import {envelope, pole, readCtf, readRun} from './research.mjs?v=flow1';
-import {sources} from './sources.mjs?v=flow1';
-import {flowBanner,mountFlow,compareMap,compareStrength,resizeComparison,restoreComparison} from './flow-ui.mjs?v=flow1';
+import {envelope, pole, readCtf, readRun} from './research.mjs?v=flow2';
+import {sources} from './sources.mjs?v=flow2';
+import {flowBanner,mountFlow,compareMap,compareStrength,resizeComparison,restoreComparison} from './flow-ui.mjs?v=flow2';
 
 const $ = id => document.getElementById(id);
 const newMap = mineral => ({mineral, ...mapDefaults[mineral], contours:true, rows:[]});
@@ -73,7 +73,7 @@ function toolsList(){
   };
 }
 const topics = () => [
-  ['map',t('岩石流变','Rheology'),['map','strain']],
+  ['map',t('变形机制图','Deformation Mechanism Maps'),['map','strain']],
   ['flow','Flow Law',['flow-law']],
   ['strength',t('岩石圈强度','Strength'),['strength']],
   ['grains',t('显微构造与 EBSD','Microstructures & EBSD'),['ebsd','grains']],
@@ -1133,7 +1133,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('export')) $('exp
 for(const modal of document.querySelectorAll('dialog'))modal.addEventListener('close',()=>modal.replaceChildren());
 function navigate() {
   const hash=location.hash.slice(1),shared=hash.startsWith('flow-law?');
-  const id=shared?'flow-law':hash;
+  const section=['isto','ji-review','flow-catalog'].includes(hash);
+  const id=shared||section?'flow-law':hash;
   const switchTool=tabs.includes(id)||mineralRoute(id);
   if (mineralRoute(id) && (tab!=='map' || states.map!==maps[id])) {
     stop();
@@ -1151,7 +1152,10 @@ function navigate() {
     stop();tab='map';
     page();
   }
-  if(switchTool && $('lab').getBoundingClientRect().top<0) $('lab').scrollIntoView();
+  if(section) {
+    if(hash==='ji-review') $('ji-review').open=true;
+    $(hash).scrollIntoView();
+  } else if(switchTool && $('lab').getBoundingClientRect().top<0) $('lab').scrollIntoView();
 }
 window.addEventListener('hashchange',navigate);
 screenSize.addEventListener('change',()=>{if(tab==='flow-law')resizeComparison();else if(tab!=='griggs'&&!isApparatus())draw();});

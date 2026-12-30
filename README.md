@@ -43,9 +43,9 @@ The original .m files are preserved for reference. They are not loaded by the la
 
 | Link | Input and interpretation |
 | --- | --- |
-| [Rheology](AIMER/#map) | Overlay diameter (μm) and differential stress (MPa) as `GrainSize,Stress`. For calcite use `GrainSize,EquivalentStress` in the same units. Click the map to inspect the fastest mechanism and component rates. |
+| [Deformation Mechanism Maps](AIMER/#map) | Overlay diameter (μm) and differential stress (MPa) as `GrainSize,Stress`. For calcite use `GrainSize,EquivalentStress` in the same units. Click the map to inspect the fastest mechanism and component rates. |
 | [Flow Law](AIMER/#flow-law) | Search the parameter table, inspect an equation and its sources, or compare up to five terms. Use the parameter plot to explore stress exponent n and activation energy Q. |
-| [Rheology · finite strain](AIMER/#strain) | Vertical shortening followed by simple shear, conserving area. The animation interpolates parameters, not physical time. |
+| [Finite strain](AIMER/#strain) | Vertical shortening followed by simple shear, conserving area. The animation interpolates parameters, not physical time. |
 | [Lithospheric strength](AIMER/#strength) | A two-layer teaching model with frictional failure and dislocation creep. Compare normal and reverse faulting, a prescribed geotherm, peak strength and vertically integrated strength. |
 | [Microstructures · EBSD](AIMER/#ebsd) | PyMTEX reads Oxford Instruments Channel 5 `.ctf` files only. Reconstruct grains for scans, export areas and equivalent diameters, and inspect a Cartesian axis on an upper-hemisphere equal-area projection. No symmetry expansion or ODF fitting. Limit of 25 MB and 150,000 indexed points. |
 | [Microstructures · grain shape](AIMER/#grains) | Import `diameter_um,angle_deg` with 2D long axes measured counterclockwise from +X, 0–180°. Each grain counts once. The default 240 grains are synthetic. |
@@ -79,11 +79,37 @@ mineral but do not encode probe settings or uploaded data.
 
 The [catalogue](AIMER/#flow-law) covers the terms used in all ten mechanism maps
 and both ductile layers of the strength profile. It also includes additional
-mineral and whole-rock fits. The 107 rows cover 19 mineral and 11 rock categories,
-with 57 distinct DOI records. Alternative fits, estimates, extrapolation scenarios,
+mineral and whole-rock fits. The 115 rows cover 19 mineral and 11 rock categories,
+with 60 distinct DOI records. Alternative fits, estimates, extrapolation scenarios,
 model inputs, inversions and proxies have separate entries. The collection is
 selective. Check the linked experiments before using a fit in a model.
 
+* [Latest fits](AIMER/#flow-catalog) keeps all ties from the most recent lead
+  publication year for each material, mechanism, water variable and treatment
+  in this catalogue. The lead source can be a compilation. Year alone does
+  not indicate applicability. All versions restores older fits, model inputs,
+  estimates and scenarios. Search by author or DOI across versions.
+* [Orléans quartz experiments](AIMER/#isto) compares 66 measurements at 1 GPa
+  by temperature, material and water treatment. The data come from the
+  accepted manuscripts of [Ghosh et al. (2022), Tables 2a–b](https://hdl.handle.net/10037/27586)
+  and [Ghosh et al. (2024), Table 1](https://hdl.handle.net/10037/36586).
+  The [2024 corrigendum](https://doi.org/10.1016/j.epsl.2024.118857) remains
+  unchecked. The 2024 values are observations only. The two Tana expressions
+  share one calibration. Set fugacity independently in MPa. The 1500 MPa
+  preset illustrates the calculation at a user-specified fugacity.
+* [Ji, Li & Xu (2021)](AIMER/#ji-review) transcribes [Tables 2 and 3](https://doi.org/10.19762/j.cnki.dizhixuebao.2021034)
+  for comparison only. Search by material, cited author or DOI, and filter by
+  verification status. No rows feed the calculator. Original parameters and
+  units take precedence where checked. For example, the En entry in pyroxene
+  row 12 corresponds to Jd in [Moghadam et al. (2010), Table 2](https://doi.org/10.1093/petrology/egq006).
+  The [Di–Jd comparison](AIMER/#flow-law?example=mo-di) uses natural logarithms
+  for A and restricts predictions to the observed temperature and stress bounds.
+  Di₂₅Jd₇₅ is omitted. Using the published ln A of +4.3 in Eq. 1 gives rates
+  roughly 1500–9800 times those in Table 1. The check is reproducible in
+  [flow-evidence.test.mjs](AIMER/flow-evidence.test.mjs).
+  The [Simpson quartzite comparison](AIMER/#flow-law?example=qt-koch-wet)
+  uses the unrounded stress exponents and activation enthalpies from
+  [Koch et al. (1989)](https://doi.org/10.1029/JB094iB10p13975).
 * Compare strain rates at a common stress, or switch to temperature versus
   flow stress at a prescribed strain rate. The plots keep each term separate.
   Intersections indicate equal rates for a pair and do not establish dominance.
@@ -103,12 +129,13 @@ selective. Check the linked experiments before using a fit in a model.
   [Wang et al. (2026)](https://doi.org/10.1130/G54469.1),
   [supplementary Table S1, v1](https://doi.org/10.1130/GEOL.S.33006923.v1).
   The Hbl row follows that table. The separate GRL fit has different A and Q.
-* The stress–rate view offers 106 observations at their tabulated temperatures
+* The stress–rate view offers 128 observations at their tabulated temperatures
   and within the visible stress range. These are comparison data from the
   underlying studies. They do not provide an independent validation.
 
 | Example | Points | Source and treatment |
 | --- | ---: | --- |
+| [Tana quartzite](AIMER/#flow-law?example=qt-ghosh) | 22 | [Ghosh et al. (2022), Eq. 4 and Tables 2a–b](https://doi.org/10.1016/j.epsl.2022.117814), 0.1 wt% added water only |
 | [Diopside](AIMER/#flow-law?example=di-dry-dis) | 27 | [Jiang et al. (2026), Table 1](https://doi.org/10.3390/min16030232), water-saturated runs |
 | [Anhydrite](AIMER/#flow-law?example=anh) | 17 | [Dorner et al. (2014), Table 1](https://doi.org/10.5194/se-5-805-2014), converted indentation reference values |
 | [Gabbro](AIMER/#flow-law?example=gab) | 62 | [Zhou et al. (2012), Table 1](https://doi.org/10.1029/2011JB008646), time-corrected values excluding flags c, d and missing pairs |

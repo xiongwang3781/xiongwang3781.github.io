@@ -1,9 +1,10 @@
 import {flowLaws,byKey,materials,mechanisms,measures,initialConditions,inputs,fromMap,
-  bibliography,geoURL,evaluate,derivations,derivation} from './flow-laws.mjs?v=flow1';
-import {sources,referenceRIS} from './sources.mjs?v=flow1';
-import {experiments} from './flow-samples.mjs?v=flow1';
+  bibliography,geoURL,evaluate,derivations,derivation,rankedLaws,publicationYear} from './flow-laws.mjs?v=flow2';
+import {evidence,mountEvidence} from './flow-evidence.mjs?v=flow2';
+import {sources,referenceRIS} from './sources.mjs?v=flow2';
+import {experiments} from './flow-samples.mjs?v=flow2';
 import {chart,series,overview,swatch,colors,lawName,lawParts,escapeText as esc,short,scientific,settingsLine,sampleLabel,
-  flags,pointValue,probeText,termUnits,parameterCSV,curveCSV} from './flow-plot.mjs?v=flow1';
+  flags,pointValue,probeText,termUnits,parameterCSV,curveCSV} from './flow-plot.mjs?v=flow2';
 
 const $=id=>document.getElementById(id);
 const mineralCount=new Set(flowLaws.filter(l=>l.kind==='mineral').map(l=>l.material)).size;
@@ -13,6 +14,8 @@ export function flowBanner(t) {
     <div class="flow-intro">
       <span>${mineralCount} ${t('类矿物','minerals')} · ${rockCount} ${t('类岩石','rocks')}</span>
       <button id="flow-to-catalog">${t('参数表','Parameters')} · ${flowLaws.length} ↓</button>
+      <button id="flow-to-isto">${t('奥尔良 · 石英实验','Orléans · Quartz')} ↓</button>
+      <button id="flow-to-ji">${t('嵇少丞等 · 文献对照','Ji et al. · Source check')} ↓</button>
       <button id="flow-to-refs">${t('参考文献','References')} · ${bibliography.length} ↓</button>
     </div>`;
 }
@@ -39,6 +42,9 @@ const presets=[
   ['角闪岩 · 钙质角闪石含量','Amphibolites · calcic amphibole','amp-wang amp gra-f gra-m',{T:1073.15,stress:600,exponent:-14,stressMin:10,stressMax:1500,TMin:773.15,TMax:1273.15}],
   ['藏南下地壳 · 斜长石成分','Southern Tibet · plagioclase','wang-s1-2 wang-s1-4 wang-s1-3 wang-s1-5 wang-s1-6',{T:973.15,exponent:-13}],
   ['藏南下地壳 · 表 S1 端元','Southern Tibet · Table S1','wang-s1-1 wang-s1-3 wang-s1-9 wang-s1-10 wang-s1-11',{T:973.15,exponent:-13}],
+  ['奥尔良 · Tana 石英岩','Orléans · Tana quartzite','qt-ghosh qt-ghosh-r092 qt-hirth',{T:1173.15,f:1500,P:1,stress:125,stressMin:15,stressMax:500,exponent:-6,TMin:973.15,TMax:1223.15}],
+  ['石英岩 · Simpson 原样与加水','Simpson quartzite · water','qt-koch-wet qt-koch-dry',{T:1073.15,P:1,stress:300,exponent:-6}],
+  ['辉石 · 透辉石至硬玉','Pyroxene · Di to Jd','mo-di mo-75 mo-50 mo-jd',{T:1273.15,stress:600,stressMin:35,stressMax:2800,TMin:1140,TMax:1430,exponent:-5}],
   ['强度剖面 · 地壳与地幔','Strength · crust and mantle','qt-hirth ol-dis',{T:973,f:100,P:1,exponent:-15}]
 ];
 function preset(i) {
@@ -47,9 +53,10 @@ function preset(i) {
   conditions.TMax=presets[i][3].TMax??Math.min(2200,conditions.TMin+700);
   return {keys:presets[i][2].split(' '),conditions,index:i};
 }
-let state=preset(0), inverse=false, overlay=true,resizeFlow=()=>{};
+const openingPreset=presets.findIndex(row=>row[2].startsWith('qt-ghosh '));
+let state=preset(openingPreset), inverse=false, overlay=true,resizeFlow=()=>{};
 let displayOverview=false,focusKey='';
-const baseFilters={q:'',kind:'',material:'',mechanism:'',derivation:'',selected:false};
+const baseFilters={q:'',kind:'',material:'',mechanism:'',derivation:'',selected:false,latest:true};
 const filters={...baseFilters};
 const clearFilters=()=>Object.assign(filters,baseFilters);
 export function compareMap(s) {
@@ -78,10 +85,13 @@ const index=new Map(flowLaws.map(l=>[l.key,norm([l.key,...materials[l.material],
   ...l.refs.flatMap(id=>Object.values(sources[id]))].join(' '))]));
 function results() {
   const words=norm(filters.q).split(/\s+/);
-  return flowLaws.filter(l=>(!filters.selected||state.keys.includes(l.key)) &&
-    (!filters.material||l.material===filters.material) && (!filters.kind||l.kind===filters.kind) &&
+  const matchesMaterial=l=>filters.material==='quartz-family'?['qz','qt'].includes(l.material):
+    !filters.material||l.material===filters.material;
+  const list=flowLaws.filter(l=>(!filters.selected||state.keys.includes(l.key)) &&
+    matchesMaterial(l) && (!filters.kind||l.kind===filters.kind) &&
     (!filters.derivation||derivation(l)===filters.derivation) &&
     (!filters.mechanism||l.mechanism===filters.mechanism) && words.every(w=>index.get(l.key).includes(w)));
+  return rankedLaws(list,filters.latest);
 }
 
 function controls(t) {
@@ -203,7 +213,7 @@ function methods(t,icon) {
       <p>${t('应变率 ε̇ 用 s⁻¹，应力 σ 用 MPa，粒径 d 用 μm，温度 T 用 K。活化能 Q（或表观活化焓 H）用 kJ/mol，压力 P 用 GPa，活化体积 V 用 cm³/mol。1 GPa·cm³/mol = 1 kJ/mol。R 通常取 8.314 J/(mol·K)。','Use ε̇ in s⁻¹, σ in MPa, d in μm, T in K, activation energy Q (or apparent activation enthalpy H) in kJ/mol, P in GPa and V in cm³/mol. 1 GPa·cm³/mol = 1 kJ/mol. R is normally 8.314 J/(mol·K).')}</p>
       <p>${t('n 为应力指数，p 为粒径指数，r 为水的指数，u 为 MgCO₃ 摩尔分数的指数。W 依原式取水逸度 fH₂O（MPa）或含水量 Cₒₕ（H/10⁶ Si）。A 的单位随这些指数变化，不能直接比较。破折号表示该项未纳入，不代表实测为零。','n, p, r and u describe stress, grain size, water and MgCO₃ mole fraction, respectively. W is either water fugacity (MPa) or Cₒₕ (H/10⁶ Si). Prefactor units depend on the exponents. A dash means omitted. Explicit zeros are shown separately.')}</p>
       <p>${t('第一张图固定温度，幂律的双对数斜率为 n。第二张图固定应变率，逐项反解应力。交点表示两项预测值相等，此时可能有其他机制占优。固定温度拟合只在对应温度显示单点。房山白云岩低温段用 ln ε̇ = ln ε̇₀ + ασ，两段之间留空。','At fixed temperature the log–log slope of a power law is n. The second plot solves for stress at a fixed strain rate. Crossings show two rates are equal, even if another term dominates. Fixed-temperature fits plot as single points. Low-temperature Fangshan dolomite follows ln ε̇ = ln ε̇₀ + ασ. The transitional interval is blank.')}</p>
-      <p>${t('空心圆为文献表中的同温度实验数据。透辉石用水饱和实验值，硬石膏用压痕换算的参考值，辉长岩用时间校正值。切换到温度图时不叠加实验点。','Open circles denote data at the displayed temperature. Diopside uses saturated runs, anhydrite uses converted indentation values, and gabbro uses time-corrected rates. Experimental points appear only in the stress–rate view.')}</p>
+      <p>${t('空心圆为文献表中的同温度实验数据。Tana 石英岩只叠加含 0.1 wt% 添加水的实验，透辉石用水饱和实验值，硬石膏用压痕换算的参考值，辉长岩用时间校正值。切换到温度图时不叠加实验点。','Open circles denote data at the displayed temperature. Tana quartzite includes only runs with 0.1 wt% added water. Diopside uses saturated runs, anhydrite uses converted indentation values, and gabbro uses time-corrected rates. Experimental points appear only in the stress–rate view.')}</p>
       <p>${t('各项独立绘制，不对不同实验、替代拟合或情景求和。图上虚线表示超出已录入的实验条件或采用外推情景。实线只表示没有触发这些提示，部分文献的实验范围尚未完整录入。地质应变率常远低于实验范围，定量使用前请核实原文。','Terms are independent. Alternative fits and scenarios are never added. Dashes denote extrapolations beyond recorded bounds or assumed scenarios. A solid line only means no such flag, as some experimental ranges are incomplete. Geological rates often fall far below experimental ones. Consult the source before quantitative use.')}</p>
       <p>${t('部分参数来自论文汇编、补充材料或 GeoParams.jl 的文献整理。点开条目可核对转录记录。未注明压力项时不附加 PV。湿样没有 r 时，含水条件已由实验限定。','Some coefficients come from compilations, supplements or GeoParams.jl records. Open a row for provenance. No PV term is added where absent. For wet fits without r, water conditions are specific to the experiments.')}</p>
     </div></details>
@@ -225,10 +235,16 @@ function catalog(t,icon,action) {
     <div class="flow-filters">
       <input type="search" id="flow-q" aria-label="${t('搜索参数库','Search catalogue')}" placeholder="${t('材料、实验条件、作者或 DOI','Material, condition, author or DOI')}" value="${esc(filters.q)}">
       ${group('kind',t('全部类别','All types'),{mineral:['矿物','Minerals'],rock:['岩石','Rocks']})}
-      ${group('material',t('全部材料','All materials'),materials)}
+      ${group('material',t('全部材料','All materials'),{'quartz-family':['石英与石英岩','Quartz and quartzite'],...materials})}
       ${group('mechanism',t('全部机制','All mechanisms'),mechanisms)}
       ${group('derivation',t('全部来源','All sources'),derivations)}
       <button class="flow-link" id="flow-all">${t('重置筛选','Reset filters')}</button>
+    </div>
+    <div class="flow-versions">
+      <div class="flow-switch"><button id="flow-latest">${t('最新拟合','Latest fits')}</button>
+        <button id="flow-history">${t('全部版本','All versions')}</button></div>
+      <button class="flow-link" id="flow-quartz">${t('石英与石英岩','Quartz and quartzite')}</button>
+      <span>${t('最新拟合按材料、机制和水条件分组，同年并列。适用性请查实验条件。','Latest year per material, mechanism and water condition, including ties. Check experimental conditions before use.')}</span>
     </div>
     <div class="flow-actions">
       <div class="flow-switch">
@@ -261,7 +277,7 @@ function row(l,t,icon) {
     !l.s1 && derivation(l)!=='fit'?t(...derivations[derivation(l)]):''].filter(Boolean).join(' · ');
   return `<tr data-id="${l.key}" ${active>=0?`class="is-plotted" style="--trace:${colors[active]}"`:''}>
     <td><label><input type="checkbox" data-compare="${l.key}" aria-label="${esc(lawName(l,t))}" ${active>=0?'checked':''}></label></td>
-    <td><button data-detail="${l.key}"><b>${t(...materials[l.material])}</b><span>${esc(sub)}</span></button></td>
+    <td><button data-detail="${l.key}"><b>${t(...materials[l.material])}</b> <small class="flow-year">${publicationYear(l)}</small><span>${esc(sub)}</span></button></td>
     <td>${t(...mechanisms[l.mechanism])}</td>
     ${cells.map(([k,v])=>`<td data-param="${k}" ${v==null?'class="omitted"':''}>${v??'—'}</td>`).join('')}
     <td>${doiLink(b,b.author)}${l.refs.length>1?` <button class="flow-link" data-detail="${l.key}">+${l.refs.length-1}</button>`:''}</td>
@@ -316,6 +332,8 @@ function updateTable(t,icon,reset=false) {
   const list=results();
   const previous=document.activeElement?.dataset.compare;
   $('flow-show-table').setAttribute('aria-pressed',!displayOverview);
+  $('flow-latest').setAttribute('aria-pressed',filters.latest);
+  $('flow-history').setAttribute('aria-pressed',!filters.latest);
   $('flow-show-overview').setAttribute('aria-pressed',displayOverview);
   $('flow-overview').hidden=!displayOverview;
   $('flow-results').closest('.flow-scroll').hidden=displayOverview;
@@ -395,6 +413,10 @@ function caveats(data,t) {
   const traces=data.traces;
   const values=f=>new Set(traces.map(f));
   const messages=[];
+  if(traces.some(tr=>tr.law.refs.includes('Mo10')))
+    messages.push(t('辉石只显示实验温度和应力范围内的曲线。原文表 2 的 Di₂₅Jd₇₅ 参数无法复现表 1，已排除，见文献对照表 2.55。','Pyroxene curves are limited to the experimental T and stress windows. The Di₂₅Jd₇₅ fit fails to reproduce Table 1 and is excluded. See comparison row 2.55.'));
+  if(traces.some(tr=>tr.law.refs.includes('G22')))
+    messages.push(t('水逸度为独立输入，预设 1500 MPa 仅作演示。改变水逸度只影响曲线，实测点按原表保留。','Fugacity is set independently. The 1500 MPa preset is illustrative. Changing it affects the curves only. Observations retain their reported values.'));
   if(traces.some(tr=>tr.law.s1))
     messages.push(t('S1 标记的是 Wang 等（2026）的模型参数，反演值与替代值依表注单列。','S1 denotes Wang et al. (2026) model inputs. Inverted and proxy values are labelled.'));
   if(values(tr=>tr.law.measure).size>1)
@@ -444,7 +466,7 @@ function draw(t,icon) {
   $('flow-traces').innerHTML=legend(data.traces,t);
   const compact=$('flow-plot').clientWidth<540;
   $('flow-plot').innerHTML=empty?
-    `<div class="flow-empty">${state.keys.length?t('当前条件不适用，请调整温度或粒径。','Adjust the temperature or grain size to activate a term.'):t('从参数库勾选流动律，或选择对比示例。','Choose an example or select laws in the catalogue.')}</div>`:
+    `<div class="flow-empty">${state.keys.length?t('当前条件不适用，请核对温度、粒径、应力或应变率范围。','Check the temperature, grain size, stress or rate range.'):t('从参数库勾选流动律，或选择对比示例。','Choose an example or select laws in the catalogue.')}</div>`:
     chart(data,s,t,{compact});
   const anyDash=data.traces.some(tr=>!tr.dot && tr.points.some(pt=>pt.p.issues.length));
   $('flow-caption').textContent=empty?'':[
@@ -464,7 +486,7 @@ function experimentTools(data,t) {
       const ts=[...new Set(experiments(law).map(o=>o.T))].sort((a,b)=>a-b);
       const temperatures=ts.map(v=>choice(v,v+' K',state.conditions.T)).join('');
       const runs=[...new Set(samples.map(o=>o.run))].join(', ');
-      return `<div class="flow-experiment"><span style="color:${color}">○ ${sampleLabel(law,t)} · ${esc(sources[law.refs[0]].author)} · Table 1</span>
+      return `<div class="flow-experiment"><span style="color:${color}">○ ${sampleLabel(law,t)} · ${esc(sources[law.refs[0]].author)} · ${law.sampleTable||'Table 1'}</span>
         <select data-temperatures aria-label="${t('实验温度','Experimental T')}">${choice('',t('选择温度','Select T'),!ts.includes(state.conditions.T)?'':'-')}${temperatures}</select>
         ${overlay?`<span>${samples.length?runs+' · n = '+samples.length:t('该温度或范围内无数据','No data at this T or range')}</span>`:''}</div>`;
     }).join('');
@@ -493,7 +515,7 @@ export function mountFlow(root,{t,icon,action,solo,notify,download,saveFigure}) 
       </div>
       <div id="flow-readings"></div>
     </section></div>
-    ${catalog(t,icon,action)}${methods(t,icon)}`;
+    ${catalog(t,icon,action)}${evidence(t,icon)}${methods(t,icon)}`;
   const defs=controls(t);
   let data;
   const redraw=()=>{syncControls();data=draw(t,icon);};
@@ -541,7 +563,17 @@ export function mountFlow(root,{t,icon,action,solo,notify,download,saveFigure}) 
     dialog.scrollTop=0;
   }
 
-  $('reset').onclick=()=>{state=preset(0);inverse=false;overlay=true;displayOverview=false;reFilter();refresh();};
+  const plotEvidence=mountEvidence(t,download,T=>{
+    state=preset(openingPreset);
+    state.conditions.T=T;
+    inverse=false;
+    overlay=true;
+    refresh();
+    scroll('flow-comparison');
+  });
+  $('reset').onclick=()=>{state=preset(openingPreset);inverse=false;overlay=true;displayOverview=false;reFilter();refresh();};
+  $('flow-to-isto').onclick=()=>scroll('isto');
+  $('flow-to-ji').onclick=()=>{$('ji-review').open=true;scroll('ji-review');};
   $('flow-to-catalog').onclick=()=>{
     displayOverview=false;
     updateTable(t,icon);
@@ -561,9 +593,22 @@ export function mountFlow(root,{t,icon,action,solo,notify,download,saveFigure}) 
     refresh();
   };
   $('flow-all').onclick=()=>reFilter();
-  $('flow-selected').onchange=e=>{filters.selected=e.target.checked;updateTable(t,icon,true);};
+  $('flow-selected').onchange=e=>{
+    filters.selected=e.target.checked;
+    if(filters.selected)filters.latest=false;
+    updateTable(t,icon,true);
+  };
+  $('flow-quartz').onclick=()=>reFilter({material:'quartz-family',latest:false});
+  $('flow-latest').onclick=()=>{
+    filters.latest=true;
+    filters.selected=false;
+    $('flow-derivation').value=filters.derivation='';
+    updateTable(t,icon,true);
+  };
+  $('flow-history').onclick=()=>{filters.latest=false;updateTable(t,icon,true);};
   for(const k of ['kind','material','mechanism','derivation','q']) $('flow-'+k).oninput=e=>{
     filters[k]=e.target.value;
+    if((k==='derivation'||k==='q')&&filters[k])filters.latest=false;
     if(k==='kind') $('flow-material').value=filters.material='';
     updateTable(t,icon,true);
   };
@@ -600,7 +645,7 @@ export function mountFlow(root,{t,icon,action,solo,notify,download,saveFigure}) 
       modal(lawName(l,t),paramBlock(l,t));
     }
     if(remove) changeSelection(remove,false);
-    if(ref) {displayOverview=false;reFilter({q:ref});scroll('flow-catalog');}
+    if(ref) {displayOverview=false;reFilter({q:ref,latest:false});scroll('flow-catalog');}
     if(stress) adjust('stress',Number(stress));
   };
   $('flow-plot').onclick=e=>{
@@ -640,5 +685,5 @@ export function mountFlow(root,{t,icon,action,solo,notify,download,saveFigure}) 
       .catch(()=>notify(t('图像导出失败，请尝试 SVG。','Export failed. Try SVG.')));
   };
   refresh();
-  resizeFlow=()=>{redraw();if(displayOverview)renderOverview(t,icon,results());};
+  resizeFlow=()=>{redraw();plotEvidence();if(displayOverview)renderOverview(t,icon,results());};
 }
