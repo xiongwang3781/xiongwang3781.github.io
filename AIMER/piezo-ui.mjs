@@ -1,6 +1,6 @@
-import {catalog, families, minerals, evaluate} from './piezometers.mjs?v=p3';
-import {references} from './piezo-references.mjs?v=p3';
-import {audit,evidenceTypes} from './piezo-audit.mjs?v=p3';
+import {catalog, families, minerals, evaluate} from './piezometers.mjs?v=p4';
+import {references} from './piezo-references.mjs?v=p4';
+import {audit,evidenceTypes} from './piezo-audit.mjs?v=p4';
 import {referenceURL, referenceRIS} from './sources.mjs?v=p1';
 import {escapeText as esc} from './flow-plot.mjs?v=flow3';
 
@@ -53,7 +53,7 @@ export function catalogCSV(entries,t) {
   const rows = entries.map(e=>{
     const a=trace(e,tr);
     return [tr(families[e.family]), e.phases.map(k=>tr(minerals[k])).join(' / '),tr(e.name),status(e,t),
-    (e.model?.outputs??[e.output]).map(tr).join(' / '),e.model?.fields.map(f=>label(f,tr)).join(' / '),
+    (e.model?.outputs??[e.output]).map((pair,i)=>tr(pair)+(e.model?.units?' ('+e.model.units[i]+')':'')).join(' / '),e.model?.fields.map(f=>label(f,tr)).join(' / '),
     e.model?.formula,limits(e.model),tr(e.note),e.refs.map(k=>cite(k).author).join(' | '),
     e.refs.map(k=>cite(k).doi).join(' | '),a.level,a.author,a.doi,a.location,a.link,e.id];
   });
@@ -95,7 +95,7 @@ function methods(t,icon) {
     <div class="prose">
       <p>${t('本目录汇集截至 2026 年 12 月检索到的岩石变形与古应力研究，通过 Crossref、OpenAlex、OpenAIRE 和 Semantic Scholar 检索，追溯期刊原文、摘要、补充材料及参考文献。条目包括实验标定、自然样品应用和相关反演方法，仍可能有遗漏。','This catalog covers rock deformation and paleostress studies located through December 2026 using Crossref, OpenAlex, OpenAIRE, Semantic Scholar, articles, supplements and cited references. It includes experimental calibrations, natural applications and related inversions. Coverage is incomplete.')}</p>
       <p>${t('同一矿物、测量方案和应力定义下，优先采用可核实的修订标定。保留不同阈值、步长和统计量的分支。会议摘要、预印本单独标注。需要完整数据反演或尚未核实参数与单位的条目仅列文献。','Verified revisions take precedence for the same mineral, protocol and stress measure. Different thresholds, step sizes and statistics have separate entries. Abstracts and preprints are labeled. Methods that require full inversions or still lack verified parameters or units are listed for reference.')}</p>
-      <p>${t('应力与压力结果均以 MPa 显示。区分差应力、等效应力、分切应力和包裹体残余压力。曲线只改变第一项输入，其余量固定。坐标范围仅用于绘图。仅对已收录的标定范围提示外推。结果为点估计，使用前请核对原文适用条件和误差。','Stresses and pressures use MPa. Distinguish differential, equivalent and resolved shear stress from inclusion pressure. Curves vary only the first input. Axis limits are for display. Estimates are point values. Extrapolation checks use recorded bounds only. Check conditions and uncertainty in the original study.')}</p>
+      <p>${t('应力与压力以 MPa 显示，埋深用 m，GND 密度用 m⁻²。区分差应力、等效应力、分切应力和包裹体残余压力。曲线只改变第一项输入，其余量固定。坐标范围仅用于绘图。仅对已收录的标定范围提示外推。结果为点估计，使用前请核对原文适用条件和误差。','Stresses and pressures use MPa, depth uses m and GND densities use m⁻². Distinguish differential, equivalent and resolved shear stress from inclusion pressure. Curves vary only the first input. Axis limits are for display. Estimates are point values. Extrapolation checks use recorded bounds only. Check conditions and uncertainty in the original study.')}</p>
       <p>${t('核对依据对应页面所列的公式或方法。摘要和转引均标明来源。推导式另列所用关系，参照换算需要同条件的实测值。未取得全文或未核清的内容可能影响适用范围。','The evidence label applies to the displayed relation or method. Abstracts and secondary tables identify the source. Derived relations show their basis. Reference scaling requires matched measurements. Missing full texts or unresolved details may limit applicability.')}</p>
       <p>${t('CSV 包含筛选条目的公式、条件、文献和核对位置。RIS 导出去重后的文献，可直接导入 Zotero。','CSV exports formulas, conditions, sources and verification locations for the filtered entries. Import the deduplicated RIS bibliography into Zotero.')}</p>
     </div></details>`;
@@ -149,7 +149,7 @@ export function mountPiezometers(root,{t,icon,download}) {
     }
     const outputs=model.outputs??[entry.output];
     $('numbers').innerHTML=`<div class="pz-values">${outputs.map((pair,i)=>`<div>
-      <span>${tr(pair)}</span><strong>${format(result.outputs[i])} <small>MPa</small></strong></div>`).join('')}</div>
+      <span>${tr(pair)}</span><strong>${format(result.outputs[i])} <small>${model.units?.[i]??'MPa'}</small></strong></div>`).join('')}</div>
       ${result.fit?`<p class="pz-limits">${result.fit.title?tr(result.fit.title):t('最大似然估计','Maximum likelihood')}　${result.fit.label} = ${format(result.fit.value,6)}${result.fit.unit?' '+result.fit.unit:''}</p>`:''}
       ${result.warnings.map(w=>`<p class="pz-warning">${tr(w)}</p>`).join('')}`;
     $('curve').innerHTML=model.domain?curve(model,values,tr,t):'';

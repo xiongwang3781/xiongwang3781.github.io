@@ -142,18 +142,13 @@ export const olivineDensity={
     formula:'d = 15 / √ρ = 45 G b / σ   ⇒   σ = 3 G b √ρ',calculate:(rho,G,b)=>3*G*b*Math.sqrt(rho)/1e6}
 };
 
-// The abstracts report power exponents without a common absolute intercept.
-// A user-supplied matched measurement supplies the scale in a ratio calculation.
-export const relativeDensity=olivine=>{
-  const n=olivine?1.4:1.3;
-  const range=olivine?[16,150]:[2,20];
-  return {
-    fields:[{...rho,example:1.4e12},input('参照密度 ρ₀','Reference density ρ₀','m⁻²',1e12),input('参照应力 σ₀','Reference stress σ₀','MPa',olivine?40:10)],
-    formula:'ρ ∝ σ^'+n+'   ⇒   σ = σ₀ (ρ/ρ₀)^(1/'+n+')',stressRange:range,
-    calculate:(rho,ref,sigma)=>sigma*(rho/ref)**(1/n),
-    warn:([,,s])=>s<range[0]||s>range[1]?['参照应力超出原实验范围。','Reference stress outside the experimental range.']:null,
-    requiresReference:true
-  };
+// The halite abstract supplies an exponent. A matched measurement supplies the scale.
+export const haliteDensity={
+  fields:[{...rho,example:1.4e12},input('参照密度 ρ₀','Reference density ρ₀','m⁻²',1e12),input('参照应力 σ₀','Reference stress σ₀','MPa',10)],
+  formula:'ρ ∝ σ^1.3   ⇒   σ = σ₀ (ρ/ρ₀)^(1/1.3)',stressRange:[2,20],
+  calculate:(rho,ref,sigma)=>sigma*(rho/ref)**(1/1.3),
+  warn:([,,s])=>s<2||s>20?['参照应力超出原实验范围。','Reference stress outside the experimental range.']:null,
+  requiresReference:true
 };
 
 export const twinFits=[
@@ -263,13 +258,19 @@ const quartzC = [
   [0,0,0,0,17.7021,39.431925]
 ];
 
-function stiffness(text) {
+export function matrix6(text) {
   if(typeof text!=='string') return null;
   const rows=text.trim().split(/\r?\n/).filter(row=>row.trim());
   if(rows.length!==6) return null;
   const C=rows.map(row=>row.trim().split(/\s*[,，;；]\s*|\s+/)
     .map(x=>x?Number(x.replace('−','-')):NaN));
   if(C.some(row=>row.length!==6||!row.every(Number.isFinite))) return null;
+  return C;
+}
+
+function stiffness(text) {
+  const C=matrix6(text);
+  if(!C) return null;
   // Stable linear elasticity requires a symmetric positive-definite matrix.
   const L=C.map(()=>[]);
   for(let i=0;i<6;i++) for(let j=0;j<=i;j++) {

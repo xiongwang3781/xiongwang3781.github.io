@@ -83,7 +83,7 @@ It is a curated collection and may omit studies. For a given material, observabl
 use the newest verified revision. Different protocols remain separate. For example, the
 [2025 median-intercept proposal](https://doi.org/10.5194/egusphere-egu25-907) excludes grain boundaries,
 whereas the [2020 calibration](https://doi.org/10.1029/2020GL090056) uses a 1° threshold and an arithmetic mean.
-Calculators report point estimates in MPa. Check calibration bounds and stress definitions before comparison.
+Stress and pressure estimates are in MPa. Depth uses m and GND density uses m⁻². Check calibration bounds and stress definitions before comparison.
 
 Each entry links its displayed relation or protocol to the evidence used, including the equation,
 table or figure when available. The CSV includes these audit fields. RIS contains distinct cited works.
@@ -108,7 +108,39 @@ The [Platt models](https://doi.org/10.1016/j.jsg.2023.104987) use metres and pas
 Their approximate grain-size curves use Appendix B for quartz, olivine and calcite and the
 published Section 11 prefactor for feldspar.
 
-Some calculators are conversions. Matched-reference density scaling requires an actual density and
+The fabric-dependent quartz wattmeters follow [Tokle & Hirth](https://doi.org/10.1029/2020JB021475),
+Eqs. 6 and 7 and the [authors’ code](https://doi.org/10.3929/ethz-b-000473283).
+They use exp[(Q − Qg)/RT]. Printed Eq. 8 reverses this sign. For n = 3 the site uses
+Table 1's 8.3 × 10⁻¹³, while the script uses 8.0 × 10⁻¹³. The [olivine growth correction](https://doi.org/10.1029/2020JB020415)
+assumes a known constant P–T anneal and applies the grain-size calibration after reversing growth.
+
+The quartz-in-zircon calculators use crystal-frame tensor components. The three relaxation
+matrices were transcribed to six significant digits from [Gonzalez, Mazzucchelli, Angel & Alvaro
+(2021), Data Set S2](https://doi.org/10.4121/14537856) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+All 45 S1 → S3 strain vectors reproduce to within 10⁻¹². With the tabulated stiffnesses,
+the extreme pressures differ from the ranges in §5.2 by up to 1.7 MPa.
+Inferring entrapment conditions requires additional constraints.
+
+For HR-EBSD, supply a proper rotation mapping crystal to sample coordinates and six observable
+Nye components. Olivine uses [pinv6](https://doi.org/10.1016/j.ultramic.2016.06.002) in the curvature basis.
+Quartz uses [19 dislocation types](https://doi.org/10.1016/j.jsg.2017.12.012) with the edge/screw
+weights of Eq. 8. The code sums absolute densities within families. Family contributions can
+be nonunique. Neither density nor map-relative stress alone determines absolute paleostress.
+
+The [Bai & Kohlstedt](https://doi.org/10.1016/0040-1951%2892%2990365-D) calculator uses
+Eq. 2 directly with B = 0.00174 and s = 1.37. Multiply their Table 1 values by 10¹¹ to get m⁻².
+The [original Taylor model](https://doi.org/10.1098/rspa.1934.0106) uses shear strain and available
+glide length. The forest-density relation has a separate entry.
+[Stipp et al.](https://doi.org/10.1029/2005JB003852), Fig. 8 reproduces the optical calibration.
+[Bruijn & Skemer](https://doi.org/10.1002/2014GL060607), Table 1 gives an alternative transcription of
+the orthopyroxene relation, displayed alongside the later compilation.
+
+The [cubic-host models](https://doi.org/10.1016/j.lithos.2019.105218) implement Eqs. 5–7.
+Use your own volume and axial ratios from equations of state and replace the illustrative relaxation
+matrix with the one for the actual mineral pair, orientation and geometry. Relaxation acts on strain.
+The inverse converts dimensionless inputs to microstrain.
+
+Some calculators are conversions. Matched-reference halite scaling requires an actual density and
 stress pair from comparable conditions. For tourmaline microboudins, paste one row per aspect-ratio
 class with aspect ratio, fractured count and total count. The elastic matrix fit maximizes the grouped
 binomial likelihood in [Matsumura et al., Eqs. 1, 7, 9 and 11](https://doi.org/10.1186/s40623-017-0669-4). Equation 2 converts the fitted parameter to MPa.

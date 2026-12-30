@@ -40,7 +40,7 @@ test('calculations require complete finite values and never infer missing inputs
     const values=e.model.fields.map(f=>f.example);
     const result=evaluate(e,values);
     assert.ok(result,e.id);
-    assert.equal(result.warnings.length,['quig-tension','sg-custom'].includes(e.id)?1:0,e.id);
+    assert.equal(result.warnings.length,['quig-tension','sg-custom','cubic-host','cubic-inverse'].includes(e.id)?1:0,e.id);
     assert.equal(result.outputs.length,e.model.outputs?.length??1);
     assert.ok(result.outputs.every(Number.isFinite));
     for(let i=0;i<values.length;i++) {
@@ -127,12 +127,10 @@ test('published forward fits invert in their own grain statistic and pressure un
 test('Toriumi uses interior dislocations and matched scalings require independent reference pairs',()=>{
   near(run('sg-toriumi',15,70,.5).outputs[0],105);
   near(run('rho-interior',1e12,70,.5).outputs[0],105);
-  for(const [id,p,s] of [['rho-ol',1.4,30],['rho-halite',1.3,5]]) {
-    assert.ok(entry(id).model.requiresReference);
-    near(run(id,1e12*2**p,1e12,s).outputs[0],s*2);
-    assert.ok(run(id,1e11,1e12,200).warnings.length);
-    assert.equal(run(id,1e12,0,s),null);
-  }
+  assert.ok(entry('rho-halite').model.requiresReference);
+  near(run('rho-halite',1e12*2**1.3,1e12,5).outputs[0],10);
+  assert.ok(run('rho-halite',1e11,1e12,200).warnings.length);
+  assert.equal(run('rho-halite',1e12,0,5),null);
 });
 
 test('signed quartz pressures, strains, ruby components and diamond entrapment',()=>{
@@ -320,4 +318,119 @@ test('Johnson and Vel Eq. 10 uses K, MPa fugacity, µm and axial rate',()=>{
   near(run('wattmeter',10,1e-5,1173,4910).outputs[0],36.56095600023);
   near(run('wattmeter',5,2e-5,1173,4910).outputs[0],36.56095600023*8);
   assert.equal(run('wattmeter',10,1e-5,0,4910),null);
+});
+
+test('Tokle & Hirth steady state matches forward growth and fabric-specific flow laws',()=>{
+  const rms=run('qz-watt-rms',10,900,1.5,1);
+  near(rms.fit.value,4909.4704216934315);
+  const [prism,basal,mean]=rms.outputs;
+  near(3197.77657157894*prism**-1.25,10);
+  near(1949.70794923787/basal,10);
+  near(mean,(prism+basal)/2);
+  const m=run('qz-watt-mean',5,900,1.5,1);
+  near(m.outputs[1],basal*2*(.015/.04)**.25);
+  assert.equal(run('qz-watt-mean',10,600,1,1).warnings.length,2);
+  assert.equal(run('qz-watt-rms',10,900,1.5,1.1),null);
+});
+
+test('olivine growth uses SI size and rejects impossible annealing histories',()=>{
+  const result=run('ol-anneal',20,1100,1.4,5000);
+  near(result.fit.value,19.91351398746);
+  near(result.outputs[0],run('olivine',result.fit.value).outputs[0]);
+  near(run('ol-anneal',20,1100,1.4,0).outputs[0],run('olivine',20).outputs[0]);
+  assert.equal(run('ol-anneal',1,1200,1.4,5000),null);
+});
+
+test('Yamaji cap and sample correction use fitted parameters and the supplied CRSS',()=>{
+  const r=run('twin-cap',60,.5,10);
+  near(r.outputs[0],40);
+  near(r.outputs[1],20*Math.sqrt(3));
+  assert.equal(run('twin-cap',0,0,10),null);
+  assert.equal(run('twin-cap',90,.5,10),null);
+  near(run('twin-bias',5,300,10).outputs[1],55.0696978449);
+  assert.equal(run('twin-bias',5,200,10),null);
+  assert.equal(run('twin-bias',6,75,10).warnings.length,1);
+});
+
+test('stylolite reference cases use the reported length order and unrounded stress for depth',()=>{
+  const r=run('stylolite-depth',1.466,43,.26,.24,2.4);
+  near(r.outputs[0],21.83478817763);
+  near(r.outputs[1],927.40350737);
+  assert.equal(run('stylolite-depth',1,20,.5,.2,2.5),null);
+  const t=run('tectonic',.70,.95,6,0,14,.25,.27);
+  assert.deepEqual(t.outputs.slice(0,3).map(x=>+x.toFixed(1)),[17.7,6,1.8]);
+  const csv=catalogCSV([entry('stylolite-depth'),entry('gnd-qz')],(zh,en)=>en);
+  assert.match(csv,/Paleoburial h \(m\)/);
+  assert.match(csv,/Estimated GND density \(m⁻²\)/);
+});
+
+test('quartz-in-zircon S1 to S3, soft eclogite, with engineering shear and compression-positive pressure',()=>{
+  const r=run('qz-zrn-relax',1,-.009593,-.008198,-.006581,.001024,-.001766,.002438);
+  const relaxed=run('quartz-zircon',-.00794787442388,-.00657411285478,-.00492214192946,.00096429005908,-.00166516525889,.00239934460944);
+  r.outputs.forEach((s,i)=>near(s,relaxed.outputs[i]));
+  near(r.outputs[0],719.92165772);
+  near(r.outputs[4],32.77039172447);
+  assert.equal(run('qz-zrn-relax',3,0,0,0,0,0,0),null);
+  near(run('quartz-zircon',.001,.001,.001,0,0,0).outputs[0],-113);
+});
+
+test('hydrostatic Raman check and cryogenic ruby splitting use separate reference conventions',()=>{
+  near(run('quig-464',3.791).outputs[0],425.455418788);
+  assert.equal(run('quig-464',-1),null);
+  near(run('ruby-split',.3,61,8).outputs[0],1372.931);
+  near(run('ruby-split',.075,61,8).outputs[0],1372.931/2);
+  assert.equal(run('ruby-split',.3,61,30),null);
+});
+
+test('free-surface HR-EBSD recovers isotropic strain from normal stress, retaining shear',()=>{
+  const C='100 20 20 0 0 0\n20 100 20 0 0 0\n20 20 100 0 0 0\n0 0 0 40 0 0\n0 0 0 0 40 0\n0 0 0 0 0 40';
+  const r=run('hr-surface',.001,0,.001,-.001,0,C);
+  [160,80,0,80,-80,0].forEach((v,i)=>near(r.outputs[i],v));
+  assert.equal(run('hr-surface',0,0,0,0,0,'0'),null);
+});
+
+test('GND inversion agrees with a NumPy pseudoinverse and a split-variable HiGHS linear program',()=>{
+  const Q='.36 -.48 .8\n.8 .6 0\n-.48 .64 .6';
+  const obs=[-43,215,-278,2,652,333];
+  const r=run('gnd-ol',Q,.475,.598,...obs);
+  near(r.outputs[0]/1e12,2.727568760432);
+  near(r.outputs.at(-1),41.0599824775);
+  assert.equal(r.warnings.length,1);
+  const q=run('gnd-qz',Q,.491,.54,...obs,.1).outputs;
+  const cost=q.slice(1,5).reduce((s,x)=>s+x,0)/.9+q[5]+q[6];
+  near(cost/1e12,3.273645834052);
+  near(q.at(-1),0);
+  assert.equal(run('gnd-qz',Q,.491,.54,...obs,.5),null);
+  assert.equal(run('gnd-ol','1 0 0 0 1 0 0 0 -1',.475,.598,...obs),null);
+  const zero=run('gnd-ol',Q,.475,.598,0,0,0,0,0,0);
+  assert.ok(zero.outputs.every(x=>x===0));
+});
+
+
+test('Bai & Kohlstedt Table 1 densities use 10⁷ cm⁻² as 10¹¹ m⁻² and Eq. 2 uses the full exponent',()=>{
+  near(run('rho-ol',1.8e11).outputs[0],29.1401902293);
+  near(run('rho-ol',.00174*(100/65000)**1.37/(.5e-9)**2).outputs[0],100);
+  assert.equal(run('rho-ol',1.8e11,1e11,30),null);
+  assert.ok(run('rho-ol',2.5e12).warnings.length);
+  near(run('opx',8).fit.value,193.6234183157);
+});
+
+test('Taylor strain model includes the threshold and converts glide length independently of displacement',()=>{
+  near(run('taylor-strain',.1,70,.5,20,.2,5).outputs[0],27.1359436212);
+  near(run('taylor-strain',0,70,.5,20,.2,0).outputs[0],0);
+  assert.equal(run('taylor-strain',.1,70,.5,0,.2,0),null);
+});
+
+test('Mazzucchelli Eqs. 5–7 use a general R on strain before C, with separately scaled inverse outputs',()=>{
+  const R='0.8 0.2 0 0 0 0\n0 0.7 0 0 0 0\n0 0 0.6 0 0 0\n0.1 0 0 0.5 0 0\n0 0 0 0 0.6 0\n0 0 0 0 0 0.9';
+  const C='100 20 20 0 0 0\n20 100 20 0 0 0\n20 20 100 0 0 0\n0 0 0 40 0 0\n0 0 0 0 40 0\n0 0 0 0 0 40';
+  const host=1.002;
+  const forward=run('cubic-host',host**3,.995/host,.99/host,1/host,R,C);
+  const relaxed=[-.006,-.007,0,-.0005,0,0];
+  const inverse=run('cubic-inverse',...relaxed,R);
+  [1820/3,-740,-820,-260,-20,0,0].forEach((s,i)=>near(forward.outputs[i],s));
+  [-5000,-10000,0,0,0,0].forEach((s,i)=>near(inverse.outputs[i],s));
+  const singular=R.replace('0.9','0');
+  assert.equal(run('cubic-inverse',...relaxed,singular),null);
+  assert.equal(run('cubic-host',1,.999,1,1,singular,C),null);
 });
