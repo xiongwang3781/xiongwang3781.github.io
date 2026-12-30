@@ -21,7 +21,7 @@ xiongwang3781.github.io/
 │   ├── publications.json        # Journal papers & open datasets
 │   └── products.json            # One featured entry for the AIMER platform
 ├── products/                    # Each product lives in its own isolated folder
-│   ├── hthp-3d-suite/           # HTHP 3D Models (Griggs / Multi-Anvil) + GIFs
+│   ├── hthp-3d-suite/           # 5 GPa Griggs 3D model and assembly GIFs
 │   ├── griggs-data-reduction/   # Preview asset for Griggs_CUGW_blank.html
 │   └── vpsc-amphibole/          # VPSC8 hornblende microstructure animations (4 GIFs)
 └── AIMER/                       # Browser-based Rock Deformation Lab and original scripts
@@ -50,8 +50,7 @@ The original .m files are preserved for reference. They are not loaded by the la
 | [Microstructures · EBSD](AIMER/#ebsd) | PyMTEX reads Oxford Instruments Channel 5 `.ctf` files only. Reconstruct grains for scans, export areas and equivalent diameters, and inspect a Cartesian axis on an upper-hemisphere equal-area projection. No symmetry expansion or ODF fitting. Limit of 25 MB and 150,000 indexed points. |
 | [Microstructures · grain shape](AIMER/#grains) | Import `diameter_um,angle_deg` with 2D long axes measured counterclockwise from +X, 0–180°. Each grain counts once. The default 240 grains are synthetic. |
 | [VPSC simulation](AIMER/#vpsc) | Compare four precomputed VPSC8 runs, inspect relative slip activity and view separate hornblende animations. Download the [notebook](AIMER/AIMER-VPSC8.ipynb) to rerun with custom increments. Load its `aimer.csv` here. |
-| [Griggs experiments](AIMER/#griggs) | Open the CUGW data reduction studio or the apparatus workspace. |
-| [3D apparatus](AIMER/#apparatus) | Switch between the 5 GPa Griggs and [18/12 multi-anvil](AIMER/#anvil) assemblies. WebGL required. The multi-anvil viewer uses local Three.js r128, precompiled Tailwind 3.4.17 CSS and inline Lucide 0.460.0 icons. See the [license notices](products/hthp-3d-suite/anvil-assets/LICENSES.txt). |
+| [Griggs lab](AIMER/#griggs) | Open the CUGW data reduction studio or explore the [5 GPa Griggs assembly](AIMER/#apparatus) in 3D with WebGL. |
 
 The first PyMTEX import downloads Pyodide 0.28.3, NumPy, SciPy and the
 [PyMTEX](https://github.com/mtex-toolbox/pymtex) Python wheel (`mtex==1.0.0`)

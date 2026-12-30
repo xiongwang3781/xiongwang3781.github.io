@@ -21,17 +21,17 @@
           "Compare flow laws with the Orléans quartz experiments and trace parameters to their sources.",
           "Plot lithospheric strength profiles and simulate finite strain.",
           "Analyze EBSD scans in CTF format with PyMTEX and compare VPSC8 simulations.",
-          "Process Griggs experiments and explore Griggs and multi-anvil assemblies in 3D."
+          "Process Griggs experiment data and explore the 5 GPa Griggs assembly in 3D."
         ],
         "zh": [
           "在 Flow Law 中对比流动律与奥尔良大学石英实验数据，追溯矿物和岩石参数的原始文献。",
           "绘制岩石圈强度剖面，模拟有限应变。",
           "用 PyMTEX 分析 CTF 格式的 EBSD 数据，对比 VPSC8 模拟结果。",
-          "处理 Griggs 实验数据，查看流变仪和大压机组装件的三维模型。"
+          "处理 Griggs 实验数据，查看 5 GPa 流变仪的三维组装模型。"
         ]
       },
-      "tags": ["Deformation Mechanism Maps", "PyMTEX · EBSD", "VPSC8", "Griggs", "3D"],
-      "preview": "AIMER/preview.jpg?v=hydration1",
+      "tags": ["Deformation Mechanism Maps", "PyMTEX · EBSD", "VPSC8", "Griggs lab"],
+      "preview": "AIMER/preview.jpg?v=griggs1",
       "appUrl": "AIMER/"
     }
   ]

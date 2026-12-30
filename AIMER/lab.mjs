@@ -15,23 +15,29 @@ const defaults = {
   strength: {moho:35, base:130, tm:600, friction:.6, pore:.4, exponent:-15, mode:'normal'},
   ebsd: {data:null, phase:1, axis:2, resolution:72},
   vpsc: {path:0, active:0, step:25, film:0, custom:null},
-  griggs: {}, apparatus: {}, anvil: {}
+  griggs: {}, apparatus: {}
 };
 const tabs = Object.keys(defaults);
 const states = structuredClone(defaults);
 const mineralRoute = id => Object.hasOwn(maps,id);
-const initialHash = location.hash.slice(1);
+function currentRoute() {
+  if (location.hash==='#anvil') history.replaceState(history.state,'','#griggs');
+  return location.hash.slice(1);
+}
+const initialHash = currentRoute();
 states.map = maps[mineralRoute(initialHash) ? initialHash : 'olivine'];
 const selected = () => states[tab];
 const screenSize = matchMedia('(max-width: 600px)');
 let tab = tabs.includes(initialHash) ? initialHash : 'map';
-const isApparatus = () => tab==='apparatus'||tab==='anvil';
+const griggsTabs = ['griggs','apparatus'];
+const isGriggsLab = () => griggsTabs.includes(tab);
 let lang = 'zh';
 try {
   const saved = localStorage.getItem('xw-homepage-lang');
   if (saved === 'zh' || saved === 'en') lang=saved;
 } catch { /* Storage may be disabled. */ }
 const t = (zh,en) => lang === 'zh' ? zh : en;
+const griggsLabName = () => t('Griggs 实验','Griggs lab');
 const minerals = () => ({
   olivine: t('干橄榄石','Dry olivine'),
   'wet-olivine': t('湿橄榄石','Wet olivine'),
@@ -68,8 +74,8 @@ function toolsList(){
     'flow-law':'Flow Law',map:t('变形机制图','Mechanism map'),strain:t('有限应变模拟','Finite strain'),
     grains:t('粒径与取向统计','Grain size and fabric'),ebsd:t('EBSD 取向投影','EBSD pole projection'),
     vpsc:t('VPSC8 多晶模拟','VPSC8 simulation'),
-    strength:t('岩石圈强度剖面','Lithospheric strength'),griggs:t('Griggs 实验','Griggs lab'),
-    apparatus:t('Griggs 流变仪 · 5 GPa','Griggs · 5 GPa'), anvil:t('大压机 · 18/12','Multi-Anvil · 18/12')
+    strength:t('岩石圈强度剖面','Lithospheric strength'),griggs:t('实验概览','Overview'),
+    apparatus:t('5 GPa 流变仪三维模型','5 GPa Griggs 3D model')
   };
 }
 const topics = () => [
@@ -78,8 +84,7 @@ const topics = () => [
   ['strength',t('岩石圈强度','Strength'),['strength']],
   ['grains',t('显微构造与 EBSD','Microstructures & EBSD'),['ebsd','grains']],
   ['vpsc',t('VPSC 模拟','VPSC'),['vpsc']],
-  ['griggs',t('Griggs 实验','Griggs lab'),['griggs']],
-  ['apparatus',t('实验装置 3D','3D apparatus'),['apparatus','anvil']]
+  ['griggs',griggsLabName(),griggsTabs]
 ];
 const paths = {
   flow:'M3 3v18h18M6 16l15-5M6 19 19 3',
@@ -91,7 +96,6 @@ const paths = {
   map:'M3 6c6-9 11 9 18 0M3 12c6-9 11 9 18 0M3 18c6-9 11 9 18 0',
   strength:'M3 3v18h18M3 3l11 7-8 3 13 1-16 7',
   vpsc:'M3 18V6l9-4 9 4v12l-9 4zM3 6l9 5 9-5M12 11v11',
-  apparatus:'m12 2 9 5v10l-9 5-9-5V7zm0 10 9-5m-9 5L3 7m9 5v10',
   griggs:'M4 3h16M4 21h16M6 3v18M18 3v18M10 3v5h4V3M10 21v-5h4v5M9 10h6v4H9z',
   grains:'m8 2 5 3v6l-5 3-5-3V5zm5 9 6 2 2 6-5 3-6-2-2-6m5-9 6-1 3 5-3 4',
   strain:'M2 20 8 4h14l-6 16zm13-16-6 16m-4-8h14',
@@ -444,41 +448,41 @@ function additionalMethods(id) {
     <p>${t('每千米取摩擦和蠕变强度的较小值。莫霍面上下分别取值，分段梯形积分。地壳脆韧转换深度取蠕变首次控制强度处，无交点显示横线。未计入应变软化、矿物混合或局部热异常。','Take the lower strength at 1 km spacing and integrate by trapezoids separately across each layer. Crustal BDT is the first creep-limited depth, or a dash when absent. No strain softening, mineral mixing or local thermal anomalies.')}</p>`;
 }
 
-const modelFiles = {
-  apparatus: '../products/hthp-3d-suite/cugw_5_gpa_griggs_3d.html',
-  anvil: '../products/hthp-3d-suite/18_12_multi_anvil_18_12_3d_1.html'
-};
 function apparatus() {
-  const griggs=tab==='apparatus';
-  const title=toolsList()[tab];
-  const tip=griggs
-    ? t('按 12 步组装 34 个零件，切换剖面观察样品、加热器和 45° 热电偶接头。','Follow the 12-step assembly of 34 parts. Inspect the sample, heater and 45° thermocouple joint in section.')
-    : t('对比完整八面体、半剖和四分之一剖面，查看样品仓位置与热场示意。','Switch between full, half and quarter cuts to inspect the sample chamber and the schematic temperature field.');
+  const model='../products/hthp-3d-suite/cugw_5_gpa_griggs_3d.html';
   return `<section class="panel viewer">
     <div class="panel-title">${toolSwitcher()}
-      <a href="${modelFiles[tab]}" class="primary" target="_blank" rel="noopener">${t('新窗口打开','Open in new tab')}${icon('external',15)}</a>
+      <a href="${model}" class="primary" target="_blank" rel="noopener">${t('新窗口打开','Open in new tab')}${icon('external',15)}</a>
     </div>
-    <p>${tip}</p>
-    <iframe title="${title}" src="${modelFiles[tab]}" allowfullscreen></iframe>
+    <p>${t('按 12 步组装 34 个零件，切换剖面观察样品、加热器和 45° 热电偶接头。','Follow the 12-step assembly of 34 parts. Inspect the sample, heater and 45° thermocouple joint in section.')}</p>
+    <iframe title="${toolsList().apparatus}" src="${model}" allowfullscreen></iframe>
   </section>
-  <details class="info" id="methods"><summary>${icon('book')}${t('模型说明','About the models')}${icon('down')}</summary>
-    <div class="prose"><p>${t('两套装置均可旋转、缩放或分解查看。需要浏览器支持 WebGL，手机上建议横屏或新窗口查看。大压机热场为教学示意，定量分析须使用实测标定。','Rotate, zoom and disassemble either model in a WebGL browser. On mobile, try landscape view or a new tab. The multi-anvil thermal overlay is schematic. Quantitative work requires calibration.')}</p>
-    <p><a href="#griggs">${t('前往 Griggs 实验数据处理','Go to Griggs data reduction')} →</a></p></div>
+  <details class="info" id="methods"><summary>${icon('book')}${t('模型说明','About the model')}${icon('down')}</summary>
+    <div class="prose"><p>${t('可旋转、缩放或分解查看 Griggs 流变仪。需要浏览器支持 WebGL，手机上建议横屏或新窗口查看。','Rotate, zoom and disassemble the Griggs apparatus in a WebGL browser. On mobile, try landscape view or a new tab.')}</p></div>
   </details>`;
 }
 
 function griggs() {
+  if (tab==='apparatus') return apparatus();
   const base='../products/hthp-3d-suite/';
-  return `<section class="tools">
-    <article><img src="../products/griggs-data-reduction/preview.png" alt="Griggs">
-      <div><h2>${t('Griggs 力学数据处理','Griggs data reduction')}</h2>
-      <p>${t('导入 CUGW 5 GPa 改良型流变仪的 Excel 数据，识别接触点、校正装置柔度、对比多组应力与应变曲线。','Load CUGW 5 GPa Excel runs, fit contact points, correct for apparatus compliance and compare stress–strain curves.')}</p>
-      <a class="primary" href="../Griggs_CUGW_blank.html" target="_blank" rel="noopener">${t('打开数据处理工具','Open data studio')}</a></div></article>
-    <article><div class="assembly">${['axial_compression','simple_shear'].map((v,i)=>`<figure><img src="${base}griggs_${v}.gif" alt=""><figcaption>${i?t('简单剪切','Simple shear'):t('轴向压缩','Axial compression')}</figcaption></figure>`).join('')}</div>
-      <div><h2>${t('5 GPa 流变仪三维组装','5 GPa Griggs assembly')}</h2>
-      <p>${t('对比轴向压缩和简单剪切组装，检查样品位置、热电偶走向和装置剖面。','Compare compression and shear assemblies, inspect sample position and trace the thermocouple through the cutaway.')}</p>
-      <a class="primary" href="#apparatus">${t('打开三维模型','Open 3D model')}</a></div></article>
-    </section><details class="info" id="methods"><summary>${icon('book')}${t('实验数据与模型','Data and models')}${icon('down')}</summary><div class="prose">${t('数据处理工具面向 CUGW 5 GPa 的 .xlsx 和 .xlsm 记录。先核对通道、样品尺寸和加载模式，再拟合接触点。三维模型用于理解装置几何关系。','Use CUGW 5 GPa .xlsx or .xlsm files. Verify channels, specimen dimensions and loading mode before fitting contact. The 3D model illustrates assembly geometry.')}</div></details>`;
+  return `<section class="panel tools">
+    <div class="assembly">
+      <figure><img src="${base}griggs_axial_compression.gif" alt=""><figcaption>${t('轴向压缩','Axial compression')}</figcaption></figure>
+      <figure><img src="${base}griggs_simple_shear.gif" alt=""><figcaption>${t('简单剪切','Simple shear')}</figcaption></figure>
+    </div>
+    <div class="tool-details">
+      <h2>${t('CUGW 5 GPa 改良型 Griggs 流变仪','CUGW 5 GPa modified Griggs apparatus')}</h2>
+      <p>${t('导入 Excel 实验数据，识别接触点、校正装置柔度，对比多组应力–应变曲线。','Import Excel data to fit contact points, correct for apparatus compliance and compare stress–strain curves.')}</p>
+      <p>${t('对比轴向压缩和简单剪切组装，在三维剖面中查看样品位置与热电偶走向。','Compare axial compression and simple shear assemblies. Inspect the sample position and thermocouple path in the 3D cutaway.')}</p>
+      <div class="actions">
+        <a class="primary" href="../Griggs_CUGW_blank.html" target="_blank" rel="noopener">${t('打开数据处理工具','Open data studio')}${icon('external',15)}</a>
+        <a class="outline" href="#apparatus">${t('打开三维模型','Open 3D model')}</a>
+      </div>
+    </div>
+  </section>
+  <details class="info" id="methods"><summary>${icon('book')}${t('实验数据与模型','Data and model')}${icon('down')}</summary>
+    <div class="prose">${t('数据处理工具面向 CUGW 5 GPa 的 .xlsx 和 .xlsm 记录。先核对通道、样品尺寸和加载模式，再拟合接触点。三维模型用于理解装置几何关系。','Use CUGW 5 GPa .xlsx or .xlsm files. Verify channels, specimen dimensions and loading mode before fitting contact. The 3D model illustrates assembly geometry.')}</div>
+  </details>`;
 }
 
 function page() {
@@ -505,7 +509,7 @@ function page() {
       ${topics().map(([id,name,ids])=>`<a href="#${ids[0]}" data-tab="${ids[0]}" ${ids.includes(tab)?'aria-current="page"':''}>${icon(id,20)}${name}</a>`).join('')}
     </div></div>
     <div class="wrap body">
-      ${tab==='flow-law'?'<div id="flow-root"></div>':isApparatus()?apparatus():tab==='griggs'?griggs():`<div class="workspace">
+      ${tab==='flow-law'?'<div id="flow-root"></div>':isGriggsLab()?griggs():`<div class="workspace">
         <aside>
           <div class="panel-title"><h2>${icon('settings',19)}${t('参数设置','Parameters')}</h2>${action('reset',text.reset(),'reset')}</div>
           ${toolSwitcher()}
@@ -539,7 +543,7 @@ function page() {
     <span>${icon('lock',15)}${t('导入的数据仅在本机处理','Imported data stays on this device')}</span></div>`;
   $('language').onclick=changeLanguage;
   if(tab==='flow-law') mountFlow($('flow-root'),{t,icon,action,solo,notify,download,saveFigure});
-  else if(tab!=='griggs'&&!isApparatus()) { bind(); draw(); }
+  else if(!isGriggsLab()) { bind(); draw(); }
   if($('flow-transfer')) $('flow-transfer').onclick=()=>tab==='map'?compareMap(selected()):compareStrength(selected());
 }
 
@@ -688,10 +692,11 @@ function methods() {
 
 function resources() {
   const links = [
-    ['map','../Griggs_CUGW_blank.html',t('Griggs 实验数据处理','Griggs data reduction'),t('应力、应变与实验曲线','Stress, strain and experimental curves')],
-    ['grains','../products/vpsc-amphibole/FiveModes_evolution_PPT.gif',t('角闪石组构演化','Hornblende fabric evolution'),t('五种变形模式下的 VPSC8 模拟','VPSC8 simulations of five strain paths')],
-    ['apparatus','#apparatus',t('高温高压实验装置','3D apparatus'),t('Griggs 流变仪与大压机','Griggs and multi-anvil models')]
+    ['grains','../products/vpsc-amphibole/FiveModes_evolution_PPT.gif',t('角闪石组构演化','Hornblende fabric evolution'),t('五种变形模式下的 VPSC8 模拟','VPSC8 simulations of five strain paths')]
   ];
+  if (!isGriggsLab()) {
+    links.unshift(['griggs','#griggs',griggsLabName(),t('实验数据处理与 5 GPa 流变仪三维模型','Data reduction and the 5 GPa Griggs 3D model')]);
+  }
   return `<div class="links">${links.map(([id,url,title,desc])=>`<a href="${url}" ${url.startsWith('#')?'':'target="_blank" rel="noopener"'}>${icon(id,21)}<div>${title}${muted(desc)}</div>${icon('external',16)}</a>`).join('')}</div>`;
 }
 function stat(name,value,unit='') {
@@ -1132,7 +1137,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('export')) $('export').open=false;});
 for(const modal of document.querySelectorAll('dialog'))modal.addEventListener('close',()=>modal.replaceChildren());
 function navigate() {
-  const hash=location.hash.slice(1),shared=hash.startsWith('flow-law?');
+  const hash=currentRoute(),shared=hash.startsWith('flow-law?');
   const section=['isto','ji-review','flow-catalog'].includes(hash);
   const id=shared||section?'flow-law':hash;
   const switchTool=tabs.includes(id)||mineralRoute(id);
@@ -1158,6 +1163,6 @@ function navigate() {
   } else if(switchTool && $('lab').getBoundingClientRect().top<0) $('lab').scrollIntoView();
 }
 window.addEventListener('hashchange',navigate);
-screenSize.addEventListener('change',()=>{if(tab==='flow-law')resizeComparison();else if(tab!=='griggs'&&!isApparatus())draw();});
+screenSize.addEventListener('change',()=>{if(tab==='flow-law')resizeComparison();else if(!isGriggsLab())draw();});
 if(!initialHash.startsWith('flow-law?')) page();
 navigate();

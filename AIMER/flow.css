@@ -114,9 +114,8 @@
   #flow-choose {grid-column:1/-1}
 }
 @media(max-width:780px) {
-  .tabbar .wrap {display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0}
-  .tabbar a {grid-column:span 3;min-height:43px;white-space:normal;text-align:center;font-size:13px;line-height:1.25;border-bottom:1px solid #edf1f2}
-  .tabbar a:nth-child(n+5) {grid-column:span 4}
+  .tabbar .wrap {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+  .tabbar a {min-height:43px;white-space:normal;text-align:center;font-size:13px;line-height:1.25;border-bottom:1px solid #edf1f2}
   :lang(en) .tabbar a {font-size:12px}
   .tabbar a[aria-current] {background:#edf8f7}
   #flow-controls .control {display:flex;flex-direction:column;align-items:stretch;gap:5px}
@@ -224,10 +223,6 @@
   :lang(en) .tabbar .wrap {gap:6px}
   :lang(en) .tabbar a {font-size:14px;gap:5px}
   :lang(en) .tabbar a svg {display:none}
-}
-@media(max-width:425px) {
-  :lang(en) .tabbar a:first-child,:lang(en) .tabbar a:nth-child(4) {grid-column:span 4}
-  :lang(en) .tabbar a:nth-child(2),:lang(en) .tabbar a:nth-child(3) {grid-column:span 2}
 }
 @media(min-width:541px) {
   .banner:has(.flow-intro) .wrap {height:auto;min-height:clamp(175px,14vw,220px);padding-block:16px}
