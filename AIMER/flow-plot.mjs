@@ -1,6 +1,6 @@
-import {evaluate,materials,mechanisms,measures,geoURL,derivation} from './flow-laws.mjs?v=flow5';
-import {sources,identifier} from './sources.mjs?v=flow5';
-import {experiments} from './flow-samples.mjs?v=flow3';
+import {evaluate,materials,mechanisms,measures,geoURL,derivation} from './flow-laws.mjs?v=olpx1';
+import {sources,identifier} from './sources.mjs?v=olpx1';
+import {experiments} from './flow-samples.mjs?v=olpx1';
 
 export const colors=['#08786e','#c05020','#5253ad','#977012','#ae3474'];
 export const escapeText=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;')
@@ -70,7 +70,7 @@ export function series(laws,s,inverse,overlay=true) {
       points=dot?[point]:Array.from(new Set(xs)).sort((a,b)=>a-b).map(sample).filter(pt=>!pt.p.inactive);
     }
     const samples=!overlay||inverse?[]:experiments(law,s.T)
-      .filter(o=>o.stress>=s.stressMin && o.stress<=s.stressMax)
+      .filter(o=>(o.d==null || o.d===s.d) && o.stress>=s.stressMin && o.stress<=s.stressMax)
       .map(o=>({...o,x:log10(o.stress),y:log10(o.rate)}));
     return {law,point,points,color:colors[i],dot,samples};
   });
@@ -240,7 +240,7 @@ export function curveCSV(data) {
       ...(points.length && !point.p.inactive?points:[...points,point]).map(({x,p})=>[
       ...provenance(law),data.inverse?'T':'stress',point.x===x,p.T,law.effectiveP?null:p.P,law.effectiveP?p.P:null,
       p.d,p.L,p.f,p.COH,p.XMg,finite(10**p.logStress),p.logStress,finite(10**p.logRate),p.logRate,p.issues.join('|'),!!p.inactive,'model',null]),
-      ...samples.map(o=>[...provenance(law),'stress',false,o.T,o.P,null,null,null,null,null,null,
+      ...samples.map(o=>[...provenance(law),'stress',false,o.T,o.P,null,o.d,null,null,null,null,
         o.stress,o.x,o.rate,o.y,null,false,o.source,o.run])
     ])
   ]);

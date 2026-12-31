@@ -1,10 +1,10 @@
 import {flowLaws,byKey,materials,mechanisms,measures,initialConditions,inputs,fromMap,
-  bibliography,geoURL,evaluate,derivations,derivation,rankedLaws,publicationYear} from './flow-laws.mjs?v=flow5';
-import {evidence,mountEvidence} from './flow-evidence.mjs?v=flow5';
-import {sources,referenceRIS,identifier,referenceURL} from './sources.mjs?v=flow5';
-import {experiments} from './flow-samples.mjs?v=flow3';
+  bibliography,geoURL,evaluate,derivations,derivation,rankedLaws,publicationYear} from './flow-laws.mjs?v=olpx1';
+import {evidence,mountEvidence} from './flow-evidence.mjs?v=olpx1';
+import {sources,referenceRIS,identifier,referenceURL} from './sources.mjs?v=olpx1';
+import {experiments} from './flow-samples.mjs?v=olpx1';
 import {chart,series,overview,swatch,colors,lawName,lawParts,escapeText as esc,short,scientific,settingsLine,sampleLabel,
-  flags,pointValue,probeText,termUnits,parameterCSV,curveCSV} from './flow-plot.mjs?v=flow5';
+  flags,pointValue,probeText,termUnits,parameterCSV,curveCSV} from './flow-plot.mjs?v=olpx1';
 
 const $=id=>document.getElementById(id);
 const mineralCount=new Set(flowLaws.filter(l=>l.kind==='mineral').map(l=>l.material)).size;
@@ -21,6 +21,8 @@ export function flowBanner(t) {
 }
 const presets=[
   ['干橄榄石 · 三种机制','Dry olivine · mechanisms','ol-diff ol-gbs ol-dis',{}],
+  ['镁橄榄石 · Li 2026','Forsterite · Li 2026','fo-li26',{T:1473,d:.78,stress:112.9,stressMin:40,stressMax:400,exponent:-5.5,TMin:1423,TMax:1523}],
+  ['干橄榄石–单斜辉石 · Zheng 2026','Dry Ol–Cpx · Zheng 2026','olcpx-10 olcpx-30 olcpx-50 ol-zheng26 di-zheng26',{T:1473,stress:350,stressMin:100,stressMax:650,exponent:-5,TMin:1423,TMax:1523}],
   ['橄榄石 · 干湿与红外标定','Olivine · water calibrations','ol-dis ol-WH23-1 ol-HK03-1',{T:1523,P:.3,stress:100,exponent:-5}],
   ['石英 · 粒径与水逸度','Quartz · grain size and water','qz-gss qz-ic',{T:1323,f:300,d:5,exponent:-6}],
   ['石英岩 · 熔体与校正','Quartzite · melt and corrections','qt-gt qt-melt qt-corr',{T:1173,stress:100,exponent:-6}],
@@ -107,7 +109,7 @@ function controls(t) {
     Peff:[t('有效压力','Effective P'),'GPa',0,8,.01],
     stress:[t('应力','Stress'),'MPa',.001,3000,'log'],
     exponent:[t('log₁₀ 应变率','log₁₀ rate'),'s⁻¹',-20,-1,.1],
-    d:[t('晶粒直径','Grain size'),'μm',1,10000,'log'],
+    d:[t('晶粒直径','Grain size'),'μm',.1,10000,'log'],
     L:[t('颈部长度','Neck length'),'μm',.1,10000,'log'],
     f:[t('水逸度','Fugacity'),'MPa',1,150000,'log'],
     COH:[t('含水量','Water'),'H/10⁶ Si',1,10000,'log'],
@@ -493,12 +495,18 @@ function experimentTools(data,t) {
   if(!plots.length) return '';
   return `<label class="toggle"><input id="fl-overlay" type="checkbox" ${overlay?'checked':''}>${t('叠加同温度实验点','Overlay matching experiments')}</label>`+
     plots.map(({law,color,samples})=>{
-      const ts=[...new Set(experiments(law).map(o=>o.T))].sort((a,b)=>a-b);
+      const observations=experiments(law);
+      const ts=[...new Set(observations.map(o=>o.T))].sort((a,b)=>a-b);
+      const bySize=observations[0].d!=null;
       const temperatures=ts.map(v=>choice(v,v+' K',state.conditions.T)).join('');
       const runs=[...new Set(samples.map(o=>o.run))].join(', ');
       return `<div class="flow-experiment"><span style="color:${color}">○ ${sampleLabel(law,t)} · ${esc(sources[law.refs[0]].author)} · ${law.sampleTable||'Table 1'}</span>
-        <select data-temperatures aria-label="${t('实验温度','Experimental T')}">${choice('',t('选择温度','Select T'),!ts.includes(state.conditions.T)?'':'-')}${temperatures}</select>
-        ${overlay?`<span>${samples.length?runs+' · n = '+samples.length:t('该温度或范围内无数据','No data at this T or range')}</span>`:''}</div>`;
+        ${bySize?`<select data-observation="${law.key}" aria-label="${t('实验加载阶段','Experimental step')}">
+          <option value="">${t('选择加载阶段','Select a load step')}</option>
+          ${observations.map((o,i)=>choice(i,o.run+' · '+o.T+' K · '+o.d+' μm · '+o.stress+' MPa',
+            o.T===state.conditions.T && o.d===state.conditions.d && o.stress===state.conditions.stress?i:-1)).join('')}</select>`:
+          `<select data-temperatures aria-label="${t('实验温度','Experimental T')}">${choice('',t('选择温度','Select T'),!ts.includes(state.conditions.T)?'':'-')}${temperatures}</select>`}
+        ${overlay?`<span>${samples.length?runs+' · n = '+samples.length:t('当前条件或范围内无数据','No data for these conditions or range')}</span>`:''}</div>`;
     }).join('');
 }
 
@@ -625,6 +633,14 @@ export function mountFlow(root,{t,icon,action,solo,notify,download,saveFigure}) 
   root.onchange=e=>{
     const el=e.target;
     if(el.id==='fl-overlay') {overlay=el.checked;redraw();return;}
+    if(el.dataset.observation) {
+      if(el.value==='') return;
+      const {T,d,stress}=experiments(byKey.get(el.dataset.observation))[+el.value];
+      Object.assign(state.conditions,{T,d,stress});
+      reconcileRange();
+      redraw();
+      return;
+    }
     if(el.hasAttribute('data-temperatures')) {if(el.value) adjust('T',+el.value);else redraw();return;}
     if(el.dataset.compare) changeSelection(el.dataset.compare,el.checked);
     if(el.id==='flow-preset') {state=preset(+el.value);refresh();}

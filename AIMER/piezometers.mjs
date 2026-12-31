@@ -158,6 +158,14 @@ export const catalog = [
     note:['采用 Speciale 等表 1 的对数系数。输入已校正的粒径。按该文复算时，中间轴几何平均径乘 1.75，仅做一次。汇总拟合包含 Karato 等的低压结果。1100–1650 °C。超过约 800 ppm H/Si 的橄榄石可能明显偏粗。','Use the corrected diameter. To reproduce Speciale et al., Table 1 and §3, multiply the geometric mean intermediate axis by 1.75 once. Pooled fit includes Karato et al. at atmospheric pressure. 1100–1650 °C. Olivine above ~800 ppm H/Si may coarsen substantially.'],
     model:scalar(grainInput(['已校正粒径 D','Corrected diameter D'],40),[7,170],'D = 10⁴·¹⁸ σ⁻¹·³³',d=>(10**4.18/d)**(1/1.33),{stressRange:[30,300]})
   },
+  {
+    id:'ol-torsion',family:'grain',phases:['ol'],
+    name:['橄榄石 · San Carlos 高应变扭转','Olivine · high-strain torsion, San Carlos'],
+    refs:['MK26','MK26data'],stage:['标定待核','Calibration pending'],
+    output:['再结晶粒径与应力的关系','Recrystallized grain size and stress'],
+    note:['San Carlos 橄榄石热压集合体，1250 °C、300 MPa，利用扭转试样沿半径变化的应力和 EBSD 粒度标定。高应变下粒径接近亚颗粒尺寸。已核对摘要和公开 EBSD 文件目录，尚需原文确认粒径统计、应力定义、拟合系数和适用范围。暂不换算应力。',
+      'Hot-pressed San Carlos olivine at 1250 °C and 300 MPa. The calibration uses radial stress variations and EBSD grain sizes in torsion. At high strain, grain and subgrain sizes converge. The abstract and EBSD archive listing were checked. Grain statistics, stress definition, coefficients and bounds require the article before stress can be calculated.']
+  },
   wetOlivine,
   olivineGrowth,
   olivineCrystal[0],

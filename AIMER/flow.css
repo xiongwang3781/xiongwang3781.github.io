@@ -171,7 +171,7 @@
 
 #flow-observed:not(:empty) {margin-top:12px;padding:11px 13px;border-radius:8px;background:#f5f8f9;color:#405864}
 .flow-experiment {display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:12px}
-.flow-experiment select {width:auto;font-size:13px;margin:0;padding-block:5px}
+.flow-experiment select {width:auto;max-width:100%;font-size:13px;margin:0;padding-block:5px}
 #flow-transfer {height:auto;padding-block:8px}
 #flow-comparison #flow-observed .toggle {font-weight:600}
 @media(max-width:500px) {

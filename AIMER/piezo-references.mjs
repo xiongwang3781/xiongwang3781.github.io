@@ -1,6 +1,8 @@
-import {sources} from './sources.mjs?v=p1';
+import {sources} from './sources.mjs?v=olpx1';
 
 export const references = {
+  MK26: {"doi":"10.1029/2026jb034417","author":"Meyers & Kohlstedt (2026)","title":"Microstructural Evolution of San Carlos Olivine Aggregates Deformed to High Strain in Torsion","publication":"Journal of Geophysical Research: Solid Earth 131, e2026JB034417","authors":["Meyers, Cameron D.","Kohlstedt, David L."],"year":2026,"type":"JOUR","container":"Journal of Geophysical Research: Solid Earth","volume":"131","issue":"12","pages":"e2026JB034417"},
+  MK26data: {"author":"Meyers & Kohlstedt (2026) · EBSD","doi":"10.5281/zenodo.19289023","title":"Data for Microstructual Evolution of San Carlos Olivine Aggregated Deformed to High Strain in Torsion","container":"Zenodo","year":2026,"authors":["Meyers, Cameron","Kohlstedt, David"],"type":"DATA"},
   HK10: sources.HK10, BS14: sources.BS14, C93: sources.C93,
   Cross17: {"author": "Cross et al. (2017)", "doi": "10.1002/2017gl073836", "title": "The recrystallized grain size piezometer for quartz: An EBSD‐based calibration", "container": "Geophysical Research Letters", "year": 2017, "authors": ["Cross, A. J.", "Prior, D. J.", "Stipp, M.", "Kidder, S."], "type": "JOUR"},
   ST03: {"author": "Stipp & Tullis (2003)", "doi": "10.1029/2003gl018444", "title": "The recrystallized grain size piezometer for quartz", "container": "Geophysical Research Letters", "year": 2003, "authors": ["Stipp, Michael", "Tullis, Jan"], "type": "JOUR"},

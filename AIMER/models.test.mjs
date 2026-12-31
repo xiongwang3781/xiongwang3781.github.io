@@ -244,6 +244,20 @@ test('Wet An60 uses the two RD04 Table 1 laws with implicit water content',()=>{
   assert.deepEqual(readSamples('10,30','map','wet-an60'),[[10,30]]);
 });
 
+test('Dry and as-received diopside use their own DD05 pairs at 300 MPa',()=>{
+  for(const [mineral,d] of [['diopside',67.1128333106539],['wet-diopside',57.816163824165315]]){
+    const {at,pressure}=creep({mineral,T:1473});
+    assert.equal(pressure,.3);
+    near(at(10,100).criticalDiameter,d);
+    const {rates}=at(d,100);
+    near(rates[0],rates[1]);
+    near(at(2*d,100).rates[0],rates[0]/8);
+    assert.equal(at(d/2,100).dominant,0);
+    assert.equal(at(2*d,100).dominant,1);
+    for(const T of [1322,1524]) assert.throws(()=>creep({mineral,T}),RangeError);
+  }
+});
+
 test('Two-mechanism maps cover the full domain and contours match the fastest rate',()=>{
   for(const config of [{mineral:'quartz',f:1},{mineral:'quartz',f:300},
                        {mineral:'wet-olivine',COH:1,P:0,calibration:'HK03'},
@@ -251,6 +265,8 @@ test('Two-mechanism maps cover the full domain and contours match the fastest ra
                        {mineral:'orthopyroxene',constraint:'rheological',contourMode:'dominant'},
                        {mineral:'orthopyroxene',constraint:'microstructural',contourMode:'dominant'},
                        {mineral:'clinopyroxene'},{mineral:'wet-an60'},
+                       {mineral:'diopside',temps:[1323,1473,1523]},
+                       {mineral:'wet-diopside',temps:[1323,1473,1523]},
                        {mineral:'wet-clinopyroxene',P:.15,temps:[1373,1421]},
                        {mineral:'wet-clinopyroxene',P:.3,temps:[1373,1421]},
                        ...[10,20,30].map(opxV=>({mineral:'wet-orthopyroxene',opxV,temps:[1593.15]})),

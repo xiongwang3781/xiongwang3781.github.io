@@ -20,6 +20,7 @@ const groups = [
   ['full','J26','perimeter-02','Eqs. 4, 6, 29–30 · Table 2 · §§4.2, 5.4 · Figshare 31252141 · MTEX L277–314'],
   ['full','J26','perimeter-1','Eqs. 5, 7 · Table 2 · Figshare 31252141 · MTEX L277–314'],
   ['full','PD17','calcite','§3 · D = 1243 σ⁻¹·⁰⁹'],
+  ['abstract','MK26','ol-torsion','Abstract · Zenodo 19289023 · EBSD'],
   ['table','Sp22','olivine','Table 1 · §§2.3, 3 · van der Wal et al. (1993)'],
   ['full','Ross80','ol-ross ol-ross-wet sg-dry sg-wet','Eqs. 2, 4, 7–8 · Figs. 3, 8–10 · 1 kbar = 100 MPa'],
   ['full','Sp22','fs-combined','Eq. 4 · Tables 1–2'],

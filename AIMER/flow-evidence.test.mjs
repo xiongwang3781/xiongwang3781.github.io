@@ -15,7 +15,8 @@ test('Ranking keeps tied fits, distinct water variables and earlier versions on 
     assert.ok(rows.every((law,i)=>!i||publicationYear(law)<=publicationYear(rows[i-1])));
   const keys=latest.map(l=>l.key);
   assert.ok(latest.every(l=>derivation(l)==='fit'));
-  for(const key of ['qz-low','qz-high','ol-dis','ol-WH23-1','ol-f-dis','qt-ghosh','mo-50','mo-75','pl-diff','pl-dis','pl-bai24'])
+  for(const key of ['qz-low','qz-high','ol-dis','ol-WH23-1','ol-f-dis','qt-ghosh','mo-50','mo-75','pl-diff','pl-dis','pl-bai24',
+    'fo-li26','olcpx-10','olcpx-30','olcpx-50'])
     assert.ok(keys.includes(key),key);
   for(const key of ['ol-HK03-1','qt-ghosh-r092','wang-s1-1']) {
     assert.ok(!keys.includes(key));

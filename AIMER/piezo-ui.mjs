@@ -1,13 +1,19 @@
 import {grainTables,grainStatistic} from './piezo-grains.mjs?v=p6';
-import {catalog, families, minerals, evaluate} from './piezometers.mjs?v=p6';
-import {references} from './piezo-references.mjs?v=p6';
-import {audit,evidenceTypes} from './piezo-audit.mjs?v=p6';
-import {referenceURL, referenceRIS} from './sources.mjs?v=p1';
-import {escapeText as esc} from './flow-plot.mjs?v=flow5';
+import {catalog, families, minerals, evaluate} from './piezometers.mjs?v=olpx1';
+import {references} from './piezo-references.mjs?v=olpx1';
+import {audit,evidenceTypes} from './piezo-audit.mjs?v=olpx1';
+import {referenceURL, referenceRIS} from './sources.mjs?v=olpx1';
+import {escapeText as esc} from './flow-plot.mjs?v=olpx1';
 
 const all = {family:'', mineral:'', query:'', evidence:'', numeric:false};
 const grainInputs=new Map();
 const state = {...all, selected:catalog[0].id, inputs:new Map()};
+export function selectPiezometer(id) {
+  const entry=catalog.find(e=>e.id===id);
+  if(!entry) return false;
+  Object.assign(state,all,{family:entry.family,selected:id});
+  return true;
+}
 const cite = id => references[id];
 const count = catalog.filter(entry=>entry.model).length;
 const total = Object.keys(references).length;
@@ -209,7 +215,7 @@ export function mountPiezometers(root,{t,icon,download}) {
       <h3>${t('参考文献','References')}</h3>
       ${entry.refs.map(cite).map(b=>`<a class="pz-source" href="${esc(referenceURL(b))}" target="_blank" rel="noopener">
         <b>${esc(b.author)}</b> ${esc(b.title)}
-        <span>${b.type==='CONF'?t('会议摘要','Conference abstract')+' · ':b.type==='UNPB'?t('预印本','Preprint')+' · ':''}${esc(b.container)} · ${esc(b.doi)} ↗</span></a>`).join('')}`;
+        <span>${b.type==='DATA'?t('数据集','Dataset')+' · ':b.type==='CONF'?t('会议摘要','Conference abstract')+' · ':b.type==='UNPB'?t('预印本','Preprint')+' · ':''}${esc(b.container)} · ${esc(b.doi)} ↗</span></a>`).join('')}`;
     if(model) {
       if(table) {
         const panel=$('paste'),area=panel.querySelector('textarea');

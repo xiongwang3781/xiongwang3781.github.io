@@ -1,12 +1,13 @@
 // Differential stress in MPa, grain size in μm, T in K, pressure in GPa.
 // Each entry is ONE published term or explicitly identified scenario.
 // Map and strength coefficients are imported to keep the calculators in sync.
-import {laws, wetOlivine, quartz, anorthite, wetAn60, strengthQuartz, clinopyroxene, wetCpx, cpxFugacity,
+import {laws, wetOlivine, quartz, anorthite, wetAn60, diopside, strengthQuartz, clinopyroxene, wetCpx, cpxFugacity,
   orthopyroxene, wetOpx, calciteTerms, bridgmaniteFits, bridgmaniteAtOneMPa, bridgmaniteDiffusion}
-  from './models.mjs?v=flow4';
-import {sources} from './sources.mjs?v=flow5';
+  from './models.mjs?v=olpx1';
+import {sources} from './sources.mjs?v=olpx1';
 
 export const materials = {
+  fo:['镁橄榄石','Forsterite','Fo iron-free olivine 无铁橄榄石'],
   ol:['橄榄石','Olivine'], qz:['石英','Quartz'], an:['钙长石','Anorthite','plagioclase 斜长石 An100'],
   pl:['斜长石','Plagioclase'], cpx:['单斜辉石','Clinopyroxene','cpx 单斜辉石岩 clinopyroxenite'],
   di:['透辉石','Diopside','cpx 单斜辉石'], omp:['绿辉石','Omphacite','cpx 单斜辉石'],
@@ -16,13 +17,14 @@ export const materials = {
   anh:['硬石膏','Anhydrite'],hbl:['普通角闪石','Hornblende','Amphibole 钙质角闪石'],
   ab:['钠长石','Albite','plagioclase 斜长石'],grt:['石榴子石','Garnet','石榴石'],
   ep:['绿帘石','Epidote'],mica:['云母','Mica','白云母 黑云母 muscovite biotite'],
+  olcpx:['橄榄石–单斜辉石','Olivine–clinopyroxene','Ol Cpx dry two-phase 橄榄岩 两相集合体'],
   qt:['石英岩','Quartzite'], dun:['纯橄岩','Dunite','橄榄岩 peridotite'],
   gr:['花岗岩','Granite'], db:['辉绿岩','Diabase','dolerite'], gra:['麻粒岩','Granulite'],
   amp:['角闪岩','Amphibolite','斜长角闪岩'], ecl:['榴辉岩','Eclogite'], bs:['蓝片岩','Blueschist'],
   gab:['辉长岩','Gabbro'],dol:['白云岩','Dolomite rock','dolostone 白云石 carbonate 碳酸盐岩'],
   salt:['岩盐','Rock salt','halite 石盐']
 };
-const rocks=new Set(['qt','dun','gr','db','gra','amp','ecl','bs','gab','dol','salt']);
+const rocks=new Set(['olcpx','qt','dun','gr','db','gra','amp','ecl','bs','gab','dol','salt']);
 export const mechanisms={
   diffusion:['扩散蠕变','Diffusion'],dislocation:['位错蠕变','Dislocation'],gbs:['晶界滑移','GBS'],
   gss:['粒径敏感蠕变','Grain-size sensitive'],intracrystalline:['晶内塑性','Intracrystalline'],
@@ -45,6 +47,35 @@ function add(key,material,variant,mechanism,fit,ref,locator,note,options={}) {
 
 // The temperature, pressure, grain size and stress windows below refer only
 // to documented bounds. Missing bounds do not imply unrestricted validity.
+// Li et al. (2026), Eq. 4. Grain size varies between stress steps.
+add('fo-li26','fo',['干 · 无铁','Dry · Fe-free'],'diffusion',power(10**5.4,1,365,2.9),'LiFo26','§3.3 · Eq. 4 · Table 2',
+  ['合成镁橄榄石（≥98 vol%），<20 H/10⁶ Si。Paterson 轴向压缩，名义围压 300 MPa。各阶段粒径由生长模型估算，范围窄。仅显示与所选温度和粒径同时匹配的实测点。勿与含铁橄榄石位错项配对。',
+   'Synthetic forsterite (≥98 vol%), <20 H/10⁶ Si. Paterson compression at nominal 300 MPa. Stage diameters are grain-growth estimates over a narrow range. Points match both temperature and size. Do not pair with Fe-bearing olivine dislocation creep.'],
+  {composition:'Fo',temperature:[1423,1523],fixedP:.3,stress:[47.1,376.1],size:[.78,1.35],rate:[8.1e-7,1.2e-5],sampleTable:'Table 2',
+   original:'log₁₀ A = 5.4 ± 0.73, n = 1.0 ± 0.09, p = 2.9 ± 0.23, Q = 365 ± 22.7 kJ/mol'});
+
+// The experimental series and two reference end members in Zheng et al. Table 2.
+// Each row is an independent fit. Do not interpolate or combine the terms.
+for(const [pct,logA,n,Q,stress,rate,errors] of [
+  [10,1.3,4.3,479,[191,579],[4.8e-6,5.4e-5],[.3,.5,63]],
+  [30,1.3,4.1,464,[177,571],[4.9e-6,5.4e-5],[.2,.4,51]],
+  [50,2.1,3.4,432,[196,552],[5.2e-6,5.4e-5],[1.1,.3,46]]
+]) {
+  add('olcpx-'+pct,'olcpx',['干 · '+pct+'% Cpx','Dry · '+pct+'% Cpx'],'bulk',power(10**logA,n,Q),'ZOl26','Eq. 1 · Tables 1–2',
+    ['干两相集合体的整体拟合，Cpx 为单斜辉石体积分数。Paterson 轴向压缩，以位错蠕变为主。各比例分别拟合，不叠加、不插值。',
+     'Bulk fit for dry two-phase aggregates. Cpx is the clinopyroxene volume fraction. Paterson axial compression dominated by dislocation creep. Use each fit separately without summing or interpolating.'],
+    {composition:pct+'% Cpx',temperature:[1423,1523],fixedP:.3,stress,rate,
+      original:'log₁₀ A = '+logA+' ± '+errors[0]+', n = '+n+' ± '+errors[1]+', Q = '+Q+' ± '+errors[2]+' kJ/mol'});
+}
+add('ol-zheng26','ol',['干 · 大麻坪 · 转引','Dry · Damaping · compiled'],'dislocation',power(1e3,3.9,500),'ZOl26','Table 2 note a · Fig. 1a · ref. 63',
+  ['纯橄榄石对照，按 Zheng 等表 2 的统一拟合计算。原数据引自 Jiang 等（2025），原刊实验范围待核。不可替代含压力项的地幔流动律。',
+   'Pure olivine control using the global fit in Zheng et al. Table 2. Original data from Jiang et al. (2025). Experimental bounds unverified. No pressure correction for extrapolation to mantle depths.'],
+  {composition:'Damaping',source:'table',original:'log₁₀ A = 3.0 ± 0.8, n = 3.9 ± 0.3, Q = 500 ± 30 kJ/mol'});
+add('di-zheng26','di',['干 · 表 2 端元','Dry · Table 2 end member'],'dislocation',power(10**(-2.5),4.8,399),'ZOl26','Table 2 note b · Table S1 · ref. 64',
+  ['纯干透辉石对照，按 Zheng 等表 2 计算。原实验未单独发表，公开数据集 DOI 10.17632/xhs33js3k8.1。名义围压约 300 MPa，无显式氧逸度项。',
+   'Dry diopside control from Zheng et al. Table 2. The experiments are cited there as unpublished with dataset DOI 10.17632/xhs33js3k8.1. Nominal 300 MPa. No explicit oxygen fugacity term.'],
+  {composition:'Di-Zheng26',source:'table',fixedP:.3,temperature:[1423,1523],original:'log₁₀ A = −2.5 ± 0.8, n = 4.8 ± 0.3, Q = 399 ± 30 kJ/mol'});
+
 const olNote=['干橄榄石三项采用同一汇编。扩散项为 HZK11，晶界滑移的 V 取位错项的值。',
   'The dry suite uses HZK11 diffusion. Sliding assumes the dislocation activation volume.'];
 laws.forEach((law,i)=>add(['ol-diff','ol-gbs','ol-dis'][i],'ol',dry,null,law,'WH23','Table 1',olNote,
@@ -143,17 +174,17 @@ wetCpx.forEach((law,i)=>add(i?'cpx-wet-dis':'cpx-wet-diff','cpx',['水饱和','W
   (i?'CH06':'HM05')+' BD08','BD08 · Suppl. Table 1',
   ['只使用围压与水逸度配对值 150/140 或 300/280 MPa。两组实验独立标定。','Use the paired confinement/fugacity values 150/140 or 300/280 MPa. Fits are independent.'],
   {map:'wet-clinopyroxene',pair:true,temperature:i?[1373,1473]:[1321,1421],stress:i?[34,261]:null,source:'table'}));
-for(const w of [false,true]) for(const dis of [false,true]) {
-  const [logA,E]=dis?(w?[.8,534]:[5.3,691]):(w?[8.1,337]:[14,528]);
-  add('di-'+(w?'wet':'dry')+(dis?'-dis':'-diff'),'di',w?wet:dry,dis?'dislocation':'diffusion',
-    power(10**logA,dis?5.5:1,E,dis?0:3),'DD05 BD08','BD08 · Suppl. Table 1',
+for(const [map,terms] of Object.entries(diopside)) for(const law of terms) {
+  const w=map==='wet-diopside', dis=law.id==='dislocation';
+  add('di-'+(w?'wet':'dry')+(dis?'-dis':'-diff'),'di',w?wet:dry,null,law,
+    'DD05 BD08','BD08 · Suppl. Table 1',
     dis?['按汇编取整的应力指数。实验为纯透辉石集合体。','Rounded exponent from the compilation for diopside aggregates.']:
       ['粒径项采用汇编重构值，原实验仅给出原料粒级，粒径效应有不确定性。','Reconstructed grain-size dependence in the compilation. The original particle-size classes add uncertainty.'],
-    {fixedP:.3,temperature:[1323,1523],stress:[20,450],rate:[6.1e-7,7.5e-4],source:'table'});
+    {map,composition:'DD05',fixedP:.3,temperature:[1323,1523],stress:[20,450],rate:[6.1e-7,7.5e-4],source:'table'});
 }
 add('di-jiang','di',['湿 · 低铁','Wet · Fe-poor'],'dislocation',power(10**6.9,2.2,442),'J26','Eq. 4 · Table 1',
   ['水饱和，围压约 300 MPa。水逸度范围窄，未单独拟合 r。','Water saturated at about 300 MPa. The narrow fugacity range did not constrain r.'],
-  {temperature:[1373,1473],fixedP:.3,stress:[30,202],rate:[3e-6,5.4e-5],original:'log₁₀ A = 6.9 ± 0.5, n = 2.2 ± 0.6, Q = 442 ± 33'});
+  {temperature:[1373,1473],fixedP:.3,stress:[31,202],rate:[3e-6,5.4e-5],original:'log₁₀ A = 6.9 ± 0.5, n = 2.2 ± 0.6, Q = 442 ± 33'});
 add('omp','omp',['Di₅₈Jd₄₂','Di₅₈Jd₄₂'],'dislocation',power(.01,3.5,310),'Z06 BD08','Eq. 4 · Suppl. Table 1',
   ['多晶绿辉石，汇编归于湿样。','Polycrystalline omphacite, classified as wet in the compilation.'],{temperature:[1300,1500],fixedP:3,source:'table'});
 add('jadeite','jd',wet,'dislocation',power(Math.exp(-3.3),3.7,326),'Or06','Eq. 1 · §36',

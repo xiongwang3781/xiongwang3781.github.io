@@ -11,6 +11,14 @@ const entry=id=>catalog.find(e=>e.id===id);
 const run=(id,...values)=>evaluate(entry(id),values);
 const near=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-7,actual+' vs '+expected);
 
+test('High-strain olivine torsion remains a literature entry pending the calibration',()=>{
+  const item=entry('ol-torsion');
+  assert.equal(item.family,'grain');
+  assert.equal(audit[item.id].level,'abstract');
+  assert.ok(!item.model);
+  assert.deepEqual(item.refs.map(id=>references[id].doi.toLowerCase()),['10.1029/2026jb034417','10.5281/zenodo.19289023']);
+});
+
 test('all catalog entries have bilingual metadata and resolvable, unique citations',()=>{
   assert.equal(new Set(catalog.map(e=>e.id)).size,catalog.length);
   assert.deepEqual(new Set(Object.keys(audit)),new Set(catalog.map(e=>e.id)));

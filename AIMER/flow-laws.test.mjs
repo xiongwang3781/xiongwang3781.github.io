@@ -201,8 +201,32 @@ test('Length conversion and the separate temperature regimes of Fangshan dolomit
   assert.equal(hot.points.at(-1).x,1173.15);
 });
 
+test('Forsterite Eq. 4 and stage diameters constrain both the plot and exported points',()=>{
+  const law=byKey.get('fo-li26'),s={...defaults,T:1473,d:.78,stress:112.9};
+  const data=d=>series([law],{...s,d},false,true);
+  close(rate(law.key,s),6.6334835921562385e-6);
+  assert.equal(experiments(law).length,37);
+  assert.equal(experiments(law).filter(o=>o.P===.28).length,1);
+  assert.deepEqual(data(.78).traces[0].samples.map(o=>o.run),['DHPT59']);
+  assert.equal(data(1.17).traces[0].samples.length,3);
+  assert.equal(data(1.33).traces[0].samples.length,0);
+  assert.match(curveCSV(data(.78)),/DHPT59/);
+  assert.ok(calc(law.key,{...s,d:2}).issues.includes('d'));
+});
+
+test('Zheng Table 2 preserves each bulk fit and its separate end members',()=>{
+  const T=1473,stress=350;
+  for(const [key,logA,n,Q] of [['ol-zheng26',3,3.9,500],['olcpx-10',1.3,4.3,479],
+    ['olcpx-30',1.3,4.1,464],['olcpx-50',2.1,3.4,432],['di-zheng26',-2.5,4.8,399]]) {
+    const expected=10**logA*stress**n*Math.exp(-1000*Q/(8.314*T));
+    close(rate(key,{stress,T}),expected);
+    close(10**calc(key,{exponent:Math.log10(expected),T},true).logStress,stress);
+  }
+});
+
 test('Experimental overlays use only the correct study, temperature, range and stress–rate view',()=>{
-  for(const [key,count,T,n] of [['di-jiang',27,1423,9],['anh',17,1193.15,4],['gab',62,1323.15,16]]) {
+  for(const [key,count,T,n] of [['olcpx-10',12,1473,4],['olcpx-30',12,1473,4],
+      ['olcpx-50',14,1473,4],['di-jiang',27,1423,9],['anh',17,1193.15,4],['gab',62,1323.15,16]]) {
     const law=byKey.get(key),s={...defaults,T};
     const all=experiments(law);
     assert.equal(all.length,count);
@@ -247,7 +271,7 @@ test('RIS deduplicates sources and preserves each author and DOI',()=>{
 });
 
 test('Shared plots round-trip without unrelated inputs and reject invalid URL parameters',()=>{
-  for(const q of ['example=pl-diff','example=pl-bai24','example=amp-wang','example=wang-s1-2&view=stress&T=1050.15',
+  for(const q of ['example=fo-li26','example=olcpx-10','example=pl-diff','example=pl-bai24','example=amp-wang','example=wang-s1-2&view=stress&T=1050.15',
     'laws=ol-dis%2Cqt-hirth&points=0&P=1.1&stress=120&f=400']) {
     assert.equal(restoreComparison(q),true);
     assert.equal(comparisonHash(),'#flow-law?'+q);
