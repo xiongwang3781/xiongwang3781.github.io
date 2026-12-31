@@ -11,12 +11,37 @@ const entry=id=>catalog.find(e=>e.id===id);
 const run=(id,...values)=>evaluate(entry(id),values);
 const near=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-7,actual+' vs '+expected);
 
-test('High-strain olivine torsion remains a literature entry pending the calibration',()=>{
-  const item=entry('ol-torsion');
-  assert.equal(item.family,'grain');
-  assert.equal(audit[item.id].level,'abstract');
-  assert.ok(!item.model);
-  assert.deepEqual(item.refs.map(id=>references[id].doi.toLowerCase()),['10.1029/2026jb034417','10.5281/zenodo.19289023']);
+test('Calcite grain protocols distinguish peak, equivalent and maximum flow stresses',()=>{
+  near(run('calcite-peak',10**1.9*50**(-.6)).outputs[0],50);
+  near(run('calcite-torsion',10).outputs[0],10**1.91);
+  near(grainStatistic('calcite-peak','4\n8').value,6);
+  near(run('calcite-rotation',10).outputs[0],10**2.03);
+  near(run('calcite-migration',100).outputs[0],10**1.65);
+  near(run('calcite-migration',100).fit.value,10**1.76);
+  for(const id of ['sg-toriumi','rho-interior'])
+    near(run(id,...entry(id).model.fields.map(f=>f.example)).outputs[0],97.5);
+});
+
+test('Meyers & Kohlstedt 2026 uses three distinct protocols and one stereological correction',()=>{
+  for(const [id,A,p,factor] of [['ol-torsion',315,.71,4/Math.PI],['ol-torsion-li',992,.92,1.5],['sg-torsion-li',1373,1,1.5]]){
+    const item=entry(id);
+    assert.equal(audit[id].level,'full');
+    assert.deepEqual(item.refs.map(id=>references[id].doi.toLowerCase()),['10.1029/2026jb034417','10.5281/zenodo.19289023']);
+    const d=A/200**p;
+    near(run(id,d).outputs[0],200);
+    near(run(id,d).fit.value,200/Math.sqrt(3));
+    near(grainStatistic(id,'4\n6').value,5*factor);
+    assert.equal(grainStatistic(id,'-4'),null);
+    assert.ok(run(id,1000).warnings.length);
+  }
+});
+
+test('Christie & Ord Table 2 uses cm⁻² for McCormick and m⁻² for the comparison',()=>{
+  const sample=run('rho-quartz',4e12);
+  assert.equal(Math.round(sample.outputs[0]),78);
+  near(sample.fit.value,132);
+  assert.equal(Math.round(run('qz-christie',22).outputs[0]),42);
+  near(run('olivine',15000).fit.value,1);
 });
 
 test('all catalog entries have bilingual metadata and resolvable, unique citations',()=>{

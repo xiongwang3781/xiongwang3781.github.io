@@ -77,10 +77,21 @@ mineral but do not encode probe settings or uploaded data.
 
 ### Piezometers
 
-The [high-strain San Carlos olivine torsion study](AIMER/#piezometer?method=ol-torsion)
-by [Meyers & Kohlstedt (2026)](https://doi.org/10.1029/2026JB034417) links to the
-[EBSD archive](https://doi.org/10.5281/zenodo.19289023). Calculation is disabled
-pending verification of the size statistic, stress convention, coefficients and calibration range.
+[Meyers & Kohlstedt (2026)](https://doi.org/10.1029/2026JB034417) calibrated
+San Carlos olivine at 1250 °C and 300 MPa in torsion. Choose the measurement protocol
+before entering a diameter. Eq. 13 uses the [mean equivalent circle diameter](AIMER/#piezometer?method=ol-torsion)
+with a 4/π correction. Eqs. 14–15 use [grain intercepts](AIMER/#piezometer?method=ol-torsion-li)
+at 10° or [subgrain intercepts](AIMER/#piezometer?method=sg-torsion-li) at 1° with a
+factor of 1.5. Enter a corrected mean directly or paste individual uncorrected
+measurements. Results include equivalent stress and shear stress. See the
+[EBSD archive](https://doi.org/10.5281/zenodo.19289023).
+
+For Carrara marble, distinguish [peak stress](AIMER/#piezometer?method=calcite-peak)
+from [large-strain equivalent stress](AIMER/#piezometer?method=calcite-torsion).
+These protocols use a number mean. The [pooled fit](AIMER/#piezometer?method=calcite)
+uses an RMS diameter. The historical [rotation](AIMER/#piezometer?method=calcite-rotation)
+and [migration](AIMER/#piezometer?method=calcite-migration) comparisons use the negative
+slopes shown in Rutter (1995), Fig. 7. The printed Eq. 1 omits that sign.
 
 The [catalog](AIMER/#piezometer) covers seven groups of microstructural, elastic and structural methods.
 It tracks primary articles, supporting studies and labeled preliminary results, with a December 2026 search cutoff.
@@ -165,13 +176,22 @@ binomial likelihood in [Matsumura et al., Eqs. 1, 7, 9 and 11](https://doi.org/1
 
 ### Flow Law
 
-The [catalogue](AIMER/#flow-law) covers the terms used in all thirteen mechanism maps
+The [catalogue](AIMER/#flow-law) covers the terms used in all sixteen mechanism maps
 and both ductile layers of the strength profile. It also includes additional
-mineral and whole-rock fits. The 137 rows cover 20 mineral and 12 rock categories,
-with 69 DOI records and 3 additional archival links. Alternative fits, estimates, extrapolation scenarios,
+mineral and whole-rock fits. The 212 rows cover 20 mineral and 15 rock categories,
+with 79 DOI records and 3 additional archival links. Alternative fits, estimates, extrapolation scenarios,
 model inputs, inversions and proxies have separate entries. The collection is
 selective. Check the linked experiments before using a fit in a model.
 
+* [An₅₀](AIMER/#flow-law?example=pl-lab22) uses three Newtonian fits at a fixed
+  reference grain size of 10 µm. [An₆₀ regime I](AIMER/#flow-law?example=pl-lab98)
+  converts the SI prefactor with a grain-size exponent of 2.7. This pooled
+  diffusion fit includes residual melt. It is separate from the wet An₆₀ map.
+* [Dry](AIMER/#flow-law?example=sil25-sc-2-295) and
+  [wet](AIMER/#flow-law?example=sil22-sc-2-0.7) olivine normalizations in
+  Silber et al. are alternatives. Choose one set of exponents per material.
+  The DD05 experimental fits use grain-size classes. Only the separate
+  compiled diopside map terms reconstruct a continuous size dependence.
 * [Wet natural plagioclase](AIMER/#flow-law?example=pl-bai24) uses the
   [Baïsset et al. (2024)](https://doi.org/10.1016/j.jsg.2023.105010)
   abstract's dislocation law for water-added natural samples (≈0.29 wt% H₂O)
@@ -234,8 +254,8 @@ selective. Check the linked experiments before using a fit in a model.
   Intersections indicate equal rates for a pair and do not establish dominance.
 * Select a row to see its formula, coefficient units, stress definition, recorded
   bounds and sources. Use MPa for stress, μm for size, K for temperature, GPa for
-  pressure, kJ/mol for Q or H and cm³/mol for V. Water fugacity in MPa and OH
-  content in H per 10⁶ Si are separate variables. The prefactor A depends on these
+  pressure, kJ/mol for Q or H and cm³/mol for V. Water fugacity in MPa, OH content in
+  H per 10⁶ Si and water in ppm by mass are separate variables. The prefactor A depends on these
   units and the exponents. A missing term is distinct from a measured zero.
 * Dashed curves mark extrapolation beyond **recorded** bounds or assumed scenarios.
   Some ranges are incomplete. Fixed-temperature fits appear as single points in
@@ -248,15 +268,19 @@ selective. Check the linked experiments before using a fit in a model.
   [Wang et al. (2026)](https://doi.org/10.1130/G54469.1),
   [supplementary Table S1, v1](https://doi.org/10.1130/GEOL.S.33006923.v1).
   The Hbl row follows that table. The separate GRL fit has different A and Q.
-* The stress–rate view offers 218 observations at their tabulated temperatures
+* The stress–rate view offers 354 observations at their tabulated temperatures
   and within the visible stress range. These are comparison data from the
   underlying studies. They do not provide an independent validation.
 
 | Example | Points | Source and treatment |
 | --- | ---: | --- |
 | [Tana quartzite](AIMER/#flow-law?example=qt-ghosh) | 22 | [Ghosh et al. (2022), Eq. 4 and Tables 2a–b](https://doi.org/10.1016/j.epsl.2022.117814), 0.1 wt% added water only |
+| [Damaping dunite](AIMER/#flow-law?example=ol-zheng26) | 19 | [Jiang et al. (2026), Eq. 2 and Table 2](https://doi.org/10.16539/j.ddgzyckx.2025.00.031). Four hardening stages marked a are excluded. |
+| [Water-unsaturated diopside](AIMER/#flow-law?example=di-li24) | 37 | [Li et al. (2024), Eq. 5 and Table 1](https://doi.org/10.1029/2024JB029472). Select a step to match structural water at the stress reading. |
+| [Diopside with forsterite](AIMER/#flow-law?example=di-fo21) | 38 | [Ghosh et al. (2021), Eq. 4 and Table 1](https://doi.org/10.1029/2020JB019855). Uses the size at each step. Excludes KG-389 with missing size. |
+| [Clinopyroxene and plagioclase](AIMER/#flow-law?example=cpxpl-as) | 42 | [Zhang et al. (2025), Eqs. 4–5 and Table 1](https://doi.org/10.1016/j.jsg.2025.105492). Highest-temperature observations retained outside the Q fit in each series. |
 | [Fe-free forsterite](AIMER/#flow-law?example=fo-li26) | 37 | [Li et al. (2026), Eq. 4 and Table 2](https://doi.org/10.3390/min16090881). Select a stress step to match its temperature and estimated grain size. |
-| [Olivine + clinopyroxene](AIMER/#flow-law?example=olcpx-10) | 38 | [Zheng et al. (2026), Tables 1–2](https://doi.org/10.3390/min16020218). Independent bulk fits at 10, 30 and 50 vol% Cpx. The comparison includes both end members from Table 2. The original range of the Damaping olivine data remains unverified. |
+| [Olivine + clinopyroxene](AIMER/#flow-law?example=olcpx-10) | 38 | [Zheng et al. (2026), Tables 1–2](https://doi.org/10.3390/min16020218). Independent bulk fits at 10, 30 and 50 vol% Cpx. The comparison includes both end members from Table 2. |
 | [Diopside](AIMER/#flow-law?example=di-dry-dis) | 27 | [Jiang et al. (2026), Table 1](https://doi.org/10.3390/min16030232), water-saturated runs |
 | [Anhydrite](AIMER/#flow-law?example=anh) | 17 | [Dorner et al. (2014), Table 1](https://doi.org/10.5194/se-5-805-2014), converted indentation reference values |
 | [Panzhihua gabbro](AIMER/#flow-law?example=gab-he-hot&view=stress) | 15 | [He et al. (2003), Table 2 and Eqs. 3–4](https://doi.org/10.1360/03yd9064), split at the experimental regime boundaries |
@@ -287,6 +311,9 @@ extrapolations. They omit melting, brittle failure and phase transitions.
 | [Quartz](AIMER/#quartz) | Rutter & Brodie (2004), [grain-size-sensitive](https://doi.org/10.1016/j.jsg.2004.04.006) and [intracrystalline](https://doi.org/10.1016/S0191-8141%2803%2900096-8) fits at 300 MPa confinement. The fits differ in water conditions. Only the latter contains an explicit fugacity factor. Their sum is illustrative. |
 | [Plagioclase](AIMER/#plagioclase) | Dry or wet synthetic anorthite at 300 MPa. [Rybacki & Dresen (2000)](https://doi.org/10.1029/2000JB900223), Table 2. |
 | [Wet plagioclase An₆₀](AIMER/#wet-an60) | Synthetic labradorite with 0.3 wt% H₂O. [Rybacki & Dresen (2004)](https://doi.org/10.1016/j.tecto.2004.01.006), Table 1, p. 175. The [Flow Law comparison](AIMER/#flow-law?example=pl-diff) and the map share both parameter sets. Water content is implicit. The compiled experiments were unpublished and their temperature and stress limits remain unverified. |
+| [Wet albite](AIMER/#wet-albite) | Ab₁₀₀ at 0.2 wt% H₂O. Offerhaus (2001) as compiled in [Rybacki & Dresen (2004), Table 1](https://doi.org/10.1016/j.tecto.2004.01.006). Original experimental bounds unverified. |
+| [Protoenstatite and olivine](AIMER/#protoen-ol) | Seven dry runs at 300 MPa, including pure enstatite. [Bystricky et al. (2024), Tables 2 and 6](https://doi.org/10.1029/2023JB027699). The two terms share a run ID. Fixed p = 3 and dislocation n = 3.5. |
+| [Orthoenstatite and olivine](AIMER/#orthoen-ol) | Five dry runs at 450 MPa from the same study, Tables 2 and 7. PI-561 lacks a diffusion fit and appears only in Flow Law. |
 | [Dry diopside](AIMER/#diopside) | Pre-dried diopside at 300 MPa, 1323–1523 K. Both terms from [Dimanov & Dresen (2005)](https://doi.org/10.1029/2004JB003431) as compiled by [Bürgmann & Dresen (2008), Supplemental Table 1](https://doi.org/10.1146/annurev.earth.36.031207.124326). The diffusion grain-size dependence (p = 3) is reconstructed. |
 | [Wet diopside](AIMER/#wet-diopside) | Same compilation and grain-size assumption, using both fits for as-received diopside assumed to be water saturated. The mechanism boundary depends on this assumption. |
 | [Dry clinopyroxene](AIMER/#clinopyroxene) | [Bystricky & Mackwell (2001)](https://doi.org/10.1029/2001JB000333), Eq. 5, hot-pressed aggregate, both terms. The 300–430 MPa pressure range is recorded separately from the empty fixed-pressure field. |

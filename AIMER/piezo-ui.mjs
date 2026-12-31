@@ -1,9 +1,9 @@
-import {grainTables,grainStatistic} from './piezo-grains.mjs?v=p6';
-import {catalog, families, minerals, evaluate} from './piezometers.mjs?v=olpx1';
-import {references} from './piezo-references.mjs?v=olpx1';
-import {audit,evidenceTypes} from './piezo-audit.mjs?v=olpx1';
-import {referenceURL, referenceRIS} from './sources.mjs?v=olpx1';
-import {escapeText as esc} from './flow-plot.mjs?v=olpx1';
+import {grainTables,grainStatistic} from './piezo-grains.mjs?v=review7';
+import {catalog, families, minerals, evaluate} from './piezometers.mjs?v=review7';
+import {references} from './piezo-references.mjs?v=review7';
+import {audit,evidenceTypes} from './piezo-audit.mjs?v=review7';
+import {referenceURL, referenceRIS} from './sources.mjs?v=review7';
+import {escapeText as esc} from './flow-plot.mjs?v=review7';
 
 const all = {family:'', mineral:'', query:'', evidence:'', numeric:false};
 const grainInputs=new Map();

@@ -1,6 +1,6 @@
-import {evaluate,materials,mechanisms,measures,geoURL,derivation} from './flow-laws.mjs?v=olpx1';
-import {sources,identifier} from './sources.mjs?v=olpx1';
-import {experiments} from './flow-samples.mjs?v=olpx1';
+import {evaluate,materials,mechanisms,measures,geoURL,derivation} from './flow-laws.mjs?v=review7';
+import {sources,identifier} from './sources.mjs?v=review7';
+import {experiments} from './flow-samples.mjs?v=review7';
 
 export const colors=['#08786e','#c05020','#5253ad','#977012','#ae3474'];
 export const escapeText=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;')
@@ -14,11 +14,11 @@ export function scientific(log,digits=3) {
   return order>=-2 && order<=3?String(Number((n*10**order).toPrecision(digits))):n+' × '+power(order);
 }
 export const lawParts=(l,t)=>[t(...materials[l.material]),t(...l.variant),t(...mechanisms[l.mechanism]),
-  l.C?l.fixedT+' K':'',l.r?(l.water?'Cₒₕ':'fH₂O'):''];
+  l.C?l.fixedT+' K':'',l.r?(l.water==='Cwt'?'Cwt':l.water?'Cₒₕ':'fH₂O'):''];
 export const lawName=(l,t)=>lawParts(l,t).filter(Boolean).join(' · ');
 export function settingsLine(l,p) {
   return [p.T+' K',p.P!=null?(l.effectiveP?'Pₑ ':'P ')+p.P+' GPa':'',
-    p.d?'d '+p.d+' μm':'',p.L?'L '+p.L+' μm':'',p.COH?p.COH+' H/10⁶ Si':'',
+    p.d?'d '+p.d+' μm':'',p.L?'L '+p.L+' μm':'',p.Cwt?p.Cwt+' ppm wt':'',p.COH?p.COH+' H/10⁶ Si':'',
     p.f?'fH₂O '+p.f+' MPa':'',p.XMg?'XMg '+p.XMg:''].filter(Boolean).join(' · ');
 }
 export function flags(p,t) {
@@ -70,7 +70,7 @@ export function series(laws,s,inverse,overlay=true) {
       points=dot?[point]:Array.from(new Set(xs)).sort((a,b)=>a-b).map(sample).filter(pt=>!pt.p.inactive);
     }
     const samples=!overlay||inverse?[]:experiments(law,s.T)
-      .filter(o=>(o.d==null || o.d===s.d) && o.stress>=s.stressMin && o.stress<=s.stressMax)
+      .filter(o=>(o.d==null || o.d===s.d) && (o.COH==null || o.COH===s.COH) && o.stress>=s.stressMin && o.stress<=s.stressMax)
       .map(o=>({...o,x:log10(o.stress),y:log10(o.rate)}));
     return {law,point,points,color:colors[i],dot,samples};
   });
@@ -203,7 +203,7 @@ export function termUnits(l) {
   if(l.alpha || l.normalized) return 's⁻¹';
   const unit=['s⁻¹','MPa^−'+l.n];
   if(l.p) unit.push('μm^'+l.p);
-  if(l.r) unit.push((l.water?'(H/10⁶ Si)':'(MPa H₂O)')+'^−'+l.r);
+  if(l.r) unit.push((l.water==='Cwt'?'(ppm wt)':l.water?'(H/10⁶ Si)':'(MPa H₂O)')+'^−'+l.r);
   return unit.join(' ');
 }
 export function parameterCSV(laws) {
@@ -234,13 +234,13 @@ export function sampleLabel(law,t) {
 export function curveCSV(data) {
   const finite=x=>Number.isFinite(x)&&x>0?x:null;
   return csv([
-    [...identity,'sweep','probe','T_K','P_GPa','Peff_GPa','d_um','L_um','fH2O_MPa','COH_H_per_1e6_Si','XMg',
+    [...identity,'sweep','probe','T_K','P_GPa','Peff_GPa','d_um','L_um','fH2O_MPa','COH_H_per_1e6_Si','H2O_ppm_wt','XMg',
       'stress_MPa','log10_stress_MPa','strain_rate_s-1','log10_strain_rate_s-1','outside_recorded_bounds_or_scenario','inactive','source','run'],
     ...data.traces.flatMap(({law,point,points,samples})=>[
       ...(points.length && !point.p.inactive?points:[...points,point]).map(({x,p})=>[
       ...provenance(law),data.inverse?'T':'stress',point.x===x,p.T,law.effectiveP?null:p.P,law.effectiveP?p.P:null,
-      p.d,p.L,p.f,p.COH,p.XMg,finite(10**p.logStress),p.logStress,finite(10**p.logRate),p.logRate,p.issues.join('|'),!!p.inactive,'model',null]),
-      ...samples.map(o=>[...provenance(law),'stress',false,o.T,o.P,null,o.d,null,null,null,null,
+      p.d,p.L,p.f,p.COH,p.Cwt,p.XMg,finite(10**p.logStress),p.logStress,finite(10**p.logRate),p.logRate,p.issues.join('|'),!!p.inactive,'model',null]),
+      ...samples.map(o=>[...provenance(law),'stress',false,o.T,o.P,null,o.d,null,null,o.COH,null,null,
         o.stress,o.x,o.rate,o.y,null,false,o.source,o.run])
     ])
   ]);
@@ -271,8 +271,9 @@ export function overview(laws,t,focus='',compact=false,poster=false) {
     const x=left+width*log10(n)/log10(20);
     if(!compact||![1.5,5,15].includes(n)) out+=stroke(x,top,x,bottom)+label(x,bottom+19,n);
   }
-  for(let q=0;q<=800;q+=100) {
-    const y=bottom-height*q/800;
+  const maxQ=Math.max(800,Math.ceil(Math.max(...points.map(p=>p.Q))/100)*100);
+  for(let q=0;q<=maxQ;q+=100) {
+    const y=bottom-height*q/maxQ;
     out+=stroke(left,y,right,y)+label(left-10,y+4,q,'end');
   }
   out+=`<path d="M${left} ${top}V${bottom}H${right}" stroke="#82999f" fill="none"/>`
@@ -281,7 +282,7 @@ export function overview(laws,t,focus='',compact=false,poster=false) {
   const [mineral,rock]=colors;
   for(const p of points) {
     p.x=left+width*log10(p.n)/log10(20);
-    p.y=bottom-height*p.Q/800;
+    p.y=bottom-height*p.Q/maxQ;
     const radius=(compact?4.5:5.5)+Math.min(3,(p.rows.length-1)*1.25);
     const minerals=p.rows.some(l=>l.kind==='mineral'),rocks=p.rows.some(l=>l.kind==='rock');
     const caption=p.rows.map(l=>lawName(l,t)+' · '+sources[l.refs[0]].author).join(' / ');

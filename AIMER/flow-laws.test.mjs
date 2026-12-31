@@ -1,7 +1,7 @@
 // Run from the repository root with node --test AIMER/*.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {creep,mapDefaults} from './models.mjs';
+import {creep,mapDefaults,enRuns} from './models.mjs';
 import {envelope} from './research.mjs';
 import {flowLaws as rows,byKey,materials,mechanisms,measures,initialConditions as defaults,
   inputs,evaluate,fromMap,bibliography,geoURL} from './flow-laws.mjs';
@@ -37,6 +37,38 @@ test('Identifiers, terms, units, references and fixed conditions are resolvable'
   }
 });
 
+test('Primary stress, water and length units reproduce the published equations',()=>{
+  const s={T:1473.15,stress:200,COH:200,d:14};
+  const exp=Q=>Math.exp(-Q*1000/(8.314*s.T));
+  close(rate('di-li24',s),1.9e-3*200**4.3*200**1.2*exp(427));
+  close(rate('di-fo21',s),8.01e19*200/14**2*exp(720));
+  close(rate('dd05-diw',s),5.16e-33*(200e6)**5.52*exp(534));
+  close(rate('pl-lab98',s),1.09e-15*200e6*(14e-6)**(-2.7)*exp(338));
+  close(rate('pl-lab22',s),10**9.03*200*exp(433));
+  close(rate('ol-ox22',s),10**(-6.7)*200**3/(14e-6)*exp(262));
+  for(const k of ['dd05-di35w','pl-lab22','pl-sillab122','pl-sillab522'])
+    assert.ok(!inputs(byKey.get(k)).includes('d'));
+  const wet='sil22-sc-2-0.7',w={T:1073,stress:70,d:.77,P:10,Cwt:735};
+  close(rate(wet,w),45862*70*735**.7/.77**2*Math.exp(-326000/(8.314*1073)));
+  close(rate(wet,w),rate(wet,{...w,COH:100}));
+  assert.ok(calc(wet,{...w,Cwt:1500}).issues.includes('Cwt'));
+  assert.ok(calc('di-li24',{...s,COH:700}).issues.includes('COH'));
+  assert.ok(calc('di-li24',{...s,stress:140}).issues.includes('σ'));
+});
+
+test('The original step tables stay independent of the model predictions',()=>{
+  for(const [key,n] of [['di-li24',37],['di-fo21',38],['ol-zheng26',19],['cpxpl-as',18],['cpxpl-added',24]]){
+    const obs=experiments(byKey.get(key));
+    assert.equal(obs.length,n);
+    for(const o of obs){
+      const point=calc(key,o);
+      close(10**calc(key,{...o,exponent:point.logRate},true).logStress,o.stress);
+      assert.ok(o.rate>0);
+      if(key.startsWith('cpxpl-')) assert.equal(point.issues.includes('T'),o.T===(key==='cpxpl-as'?1423:1373));
+    }
+  }
+});
+
 test('Wet An60 selects only the matching plagioclase pair, independently of anorthite',()=>{
   const {keys}=fromMap({mineral:'wet-an60',...mapDefaults['wet-an60']});
   assert.deepEqual(keys,['pl-diff','pl-dis']);
@@ -68,6 +100,7 @@ test('Every term in the mechanism maps uses matching coefficients, conditions an
   const seen=new Set();
   for(const [mineral,set] of Object.entries(mapDefaults)) {
     const variations={
+      ...Object.fromEntries(['protoen-ol','orthoen-ol'].map(id=>[id,Object.values(enRuns).filter(f=>f.map===id).map(f=>({run:f.run,T:f.temperature[0]}))])),
       'wet-olivine':[{calibration:'WH23'},{calibration:'HK03',COH:380}],
       plagioclase:[{water:'dry'},{water:'wet'}],
       'wet-clinopyroxene':[{P:.15},{P:.3}],
@@ -250,7 +283,7 @@ test('Parameter overview keeps exact n, Q pairs together and excludes other form
   assert.deepEqual(focusPoint.rows.map(l=>l.key),['db-md','db-col','wang-s1-8']);
   assert.equal(count,rows.filter(l=>l.n && l.E && !l.enthalpy).length);
   assert.equal(new Set(points.map(p=>p.key)).size,points.length);
-  assert.ok(points.every(p=>p.n>=1 && p.n<=20 && p.Q>=0 && p.Q<=800));
+  assert.ok(points.every(p=>p.n>=1 && p.n<=20 && p.Q>=0 && p.Q<=1100));
   assert.equal(overview(select('qz-gss opx-r1473 opx-dis brg-diff brg-3.5 dol-ltp'),t).count,0);
 });
 

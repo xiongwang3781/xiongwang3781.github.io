@@ -130,15 +130,15 @@ export const quartzElastic=[
 export const olivineSpacing={
   id:'sg-toriumi',family:'subgrain',phases:['ol'],name:['橄榄石 · 氧化装饰法','Olivine · oxidation decoration'],
   refs:['To79','KG74','Wi26'],output:differential,
-  note:['橄榄岩捕虏体与阿尔卑斯型橄榄岩中的天然橄榄石，光学测量亚颗粒。剪切模量和柏氏矢量示例取自 Wiesman 与 Wallis。请按材料改值。','Optical subgrain sizes in olivine from xenoliths and alpine peridotites. Example modulus and Burgers vector from Wiesman & Wallis. Adjust for the material.'],
-  model:{fields:[input('亚颗粒粒径 d','Subgrain size d','µm',15),g,b],domain:[2,120],
+  note:['橄榄岩捕虏体与阿尔卑斯型橄榄岩中的天然橄榄石，光学测量亚颗粒。按 Toriumi 原文预填 G = 65 GPa、b = 0.5 nm，可调整。','Optical subgrain sizes in olivine from xenoliths and alpine peridotites. Editable defaults from Toriumi are 65 GPa and 0.5 nm.'],
+  model:{fields:[input('亚颗粒粒径 d','Subgrain size d','µm',15),{...g,example:65},b],domain:[2,120],
     formula:'d = 45 G b / σ',calculate:(d,G,b)=>45*G*b/d}
 };
 export const olivineDensity={
   id:'rho-interior',family:'density',phases:['ol'],name:['橄榄石 · 亚颗粒内部位错','Olivine · subgrain-interior dislocations'],
   refs:['To79','KG74','Wi26'],output:differential,
-  note:['联立 Toriumi 摘要中的两式消去 d。输入氧化装饰法测得的亚颗粒内部位错密度，排除位错墙。不得以 HR-EBSD 的 GND 下限代入。G 与 b 为可改示例。','Eliminate d between the two Toriumi relations. Use oxidation-decorated densities within subgrains, excluding walls. HR-EBSD GND lower bounds are unsuitable. G and b are editable examples.'],
-  model:{fields:[rho,g,b],domain:[1e10,1e14],
+  note:['Toriumi 正文取 G = 65 GPa，b = 0.5 nm。输入氧化装饰法测得的亚颗粒内部位错密度，排除位错墙。不得以 HR-EBSD 的 GND 下限代入。G 与 b 为可改示例。','Toriumi used G = 65 GPa and b = 0.5 nm. Use oxidation-decorated densities within subgrains, excluding walls. HR-EBSD GND lower bounds are unsuitable. G and b are editable examples.'],
+  model:{fields:[rho,{...g,example:65},b],domain:[1e10,1e14],
     formula:'d = 15 / √ρ = 45 G b / σ   ⇒   σ = 3 G b √ρ',calculate:(rho,G,b)=>3*G*b*Math.sqrt(rho)/1e6}
 };
 

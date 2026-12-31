@@ -1,12 +1,12 @@
 import {wetOlivine,saltEdges,calciteRocks,calciteTwins2013,calciteCell,harmonicOne,perimeterFit,
   feldsparBreak,shearZones,glaucophaneBreak,glaucophaneStrength,amphibole,fractures} from './piezo-protocols.mjs?v=p6';
 import {faultSlip,orientation,chemistry} from './piezo-tensors.mjs?v=p6';
-import {quartzWattmeters,olivineGrowth,twinCaps,burial,rubySplit,zirconQuartz,quigBand,freeSurface,taylorStrain,cubicHost} from './piezo-methods.mjs?v=p6';
+import {quartzWattmeters,olivineGrowth,twinCaps,burial,rubySplit,zirconQuartz,quigBand,freeSurface,taylorStrain,cubicHost} from './piezo-methods.mjs?v=review7';
 import {gndModels} from './piezo-gnd.mjs?v=p6';
 import {olivineCrystal,halite,plattSubgrains,plattAngle,plattGrains,plattDensity,quartzGeometry,
   quartzWork,uhpDensity,calciteTwins} from './piezo-calibrations.mjs?v=p6';
 import {twinPrincipal,nearEnd,elasticTensor,olivineSpacing,olivineDensity,haliteDensity,quartzElastic,diamondModel,rubyModel,
-  diffraction,twinFits,tectonicModel,styloliteKnown,boudinFits,griggsCorrections} from './piezo-inversions.mjs?v=p6';
+  diffraction,twinFits,tectonicModel,styloliteKnown,boudinFits,griggsCorrections} from './piezo-inversions.mjs?v=review7';
 
 // Piezometry inputs are in the displayed units. Stress and pressure outputs are MPa. Other quantities specify units.
 export const families = {
@@ -153,19 +153,60 @@ export const catalog = [
     model:scalar(grainInput(),[2,70],'D = 1243 σ⁻¹·⁰⁹', d => (1243/d)**(1/1.09),{stressRange:[15,291]})
   },
   {
-    id:'olivine', family:'grain', phases:['ol'], name:['橄榄石 · 纯橄岩','Olivine · dunite'],
-    output:differential, refs:['Wal93','Sp22','Spec20','JK01','Ross80','Ka80'],
-    note:['采用 Speciale 等表 1 的对数系数。输入已校正的粒径。按该文复算时，中间轴几何平均径乘 1.75，仅做一次。汇总拟合包含 Karato 等的低压结果。1100–1650 °C。超过约 800 ppm H/Si 的橄榄石可能明显偏粗。','Use the corrected diameter. To reproduce Speciale et al., Table 1 and §3, multiply the geometric mean intermediate axis by 1.75 once. Pooled fit includes Karato et al. at atmospheric pressure. 1100–1650 °C. Olivine above ~800 ppm H/Si may coarsen substantially.'],
-    model:scalar(grainInput(['已校正粒径 D','Corrected diameter D'],40),[7,170],'D = 10⁴·¹⁸ σ⁻¹·³³',d=>(10**4.18/d)**(1/1.33),{stressRange:[30,300]})
+    id:'calcite-peak',family:'grain',phases:['cal'],name:['方解石 · EBSD 峰值','Calcite · EBSD peak'],
+    output:['峰值差应力','Peak differential stress'],refs:['V15'],
+    note:['Carrara 大理岩，300 MPa，类型 2 结构。晶界 >10°（闭合至 0.5°），平均晶内取向差 <1°。二维等效圆直径按颗数平均。式（3）截距 1.9 ± 0.2，斜率 −0.6 ± 0.1。用表 1 和图 16 所选试样峰值，勿与终值混同。',
+      'Carrara marble at 300 MPa. Type 2 only. Boundaries >10° with closure down to 0.5°, mean internal misorientation <1°. Number mean 2D ECD. Intercept 1.9 ± 0.2, slope −0.6 ± 0.1. Peak stresses for samples retained in Fig. 16.'],
+    model:scalar(grainInput(['算术平均径 d','Mean ECD d'],9),[5.1,14.8],'d = 10¹·⁹ σₚₑₐₖ⁻⁰·⁶',d=>(10**1.9/d)**(1/.6),{inputRange:[5.1,14.8],stressRange:[24.8,91.4]})
   },
   {
-    id:'ol-torsion',family:'grain',phases:['ol'],
-    name:['橄榄石 · San Carlos 高应变扭转','Olivine · high-strain torsion, San Carlos'],
-    refs:['MK26','MK26data'],stage:['标定待核','Calibration pending'],
-    output:['再结晶粒径与应力的关系','Recrystallized grain size and stress'],
-    note:['San Carlos 橄榄石热压集合体，1250 °C、300 MPa，利用扭转试样沿半径变化的应力和 EBSD 粒度标定。高应变下粒径接近亚颗粒尺寸。已核对摘要和公开 EBSD 文件目录，尚需原文确认粒径统计、应力定义、拟合系数和适用范围。暂不换算应力。',
-      'Hot-pressed San Carlos olivine at 1250 °C and 300 MPa. The calibration uses radial stress variations and EBSD grain sizes in torsion. At high strain, grain and subgrain sizes converge. The abstract and EBSD archive listing were checked. Grain statistics, stress definition, coefficients and bounds require the article before stress can be calculated.']
+    id:'calcite-torsion',family:'grain',phases:['cal'],name:['方解石 · 大应变扭转','Calcite · large-strain torsion'],
+    output:equivalent,refs:['Barn04','PD17'],
+    note:['Carrara 大理岩，300 MPa，500、600、727 °C。旋转与晶界迁移再结晶合并，二维等效圆直径按颗数算术平均。双峰分群处理。斜率 −0.82 ± 0.15，截距 2.73 ± 0.11。',
+      'Carrara marble at 300 MPa, 500, 600 and 727 °C. Both rotation and migration. Number mean 2D ECD. Separate bimodal populations. Slope −0.82 ± 0.15, intercept 2.73 ± 0.11.'],
+    model:scalar(grainInput(['算术平均径 d','Mean ECD d'],6),[2.5,18],'log₁₀ σₑ = 2.73 − 0.82 log₁₀ d',d=>10**2.73*d**(-.82),{
+      inputRange:[2.5,18],fit:([d])=>({title:['对应剪应力','Corresponding shear stress'],label:'τ',value:10**2.73*d**(-.82)/Math.sqrt(3),unit:'MPa'})
+    })
   },
+  ...[false,true].map(migration=>{
+    const m=migration ? .89 : .88,c=migration?3.43:2.91,range=migration?[15.8,242]:[3.4,87];
+    return {
+      id:migration?'calcite-migration':'calcite-rotation',family:'grain',phases:['cal'],refs:['R95'],
+      name:migration?['方解石 · 晶界迁移','Calcite · boundary migration']:['方解石 · 亚颗粒旋转','Calcite · subgrain rotation'],
+      output:['最大流动应力','Maximum flow stress'],
+      note:['Carrara 大理岩，光学平面粒径，不作三维修正。按机制分群。式（1）印作正幂，按图 7 负斜率及表 2 取负号，供历史对照。log₁₀ σ 标准误差 '+(migration?'0.15。另列含 Naxos 天然样品的式（10）。':'0.12。'),
+        'Carrara marble. Optical planar diameter without 3D scaling. Separate mechanisms. Historical comparison. Eq. 1 prints a positive power. The negative sign follows Fig. 7 and Table 2. Standard error in log₁₀ σ is '+(migration?'0.15. Eq. 10 also includes natural Naxos samples.':'0.12.')],
+      model:scalar(grainInput(['平面平均粒径 d','Mean planar diameter d'],migration?60:10),range,
+        'log₁₀ σ = '+c+' − '+m+' log₁₀ d',d=>10**c*d**(-m),{
+          inputRange:range,fit:migration?([d])=>({title:['式（10）· 含 Naxos 数据','Eq. 10 · including Naxos'],label:'σ',value:10**(2.22+.37*Math.log10(d)-.30*Math.log10(d)**2),unit:'MPa'}):undefined
+        })
+    };
+  }),
+  {
+    id:'olivine', family:'grain', phases:['ol'], name:['橄榄石 · 纯橄岩','Olivine · dunite'],
+    output:differential, refs:['Wal93','Sp22','Spec20','JK01','Ross80','Ka80'],
+    note:['主结果采用 Speciale 等表 1 的对数系数，另列 Van der Wal 等式（1）原值（0.015 m，排除干样回归）。输入已校正的粒径。按该文复算时，中间轴几何平均径乘 1.75，仅做一次。汇总拟合包含 Karato 等的低压结果。1100–1650 °C。超过约 800 ppm H/Si 的橄榄石可能明显偏粗。','The primary fit uses the log intercept from Speciale. The comparison uses the original 0.015 m coefficient from Van der Wal Eq. 1, excluding dry runs. Use the corrected diameter. To reproduce Speciale et al., Table 1 and §3, multiply the geometric mean intermediate axis by 1.75 once. Pooled fit includes Karato et al. at atmospheric pressure. 1100–1650 °C. Olivine above ~800 ppm H/Si may coarsen substantially.'],
+    model:scalar(grainInput(['已校正粒径 D','Corrected diameter D'],40),[7,170],'D = 10⁴·¹⁸ σ⁻¹·³³',d=>(10**4.18/d)**(1/1.33),{stressRange:[30,300],fit:([d])=>({title:['原文式（1）· D = 15000 σ⁻¹·³³','Original Eq. 1 · D = 15000 σ⁻¹·³³'],label:'σ',value:(15000/d)**(1/1.33),unit:'MPa'})})
+  },
+  // Meyers & Kohlstedt (2026), p. 12. Scalar inputs are already corrected.
+  ...[
+    ['ol-torsion','grain','等效圆径','Equivalent diameter','EA',315,.71,7.3,'4/π',10],
+    ['ol-torsion-li','grain','线截距','Linear intercept','LI',992,.92,8.6,'1.5',10],
+    ['sg-torsion-li','subgrain','亚颗粒截距','Subgrain intercept','sub,LI',1373,1,6.8,'1.5',1]
+  ].map(([id,family,zh,en,symbol,A,p,d,k,angle],i)=>({
+    id,family,phases:['ol'],output:equivalent,refs:['MK26','MK26data'],
+    name:['橄榄石 · 高应变扭转 · '+zh,'Olivine · high-strain torsion · '+en],
+    note:['San Carlos 橄榄石，1250 °C、300 MPa。EBSD 阈值 '+angle+'°，'+(i?'切向截面。':'切向与径向截面联合拟合。')+
+      '单值请输入已乘 '+k+' 的算术平均值。逐条输入时自动校正一次。σₑ = √3 τ，采用变形结束时的局部应力。试样外缘终值 141–260 MPa，径向数据还包括较低应力。天然粗粒外推不确定性大。',
+      'San Carlos olivine at 1250 °C and 300 MPa. EBSD threshold '+angle+'°, '+(i?'tangential sections.':'tangential and radial sections.')+
+      ' Enter the arithmetic mean after multiplying by '+k+'. Raw lists are corrected once automatically. Final local σₑ = √3 τ. Outer radii reached 141–260 MPa, with lower stresses inward. Extrapolation to coarse natural grains is uncertain.'],
+    model:scalar(grainInput(['校正后平均'+zh,'Corrected mean '+en.toLowerCase()],d),[2,25],
+      '('+(13+i)+') d'+symbol+' = '+A+' σₑ^(−'+p+')',x=>(A/x)**(1/p),{
+        warn:(_, [s])=>s>260||s<141?[i?'超出试样外缘终态应力范围，注意外推。':'超出外缘终值范围。径向数据还含较低应力，低应力外推需谨慎。',
+          i?'Outside final rim stresses. Check for extrapolation.':'Outside rim stresses. Radial data also include lower stresses. Extrapolate cautiously.']:null,
+        fit:([x])=>({title:['对应剪应力','Corresponding shear stress'],label:'τ',value:(A/x)**(1/p)/Math.sqrt(3),unit:'MPa'})
+      })
+  })),
   wetOlivine,
   olivineGrowth,
   olivineCrystal[0],
@@ -190,8 +231,8 @@ export const catalog = [
   {
     id:'feldspar',family:'grain',phases:['fs'],name:['钠长石 · 晶界膨凸','Albitic feldspar · bulging'],
     output:differential,refs:['PT99','Sp22','Lo15'],
-    note:['采用原文摘要的几何平均粒径。900 °C、1.5 GPa 下低温晶界迁移再结晶，SEM 抛光腐蚀面。系数 55 ± 5，p = 0.66 ± 0.07。范围见 Speciale 等表 1。','Use the geometric mean specified in the original abstract. SEM on polished etched surfaces, low-temperature migration recrystallization at 900 °C and 1.5 GPa. Coefficient 55 ± 5, p = 0.66 ± 0.07. Bounds from Speciale et al., Table 1.'],
-    model:scalar(grainInput(['几何平均粒径 d','Geometric mean diameter d'],1.5),[1,2.5],'d = 55 σ⁻⁰·⁶⁶',d=>(55/d)**(1/0.66),{inputRange:[1,2.5],stressRange:[130,480]})
+    note:['采用随机测线截距的几何平均值（每件 200 或 300 条）。900 °C、1.5 GPa 下低温晶界迁移再结晶，SEM 抛光腐蚀面。系数 55 ± 5，p = 0.66 ± 0.07。范围见 Speciale 等表 1。','Use the geometric mean of 200 or 300 random line intercepts per sample. SEM on polished etched surfaces, low-temperature migration recrystallization at 900 °C and 1.5 GPa. Coefficient 55 ± 5, p = 0.66 ± 0.07. Bounds from Speciale et al., Table 1.'],
+    model:scalar(grainInput(['几何平均截距 d','Geometric mean intercept d'],1.5),[1,2.5],'d = 55 σ⁻⁰·⁶⁶',d=>(55/d)**(1/0.66),{inputRange:[1,2.5],stressRange:[130,480]})
   },
   {
     id:'feldspar-new',family:'grain',phases:['fs'],name:['花岗岩 · 长石古应力','Granite · feldspar paleostress'],
@@ -294,8 +335,19 @@ export const catalog = [
   ...uhpDensity,
   {
     id:'rho-quartz',family:'density',phases:['qz'],name:['石英糜棱岩 · 位错密度','Quartz mylonites · dislocation density'],
-    output:['流动应力','Flow stress'],refs:['Ch80','Tw86','KW80'],
-    note:['石英糜棱岩的位错密度与再结晶粒度可能记录不同阶段。对比两者时，核对位错回复、后期变形和亚晶壁是否纳入统计。','Dislocation density and recrystallized grain size in quartz mylonites may record different stages. Check recovery, later deformation and whether the count includes wall dislocations.']
+    output:differential,refs:['Ch80','Tw86','KW80'],
+    note:['Christie 与 Ord 表 2 对照。输入 TEM 位错密度（m⁻²），内部换算成 cm⁻² 后应用 McCormick 经验式。另列 Weathers 背应力模型，α = 3、G = 44 GPa、b = 0.5 nm。两者记录的应力可能与粒度不同。',
+      'Christie & Ord Table 2. TEM density in m⁻² is converted to cm⁻² for the McCormick fit. The Weathers backstress comparison uses α = 3, G = 44 GPa and b = 0.5 nm. Recovery may decouple these stresses from grain size.'],
+    model:scalar(field(density.label,'m⁻²',4e12),[1e11,1e14],'σ = 1.64 × 10⁻⁴ (ρ/10⁴)^0.66',rho=>1.64e-4*(rho/1e4)**.66,
+      {fit:([rho])=>({title:['Weathers 等 · 背应力模型','Weathers et al. · backstress'],label:'σ',value:3*44e3*.5e-9*Math.sqrt(rho),unit:'MPa'})})
+  },
+  {
+    id:'qz-christie',family:'grain',phases:['qz'],name:['石英糜棱岩 · 三向截距','Quartz mylonites · three directions'],
+    output:differential,refs:['Ch80','Mer77','Tw77'],
+    note:['历史对照。输入单矿物层三正交方向单位长度晶界交点数的几何平均值 N̄ 所对应的 D = 3/(2N̄)。表 1 的 D 为 22–208 µm。两种估计假定稳态及无后期退火。',
+      'Historical comparison for monomineralic layers. D = 3/(2N̄), where N̄ is the geometric mean boundary count per length along three orthogonal axes. Table 1 spans 22–208 µm. Assumes steady state without subsequent annealing.'],
+    model:scalar(grainInput(['平均晶粒尺度 D','Mean grain dimension D'],79),[20,220],'Mercier · σ = 381 D⁻⁰·⁷¹',d=>381*d**(-.71),
+      {fit:([d])=>({title:['Twiss · 理论估计','Twiss · theoretical estimate'],label:'σ',value:603*d**(-.68),unit:'MPa'})})
   },
   olivineDensity,
   {

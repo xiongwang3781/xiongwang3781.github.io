@@ -244,6 +244,19 @@ test('Wet An60 uses the two RD04 Table 1 laws with implicit water content',()=>{
   assert.deepEqual(readSamples('10,30','map','wet-an60'),[[10,30]]);
 });
 
+test('En–Ol run pairs cannot cross phase fields and give equal rates at the boundary',()=>{
+  for(const [mineral,run,wrong,P] of [['protoen-ol',339,512,.3],['orthoen-ol',512,339,.45]]){
+    assert.throws(()=>creep({mineral,run:wrong,T:1523.15}),RangeError);
+    const {at,pressure}=creep({mineral,run,T:1523.15});
+    assert.equal(pressure,P);
+    const d=at(6,200).criticalDiameter;
+    const {rates}=at(d,200);
+    near(rates[0],rates[1]);
+    near(at(d*2,200).rates[0],rates[0]/8);
+    near(at(d,400).rates[1],rates[1]*2**3.5);
+  }
+});
+
 test('Dry and as-received diopside use their own DD05 pairs at 300 MPa',()=>{
   for(const [mineral,d] of [['diopside',67.1128333106539],['wet-diopside',57.816163824165315]]){
     const {at,pressure}=creep({mineral,T:1473});
@@ -265,6 +278,9 @@ test('Two-mechanism maps cover the full domain and contours match the fastest ra
                        {mineral:'orthopyroxene',constraint:'rheological',contourMode:'dominant'},
                        {mineral:'orthopyroxene',constraint:'microstructural',contourMode:'dominant'},
                        {mineral:'clinopyroxene'},{mineral:'wet-an60'},
+                       {mineral:'wet-albite',temps:[973,1173,1323]},
+                       {mineral:'protoen-ol',temps:[1473.15,1523.15,1577.15]},
+                       {mineral:'orthoen-ol',temps:[1423.15,1498.15,1548.15]},
                        {mineral:'diopside',temps:[1323,1473,1523]},
                        {mineral:'wet-diopside',temps:[1323,1473,1523]},
                        {mineral:'wet-clinopyroxene',P:.15,temps:[1373,1421]},

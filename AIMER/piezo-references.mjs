@@ -1,4 +1,4 @@
-import {sources} from './sources.mjs?v=olpx1';
+import {sources} from './sources.mjs?v=review7';
 
 export const references = {
   MK26: {"doi":"10.1029/2026jb034417","author":"Meyers & Kohlstedt (2026)","title":"Microstructural Evolution of San Carlos Olivine Aggregates Deformed to High Strain in Torsion","publication":"Journal of Geophysical Research: Solid Earth 131, e2026JB034417","authors":["Meyers, Cameron D.","Kohlstedt, David L."],"year":2026,"type":"JOUR","container":"Journal of Geophysical Research: Solid Earth","volume":"131","issue":"12","pages":"e2026JB034417"},

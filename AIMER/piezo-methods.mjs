@@ -1,4 +1,4 @@
-import {elasticTensor,matrix6} from './piezo-inversions.mjs?v=p6';
+import {elasticTensor,matrix6} from './piezo-inversions.mjs?v=review7';
 
 const field=(zh,en,unit,example)=>({label:[zh,en],unit,example});
 const differential=['差应力','Differential stress'];

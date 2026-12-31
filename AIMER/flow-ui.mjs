@@ -1,10 +1,10 @@
 import {flowLaws,byKey,materials,mechanisms,measures,initialConditions,inputs,fromMap,
-  bibliography,geoURL,evaluate,derivations,derivation,rankedLaws,publicationYear} from './flow-laws.mjs?v=olpx1';
-import {evidence,mountEvidence} from './flow-evidence.mjs?v=olpx1';
-import {sources,referenceRIS,identifier,referenceURL} from './sources.mjs?v=olpx1';
-import {experiments} from './flow-samples.mjs?v=olpx1';
+  bibliography,geoURL,evaluate,derivations,derivation,rankedLaws,publicationYear} from './flow-laws.mjs?v=review7';
+import {evidence,mountEvidence} from './flow-evidence.mjs?v=review7';
+import {sources,referenceRIS,identifier,referenceURL} from './sources.mjs?v=review7';
+import {experiments} from './flow-samples.mjs?v=review7';
 import {chart,series,overview,swatch,colors,lawName,lawParts,escapeText as esc,short,scientific,settingsLine,sampleLabel,
-  flags,pointValue,probeText,termUnits,parameterCSV,curveCSV} from './flow-plot.mjs?v=olpx1';
+  flags,pointValue,probeText,termUnits,parameterCSV,curveCSV} from './flow-plot.mjs?v=review7';
 
 const $=id=>document.getElementById(id);
 const mineralCount=new Set(flowLaws.filter(l=>l.kind==='mineral').map(l=>l.material)).size;
@@ -21,12 +21,23 @@ export function flowBanner(t) {
 }
 const presets=[
   ['干橄榄石 · 三种机制','Dry olivine · mechanisms','ol-diff ol-gbs ol-dis',{}],
+  ['水不饱和透辉石 · Li 2024','Unsaturated Di · Li 2024','di-li24',{T:1473,COH:202,stress:250,stressMin:100,stressMax:700}],
+  ['透辉石晶格扩散 · Ghosh 2021','Di (Fo) · Ghosh 2021','di-fo21',{T:1423.15,d:1.22,stress:55.5,stressMin:8,stressMax:120}],
+  ['湿钠长石 · Ab₁₀₀','Wet albite · Ab₁₀₀','ab-wet-diff ab-wet-dis',{T:1173,d:10,stress:30}],
+  ['原顽火辉石–橄榄石 · PI-343','Protoenstatite–Ol · PI-343','en-343-diff en-343-dis',{T:1523.15,d:7,stress:150}],
+  ['斜方顽火辉石–橄榄石 · PI-541','Orthoenstatite–Ol · PI-541','en-541-diff en-541-dis',{T:1523.15,d:8,stress:250}],
+  ['大麻坪橄榄石 · 姜等 2026','Damaping olivine · Jiang 2026','ol-zheng26',{T:1473,stress:300,stressMin:100,stressMax:600}],
+  ['单斜辉石–斜长石 · Zhang 2025','Cpx–Pl · Zhang 2025','cpxpl-as cpxpl-added',{T:1323,stress:150,stressMin:10,stressMax:500}],
+  ['湿橄榄石 · Silber 2022','Wet olivine · Silber 2022','sil22-sc-2-0.7 sil22-sc-3-0.7 sil22-sc-2-1 sil22-sc-3-1',{T:1073,P:10,d:.77,Cwt:735,stress:70}],
+  ['干橄榄石 · Silber 2025','Dry olivine · Silber 2025','sil25-sc-2-295 sil25-sc-3-295 sil25-sc-2-375 sil25-sc-3-375',{T:1100,P:5,d:.35,stress:510}],
   ['镁橄榄石 · Li 2026','Forsterite · Li 2026','fo-li26',{T:1473,d:.78,stress:112.9,stressMin:40,stressMax:400,exponent:-5.5,TMin:1423,TMax:1523}],
   ['干橄榄石–单斜辉石 · Zheng 2026','Dry Ol–Cpx · Zheng 2026','olcpx-10 olcpx-30 olcpx-50 ol-zheng26 di-zheng26',{T:1473,stress:350,stressMin:100,stressMax:650,exponent:-5,TMin:1423,TMax:1523}],
   ['橄榄石 · 干湿与红外标定','Olivine · water calibrations','ol-dis ol-WH23-1 ol-HK03-1',{T:1523,P:.3,stress:100,exponent:-5}],
   ['石英 · 粒径与水逸度','Quartz · grain size and water','qz-gss qz-ic',{T:1323,f:300,d:5,exponent:-6}],
   ['石英岩 · 熔体与校正','Quartzite · melt and corrections','qt-gt qt-melt qt-corr',{T:1173,stress:100,exponent:-6}],
   ['钙长石 · 干湿对比','Anorthite · dry and wet','an-dry-0 an-dry-1 an-wet-0 an-wet-1',{T:1323,d:3,stress:100,exponent:-5}],
+  ['拉长石 · An₅₀ · 10 μm','Labradorite · An₅₀ · 10 μm','pl-lab22 pl-sillab122 pl-sillab522',{T:1473.15,stress:10,stressMin:2,stressMax:60}],
+  ['拉长石 · An₆₀ · 区 I','Labradorite · An₆₀ · regime I','pl-lab98',{T:1473,d:14,stress:10,stressMin:2,stressMax:65}],
   ['湿斜长石 · An₆₀','Wet plagioclase · An₆₀','pl-diff pl-dis',{T:1173,d:10,stress:30,exponent:-7}],
   ['天然湿斜长石 · Baïsset 2024','Wet natural plagioclase · Baïsset 2024','pl-bai24',{T:1023.15,stress:200,exponent:-5.5,TMin:973.15,TMax:1073.15}],
   ['湿单斜辉石 · 水饱和','Wet Cpx · water saturated','cpx-wet-diff cpx-wet-dis',{T:1400,d:30,stress:100,exponent:-5}],
@@ -105,13 +116,14 @@ function results() {
 function controls(t) {
   return {
     T:[t('温度','Temperature'),'K',300,2200,1],
-    P:[t('压力','Pressure'),'GPa',0,8,.01],
+    P:[t('压力','Pressure'),'GPa',0,10,.01],
     Peff:[t('有效压力','Effective P'),'GPa',0,8,.01],
     stress:[t('应力','Stress'),'MPa',.001,3000,'log'],
     exponent:[t('log₁₀ 应变率','log₁₀ rate'),'s⁻¹',-20,-1,.1],
     d:[t('晶粒直径','Grain size'),'μm',.1,10000,'log'],
     L:[t('颈部长度','Neck length'),'μm',.1,10000,'log'],
     f:[t('水逸度','Fugacity'),'MPa',1,150000,'log'],
+    Cwt:[t('水质量含量','Water by mass'),'ppm wt',1,10000,'log'],
     COH:[t('含水量','Water'),'H/10⁶ Si',1,10000,'log'],
     XMg:[t('MgCO₃ 摩尔分数','MgCO₃ fraction'),'',.001,.17,'log']
   };
@@ -164,6 +176,7 @@ function domain(l,t) {
   if(l.pressure) list.push((l.effectiveP?'Pₑ ':'P ')+boundsText(l.pressure,'GPa',l.upperOpen));
   if(l.stress) list.push('σ '+boundsText(l.stress,'MPa'));
   if(l.rate) list.push('ε̇ '+l.rate.map(r=>scientific(Math.log10(r))).join(' – ')+' s⁻¹');
+  if(l.waterRange) list.push(boundsText(l.waterRange,l.water==='Cwt'?'ppm wt':'H/10⁶ Si'));
   if(l.size) list.push('d '+boundsText(l.size,'μm'));
   if(l.activeSize) list.push(t('适用粒径','Active size')+' '+boundsText(l.activeSize,'μm'));
   if(l.mgRange) list.push('XMg '+boundsText(l.mgRange,''));
@@ -179,7 +192,7 @@ function formula(l) {
   if(l.transport) return 'ε̇ = 42 Ω σ / (R T d²) · (D + π δD / d)';
   const part=[l.C?'C(T)':'A',(l.normalized?'(σ<sub>eq</sub> / 1 MPa)':'σ')+'<sup>'+l.n+'</sup>'];
   if(l.p) part.push((l.neck?'L':l.normalized?'(d / 1 μm)':'d')+'<sup>−'+l.p+'</sup>');
-  if(l.r) part.push((l.water?'C<sub>OH</sub>':'f<sub>H₂O</sub>')+'<sup>'+l.r+'</sup>');
+  if(l.r) part.push((l.water==='Cwt'?'C<sub>wt</sub>':l.water?'C<sub>OH</sub>':'f<sub>H₂O</sub>')+'<sup>'+l.r+'</sup>');
   if(l.u) part.push('X<sub>Mg</sub><sup>'+l.u+'</sup>');
   if(!l.C) part.push('exp[−1000 '+(l.enthalpy?'H':l.V?'(Q + '+(l.effectiveP?'Pₑ':'P')+' V)':'Q')+' / (R T)]');
   return 'ε̇ = '+part.join(' ');
@@ -280,7 +293,7 @@ function row(l,t,icon) {
   const b=getRefs(l)[0];
   const cells=[[l.C||l.transport||l.alpha?'':'A',coeff(l)],['log₁₀ A',logA(l)],['n',l.n],['p',l.transport?'2 + 3':l.p],['r',l.r],['u',l.u],
     [l.enthalpy?'':'Q',l.enthalpy?'H '+l.E:l.E],['V',l.V]];
-  const water=l.r?(l.water?'Cₒₕ':'fH₂O'):'';
+  const water=l.r?(l.water==='Cwt'?'Cwt':l.water?'Cₒₕ':'fH₂O'):'';
   const sub=[t(...l.variant),l.C?l.fixedT+' K':'',water,
     !l.s1 && derivation(l)!=='fit'?t(...derivations[derivation(l)]):''].filter(Boolean).join(' · ');
   return `<tr data-id="${l.key}" ${active>=0?`class="is-plotted" style="--trace:${colors[active]}"`:''}>
@@ -366,7 +379,7 @@ function fieldKeys() {
   const fields=new Set(selected().flatMap(inputs));
   if(!inverse) fields.add('stress');
   else fields.add('exponent');
-  return ['T','P','Peff','cpxP','stress','exponent','d','L','f','COH','XMg'].filter(k=>fields.has(k));
+  return ['T','P','Peff','cpxP','stress','exponent','d','L','f','COH','Cwt','XMg'].filter(k=>fields.has(k));
 }
 function renderInputs(t,icon) {
   const s=state.conditions;
@@ -400,7 +413,7 @@ function syncControls() {
     if(key==='cpxP' || !$('fl-'+key)) continue;
     const v=s[key],num=$('fl-'+key),range=$('fl-slide-'+key);
     if(document.activeElement!==num) num.value=v;
-    range.value=['d','L','f','COH','stress','XMg'].includes(key)?Math.log10(v):v;
+    range.value=['d','L','f','COH','Cwt','stress','XMg'].includes(key)?Math.log10(v):v;
     range.style.setProperty('--progress',100*(range.value-range.min)/(range.max-range.min)+'%');
     range.setAttribute('aria-valuetext',v);
     $('fl-hint-'+key).textContent=key==='T'?Number((v-273.15).toFixed(2))+' °C':key==='exponent'?scientific(v)+' s⁻¹':'';
@@ -421,6 +434,10 @@ function caveats(data,t) {
   const traces=data.traces;
   const values=f=>new Set(traces.map(f));
   const messages=[];
+  if(traces.some(tr=>tr.law.refs.includes('ZPl25')))
+    messages.push(t('原样 1423 K 和加水组 1373 K 显著弱化，未参与 Q 拟合。对应模型值为外推。','Weakening at 1423 K (as-is) and 1373 K (water-added). Q fits exclude these series. Predictions there are extrapolations.'));
+  if(traces.some(tr=>tr.law.refs.includes('Sil22')||tr.law.refs.includes('Sil25')))
+    messages.push(t('同一材料的不同归一化假设仅作比较，不能相加。','Alternative normalizations for each material. Do not add the rates.'));
   if(traces.some(tr=>tr.law.refs.includes('WJ99')))
     messages.push(t('五种石榴石共用一个拟合。虚线超出对应矿物的稳态实验温度范围。','The garnets share one fit. Dashed segments lie outside the steady-flow temperature window of each composition.'));
   if(traces.some(tr=>tr.law.refs.includes('He03')||tr.law.refs.includes('Fr94')))
@@ -497,14 +514,14 @@ function experimentTools(data,t) {
     plots.map(({law,color,samples})=>{
       const observations=experiments(law);
       const ts=[...new Set(observations.map(o=>o.T))].sort((a,b)=>a-b);
-      const bySize=observations[0].d!=null;
+      const stepField=observations[0].COH!=null?'COH':observations[0].d!=null?'d':null;
       const temperatures=ts.map(v=>choice(v,v+' K',state.conditions.T)).join('');
       const runs=[...new Set(samples.map(o=>o.run))].join(', ');
       return `<div class="flow-experiment"><span style="color:${color}">○ ${sampleLabel(law,t)} · ${esc(sources[law.refs[0]].author)} · ${law.sampleTable||'Table 1'}</span>
-        ${bySize?`<select data-observation="${law.key}" aria-label="${t('实验加载阶段','Experimental step')}">
+        ${stepField?`<select data-observation="${law.key}" aria-label="${t('实验加载阶段','Experimental step')}">
           <option value="">${t('选择加载阶段','Select a load step')}</option>
-          ${observations.map((o,i)=>choice(i,o.run+' · '+o.T+' K · '+o.d+' μm · '+o.stress+' MPa',
-            o.T===state.conditions.T && o.d===state.conditions.d && o.stress===state.conditions.stress?i:-1)).join('')}</select>`:
+          ${observations.map((o,i)=>choice(i,o.run+' · '+o.T+' K · '+o[stepField]+(stepField==='d'?' μm · ':' H/10⁶ Si · ')+o.stress+' MPa',
+            o.T===state.conditions.T && o[stepField]===state.conditions[stepField] && o.stress===state.conditions.stress?i:-1)).join('')}</select>`:
           `<select data-temperatures aria-label="${t('实验温度','Experimental T')}">${choice('',t('选择温度','Select T'),!ts.includes(state.conditions.T)?'':'-')}${temperatures}</select>`}
         ${overlay?`<span>${samples.length?runs+' · n = '+samples.length:t('当前条件或范围内无数据','No data for these conditions or range')}</span>`:''}</div>`;
     }).join('');
@@ -635,8 +652,8 @@ export function mountFlow(root,{t,icon,action,solo,notify,download,saveFigure}) 
     if(el.id==='fl-overlay') {overlay=el.checked;redraw();return;}
     if(el.dataset.observation) {
       if(el.value==='') return;
-      const {T,d,stress}=experiments(byKey.get(el.dataset.observation))[+el.value];
-      Object.assign(state.conditions,{T,d,stress});
+      const {T,d,COH,stress}=experiments(byKey.get(el.dataset.observation))[+el.value];
+      Object.assign(state.conditions,{T,stress},COH!=null?{COH}:{d});
       reconcileRange();
       redraw();
       return;

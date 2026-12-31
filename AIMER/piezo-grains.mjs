@@ -90,7 +90,30 @@ const intercepts={
     return {n:rows.length,value:rows.reduce((sum,[length])=>sum+length,0)/rows.length};
   }
 };
-export const grainTables={'sg-quartz':intercepts,'sg-fo90':intercepts,'sg-fo50':intercepts,'sg-custom':intercepts,
+// MK26 §3.4 takes uncorrected 2D measurements in the paste panel.
+function torsionList(kind,angle,factor) {
+  return {
+    guide:['每行一个未经校正的'+kind[0]+'（µm），EBSD 阈值 '+angle+'°。自动将算术平均值乘 '+(angle===10&&factor!==1.5?'4/π':'1.5')+'。已校正的均值请直接填入单值框。',
+      'One raw '+kind[1]+' in µm per line, EBSD threshold '+angle+'°. The arithmetic mean is multiplied by '+(factor===1.5?'1.5':'4/π')+'. Use the single input for corrected means.'],
+    example:'4\n5\n6',
+    compute(rows) {
+      const r=intercepts.compute(rows);
+      return r&&{...r,value:r.value*factor};
+    }
+  };
+}
+const meanCircle={
+  guide:['每行一个已筛选的再结晶颗粒二维等效圆直径（μm），按颗数算术平均，不作三维校正。',
+    'Enter one preselected 2D recrystallized grain ECD (µm) per row. Number mean without 3D scaling.'],
+  example:'5\n7\n9',
+  compute:intercepts.compute
+};
+export const grainTables={
+  'ol-torsion':torsionList(['等效圆直径','equivalent circle diameter'],10,4/Math.PI),
+  'ol-torsion-li':torsionList(['线截距','intercept'],10,1.5),
+  'sg-torsion-li':torsionList(['亚颗粒截距','subgrain intercept'],1,1.5),
+  'calcite-peak':meanCircle,'calcite-torsion':meanCircle,
+  'sg-quartz':intercepts,'sg-fo90':intercepts,'sg-fo50':intercepts,'sg-custom':intercepts,
   'boudin-strength':boudinage,'qz-slide':cross,'qz-fixed':cross,'perimeter-02':perimeter,'perimeter-1':perimeter,
   'qz-harmonic':harmonic,'qz-harmonic-1':harmonic};
 export function grainStatistic(id,text) {

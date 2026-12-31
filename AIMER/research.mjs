@@ -1,4 +1,4 @@
-import {laws, strengthQuartz} from './models.mjs?v=olpx1';
+import {laws, strengthQuartz} from './models.mjs?v=review7';
 const mantleLaw=laws.find(l=>l.id==='dislocation');
 
 // Differential strength in MPa at 1 km intervals, depth in km.

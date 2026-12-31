@@ -98,12 +98,45 @@ export function orthopyroxene(T, constraint) {
   ];
 }
 
+// Rybacki & Dresen (2004), Table 1. Hydration is implicit.
+export const wetAlbite=[
+  {id:'diffusion',A:10**3.9,n:1,p:3,E:193},
+  {id:'dislocation',A:10**3.4,n:3,p:0,E:332}
+];
+
+// Bystricky et al. (2024), Eq. 1 and Tables 2, 6–7. Each map uses
+// two terms from ONE run. Temperatures in the published table are °C.
+// PI, En vol%, Tmin, Tmax, stress bounds, log A and Q (diff, disl), fixed Qs.
+export const enRuns={};
+for(const [run,en,lo,hi,min,max,ad,qd,as,qs,fixed=''] of [
+  [339,100,1250,1300,65,244,24.4,884,8.5,652],
+  [402,100,1299,1299,26,223,24.7,884,8.9,652,'both'],
+  [400,75,1200,1297,85,229,16.9,648,4.9,537],
+  [343,50,1244,1300,40,260,16.5,640,11.5,732],
+  [450,50,1279,1304,52,114,29.8,1046,10.9,732,'disl'],
+  [399,25,1200,1300,55,229,11.6,482,8.9,632],
+  [453,25,1300,1300,54,108,12.2,482,8.9,632,'both'],
+  [512,100,1200,1275,170,430,16.3,613,5.8,561],
+  [539,100,1200,1250,111,460,14.4,568,7.1,594],
+  [560,75,1150,1250,279,421,11.7,468,6,556],
+  [541,40,1200,1250,54,401,18.1,651,2,439],
+  [553,25,1225,1250,49,171,23.3,796,9.4,651]
+]){
+  const proto=run<500;
+  enRuns[run]={run,en,proto,map:proto?'protoen-ol':'orthoen-ol',P:proto ? .30 : .45,
+    temperature:[lo+273.15,hi+273.15],stress:[min,max],fixed,
+    laws:[{id:'diffusion',A:10**ad,n:1,p:3,E:qd},{id:'dislocation',A:10**as,n:3.5,p:0,E:qs}]};
+}
+
 export const mapDefaults = {
   olivine: {T:1223, P:1.5, d:200, stress:10},
   'wet-olivine': {T:1223, P:1.5, d:200, stress:10, COH:1000, calibration:'WH23'},
   quartz: {T:1323, f:300, d:5, stress:10},
   plagioclase: {T:1323, water:'dry', d:3, stress:100},
   'wet-an60': {T:1173, d:10, stress:30},
+  'wet-albite': {T:1173, d:10, stress:30},
+  'protoen-ol': {T:1523.15,d:7,stress:150,run:343,water:'dry'},
+  'orthoen-ol': {T:1523.15,d:8,stress:250,run:541,water:'dry'},
   diopside: {T:1473, d:10, stress:100, water:'dry'},
   'wet-diopside': {T:1473, d:10, stress:100, water:'wet'},
   clinopyroxene: {T:1473, d:8, stress:100},
@@ -115,6 +148,7 @@ export const mapDefaults = {
 };
 
 export const temperatureLimits = {
+  'protoen-ol':[1473.15,1577.15], 'orthoen-ol':[1423.15,1548.15],
   diopside:[1323,1523], 'wet-diopside':[1323,1523],
   'wet-clinopyroxene':[1373,1421], // intersection of both experimental intervals
   calcite:[673,1108] // Fig. 5 illustration to the hottest Carrara run in the supplement
@@ -126,7 +160,7 @@ export function stressDomain(mineral) {
 }
 
 export function creep({mineral='olivine', T, P, f, water='dry', n=3, COH, opxV, XMg,
-                       calibration='WH23', constraint='rheological', contourMode}) {
+                       calibration='WH23', constraint='rheological', contourMode,run}) {
   if (mineral==='bridgmanite') return bridgmanite(T,n);
   const bounds=temperatureLimits[mineral];
   if (!Number.isFinite(T) || T<=0 || (bounds && (T<bounds[0] || T>bounds[1])))
@@ -136,11 +170,14 @@ export function creep({mineral='olivine', T, P, f, water='dry', n=3, COH, opxV, 
   const hydrousCpx = mineral==='wet-clinopyroxene', hydrousOpx = mineral==='wet-orthopyroxene';
   const totalContours = opx && contourMode!=='dominant';
   const olivine = mineral==='olivine' || wet;
-  let pressure=olivine ? P : opx ? .45 : (mineral==='clinopyroxene'||mineral==='wet-an60') ? null : .3;
+  const enMap=mineral==='protoen-ol'||mineral==='orthoen-ol';
+  const fit=enMap?enRuns[run??mapDefaults[mineral].run]:null;
+  if(enMap&&fit?.map!==mineral) throw RangeError('Run incompatible with En–Ol field');
+  let pressure=fit?fit.P:olivine ? P : opx ? .45 : (mineral==='clinopyroxene'||mineral==='wet-an60'||mineral==='wet-albite') ? null : .3;
   let fugacity=mineral==='quartz' ? (f??300) : undefined;
-  let set = {
+  let set = fit?.laws ?? {
     olivine:laws, 'wet-olivine':wetOlivine[calibration], quartz, clinopyroxene,
-    plagioclase:anorthite[water], 'wet-an60':wetAn60, ...diopside
+    plagioclase:anorthite[water], 'wet-an60':wetAn60, 'wet-albite':wetAlbite, ...diopside
   }[mineral];
   if (opx) set=orthopyroxene(T,constraint);
   if (hydrousCpx) {
@@ -174,7 +211,7 @@ export function creep({mineral='olivine', T, P, f, water='dry', n=3, COH, opxV, 
     const rates = planes.map(f => 10 ** f(point));
     const result = {rates, total: rates.reduce((a,b) => a+b), dominant: rates.indexOf(Math.max(...rates))};
     // At the current stress, solve for d where the two power laws are equal.
-    if (wet || opx || hydrousCpx || hydrousOpx || mineral==='wet-an60' || Object.hasOwn(diopside,mineral))
+    if (fit || mineral==='wet-albite' || wet || opx || hydrousCpx || hydrousOpx || mineral==='wet-an60' || Object.hasOwn(diopside,mineral))
       result.criticalDiameter = d * (rates[0]/rates[1])**(1/set[0].p);
     return result;
   }

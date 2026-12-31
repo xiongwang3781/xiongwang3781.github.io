@@ -1,10 +1,10 @@
-import {creep, fabric, strain, mapDefaults, diopside, stressDomain, readSamples, temperatureLimits, cpxFugacity, calciteTerms} from './models.mjs?v=olpx1';
+import {creep, fabric, strain, mapDefaults, enRuns, diopside, stressDomain, readSamples, temperatureLimits, cpxFugacity, calciteTerms} from './models.mjs?v=review7';
 import {mechanism, distributions, deformation, pretty, scientific, mechanismKey, strengthFigure, poleFigure, vpscFigure} from './figures.mjs?v=pyroxene1';
 import {runs} from './olivine.mjs';
-import {envelope, pole, readCtf, readRun} from './research.mjs?v=olpx1';
-import {sources} from './sources.mjs?v=olpx1';
-import {flowBanner,mountFlow,compareMap,compareStrength,resizeComparison,restoreComparison} from './flow-ui.mjs?v=olpx1';
-import {piezoBanner,mountPiezometers,selectPiezometer} from './piezo-ui.mjs?v=olpx1';
+import {envelope, pole, readCtf, readRun} from './research.mjs?v=review7';
+import {sources} from './sources.mjs?v=review7';
+import {flowBanner,mountFlow,compareMap,compareStrength,resizeComparison,restoreComparison} from './flow-ui.mjs?v=review7';
+import {piezoBanner,mountPiezometers,selectPiezometer} from './piezo-ui.mjs?v=review7';
 
 const $ = id => document.getElementById(id);
 const newMap = mineral => ({mineral, ...mapDefaults[mineral], contours:true, rows:[]});
@@ -44,6 +44,9 @@ const minerals = () => ({
   'wet-olivine': t('湿橄榄石','Wet olivine'),
   quartz: t('石英','Quartz'),
   plagioclase: t('斜长石（钙长石端元）','Plagioclase (anorthite)'),
+  'protoen-ol': t('原顽火辉石–橄榄石 · 300 MPa','Protoenstatite–olivine · 300 MPa'),
+  'orthoen-ol': t('斜方顽火辉石–橄榄石 · 450 MPa','Orthoenstatite–olivine · 450 MPa'),
+  'wet-albite': t('湿钠长石 · Ab₁₀₀','Wet albite · Ab₁₀₀'),
   'wet-an60': t('湿斜长石 · An₆₀','Wet plagioclase · An₆₀'),
   diopside: t('干透辉石 · DD05','Dry diopside · DD05'),
   'wet-diopside': t('湿透辉石 · DD05','Wet diopside · DD05'),
@@ -54,14 +57,14 @@ const minerals = () => ({
   calcite: t('方解石','Calcite'),
   bridgmanite: t('布里奇曼石','Bridgmanite')
 });
-const mapBadge = s => s.mineral==='plagioclase'
+const mapBadge = s => s.run ? minerals()[s.mineral]+' · PI-'+s.run+' · '+enRuns[s.run].en+'% En' : s.mineral==='plagioclase'
   ? (s.water==='wet' ? t('湿钙长石','Wet anorthite') : t('干钙长石','Dry anorthite'))
   : minerals()[s.mineral];
 const text = {
   title: () => t('岩石变形实验室','Rock Deformation Lab'),
   tool: () => toolsList()[tab],
   badge: () => ({
-    map:mapBadge(states.map),
+    map:states.map.run?'PI-'+states.map.run+' · '+enRuns[states.map.run].en+'% En':mapBadge(states.map),
     grains:selected().rows && !selected().example ? t('导入数据','Imported') : t('模拟数据','Synthetic data'),
     strain:t('平面应变','Plane strain'), strength:t('分层模型','Two layers'),
     vpsc:selected().path===2?t('导入数据','Imported'):t('橄榄石','Olivine'),
@@ -298,6 +301,13 @@ function settings() {
     });
     if(Object.hasOwn(diopside,s.mineral)) conditions+=
       `<div class="fixed"><strong>${s.water==='wet'?t('未预干燥','As received'):t('预干燥','Predried')} · 300 MPa</strong>${muted('H₂O ≈ '+(s.water==='wet'?'0.05':'0.004')+' wt%')}</div>`;
+    if(s.run){
+      const fit=enRuns[s.run];
+      conditions+=choice('run',t('实验 · 顽火辉石体积分数','Run · vol% enstatite'),
+        Object.fromEntries(Object.values(enRuns).filter(r=>r.map===s.mineral).map(r=>[r.run,'PI-'+r.run+' · '+r.en+'% En'])))+
+        muted([...new Set(fit.temperature)].join('–')+' K · '+fit.stress.join('–')+' MPa');
+    }
+    if(s.mineral==='wet-albite') conditions+=muted('Ab₁₀₀ · 0.2 wt% H₂O');
     if(s.mineral==='wet-an60') conditions+=
       `<div class="fixed"><strong>${t('合成拉长石','Synthetic labradorite')}</strong>${muted('0.3 wt% H₂O')}</div>`;
     if(s.mineral==='clinopyroxene') conditions+=
@@ -569,6 +579,7 @@ const references = Object.fromEntries(Object.entries(sources).map(([id,{doi,auth
   [id,[doi,author.replaceAll('&','&amp;')]]));
 const mapReferences = s => ({
   olivine:['WH23'], 'wet-olivine':[s.calibration], quartz:['RB04gss','RB04ic'], plagioclase:['RD00'], 'wet-an60':['RD04'],
+  'wet-albite':['RD04'], 'protoen-ol':['By24'], 'orthoen-ol':['By24'],
   diopside:['DD05','BD08'], 'wet-diopside':['DD05','BD08'],
   clinopyroxene:['BM01'], 'wet-clinopyroxene':['HM05','CH06','BD08'],
   orthopyroxene:['BS14'], 'wet-orthopyroxene':['ZH17','ZH20','BC21'],
@@ -676,8 +687,14 @@ function mapMethods(s) {
     : q ? `${referenceLink(references.RB04gss,t('粒径敏感蠕变','Grain-size-sensitive flow'))} ·
       ${referenceLink(references.RB04ic,t('晶内塑性','Intracrystalline flow'))}
       <p>${t('两组石英集合体实验的围压均为 300 MPa，但含水条件不同。粒径敏感项固定 n = 1、p = 2，无显式水逸度项。仅晶内塑性项乘以水逸度 fH₂O，默认 300 MPa。晶内塑性实验温度为 1273–1473 K。两项并列用于比较，叠加结果未经联合标定。','Both quartz studies used 300 MPa confining pressure but different water conditions. The grain-size-sensitive fit fixes n = 1 and p = 2. Only the intracrystalline term depends explicitly on water fugacity fH₂O (default 300 MPa). The intracrystalline experiments spanned 1273–1473 K. The two laws were fitted separately and their sum has no joint calibration.')}</p>`
+    : s.run ? `${referenceLink(references.By24,'PI-'+s.run+' · Eq. 1 · Tables 2, '+(enRuns[s.run].proto?'6':'7'))}
+      <p>${t('干样。选择实验编号后使用该试样的两个拟合项。En 为顽火辉石体积分数，余量为橄榄石。原顽火辉石域为主要相域。扩散项假定 p = 3，位错项固定 n = 3.5。两相采用单一代表粒径，部分粒径由作者估算，图中边界受此假设影响。',
+        'Dry samples. Both fits belong to the selected run. En is volume percent enstatite, balance olivine. Protoenstatite applies to the predominant field. Fixed p = 3 and n = 3.5. Boundaries depend on a single representative grain size, sometimes estimated by the authors.')}</p>
+      <p>${t('PI-402 和 PI-453 固定两项活化能，PI-450 固定位错项活化能。单温度实验在其他温度下为外推。','PI-402 and PI-453 fix both activation energies. PI-450 fixes the dislocation energy. Other temperatures extrapolate single-temperature runs.')}</p>`
+    : s.mineral==='wet-albite' ? `${referenceLink(references.RD04,'Table 1 · p. 175')}
+      <p>${t('Offerhaus 等（2001）湿钠长石汇编值。0.2 wt% H₂O 已隐含在参数中。原实验范围待核，边界仅供模型比较。','Wet albite from Offerhaus et al. (2001) as compiled. Hydration is implicit at 0.2 wt% H₂O. Original bounds unverified. Model comparison only.')}</p>`
     : s.mineral==='wet-an60' ? `${referenceLink(references.RD04,t('表 1，第 175 页','Table 1, p. 175'))}
-      <p>${t('合成拉长石（An₆₀），含 0.3 wt% H₂O。采用 Rybacki 与 Dresen 汇编的 Dimanov 等未发表实验参数，已对照 GeoParams 转录值核查。扩散与位错蠕变的 log₁₀ A 分别为 1.1 ± 0.6 和 −1.5 ± 0.5，图中使用中心值。两项均未另加水逸度或压力项。实验是否采用 Paterson 型装置以及温度和应力范围尚待核实。','Synthetic labradorite (An₆₀), 0.3 wt% H₂O. Rybacki &amp; Dresen compiled unpublished data from Dimanov et al. Coefficients checked against the GeoParams transcription. The map uses central log₁₀ A values of 1.1 ± 0.6 for diffusion and −1.5 ± 0.5 for dislocation creep. Neither term adds a fugacity or pressure correction. Use of a Paterson-type apparatus and the experimental temperature and stress bounds remain unverified.')}</p>
+      <p>${t('合成拉长石（An₆₀），含 0.3 wt% H₂O。采用 Rybacki 与 Dresen 汇编的 Dimanov 等未发表实验参数，已与原文表 1 核对。扩散与位错蠕变的 log₁₀ A 分别为 1.1 ± 0.6 和 −1.5 ± 0.5，图中使用中心值。两项均未另加水逸度或压力项。实验是否采用 Paterson 型装置以及温度和应力范围尚待核实。','Synthetic labradorite (An₆₀), 0.3 wt% H₂O. Rybacki &amp; Dresen compiled unpublished data from Dimanov et al. Coefficients checked against the GeoParams transcription. The map uses central log₁₀ A values of 1.1 ± 0.6 for diffusion and −1.5 ± 0.5 for dislocation creep. Neither term adds a fugacity or pressure correction. Use of a Paterson-type apparatus and the experimental temperature and stress bounds remain unverified.')}</p>
       <p class="math">d<sub>c</sub> = [10<sup>2.6</sup> exp(82000 / RT) / σ²]<sup>1/3</sup> μm</p>
       <p>${t('固定温度和差应力时，小于临界粒径以扩散蠕变为主，大于临界粒径以位错蠕变为主。','At fixed temperature and differential stress, diffusion dominates below the critical grain diameter and dislocation creep dominates above it.')}</p>
       <p><a href="#flow-law?example=pl-bai24">${t('天然湿斜长石 · Baïsset 等（2024）','Wet natural plagioclase · Baïsset et al. (2024)')} ↗</a> · ${t('Griggs 型装置，约 0.29 wt% H₂O。该位错蠕变公式单独计算，未用于本图。','Griggs-type apparatus, ≈0.29 wt% H₂O. This independent dislocation creep fit is excluded from the map.')}</p>`
@@ -740,6 +757,9 @@ function draw() {
         'wet-olivine':t(`${s.calibration} · 含水量按 H/10⁶ Si 输入，低含水量下慎用。`,`${s.calibration} · Enter H/10⁶ Si. Use caution at low water content.`),
         orthopyroxene:t(`斜方顽火辉石 · 450 MPa · ${constraints()[s.constraint]}，扩散项为估算值。`,`Orthoenstatite · 450 MPa · ${constraints()[s.constraint]} estimate of diffusion creep.`),
         quartz:t('围压 300 MPa · 两组实验含水条件不同，叠加仅供比较。','300 MPa · Fits differ in water conditions. Use the sum for comparison only.'),
+        'protoen-ol':t('干样 · 300 MPa，粒径指数固定为 3。','Dry · 300 MPa, fixed size exponent 3.'),
+        'orthoen-ol':t('干样 · 450 MPa，粒径指数固定为 3。','Dry · 450 MPa, fixed size exponent 3.'),
+        'wet-albite':t('湿钠长石 · 0.2 wt% H₂O，原实验范围待核。','Wet albite · 0.2 wt% H₂O. Bounds unverified.'),
         'wet-an60':t('合成 An₆₀ · 0.3 wt% H₂O · 实验范围待核。','Synthetic An₆₀ · 0.3 wt% H₂O · Experimental bounds unverified.'),
         plagioclase:t('围压 300 MPa · 仅限钙长石端元。','300 MPa · Anorthite end member only.'),
         diopside:t('预干燥 · 扩散项的粒径效应为重构值。','Predried · Reconstructed grain-size dependence.'),
@@ -750,7 +770,8 @@ function draw() {
         calcite:t('棕色点划线标出公式切换位置（30、200 μm）。','Brown lines mark model switches at 30 and 200 μm.'),
         bridgmanite:t('25 GPa · 1900 K · 低应力区为外推。','25 GPa · 1900 K · Extrapolation at low stress.')
       }[s.mineral];
-      const outside=Object.hasOwn(diopside,s.mineral) ? s.stress<20||s.stress>450 : {
+      const run=enRuns[s.run];
+      const outside=run ? s.T<run.temperature[0]||s.T>run.temperature[1]||s.stress<run.stress[0]||s.stress>run.stress[1] : Object.hasOwn(diopside,s.mineral) ? s.stress<20||s.stress>450 : {
         'wet-olivine':s.T<1473||s.T>1573||s.P<.1||s.P>.45,
         quartz:s.T<1273||s.T>1473,
         plagioclase:s.T<1140||s.T>1480||s.stress<30||s.stress>600,
@@ -945,11 +966,16 @@ function bind() {
       page();
       $('mineral').focus({preventScroll:true});
     };
-    for (const id of ['n','water','calibration','opxT','constraint','cpxP','opxV']) {
+    for (const id of ['run','n','water','calibration','opxT','constraint','cpxP','opxV']) {
       if (!$(id)) continue;
       const key=({opxT:'T',cpxP:'P'})[id]||id;
       $(id).onchange=e=>{
         s[key]=typeof s[key]==='number'?Number(e.target.value):e.target.value;
+        if(id==='run'){
+          const fit=enRuns[s.run];
+          for(const [key,[min,max]] of [['T',fit.temperature],['stress',fit.stress]])
+            s[key]=Math.max(min,Math.min(max,s[key]));
+        }
         const open=$('methods').open;
         page();
         $('methods').open=open;
@@ -1067,7 +1093,7 @@ function csv(s) {
     const material=({'wet-diopside':'diopside',plagioclase:'anorthite','wet-an60':'plagioclase_An60','wet-olivine':'olivine',orthopyroxene:'orthoenstatite',
       'wet-clinopyroxene':'clinopyroxene','wet-orthopyroxene':'orthopyroxene'})[s.mineral]||s.mineral;
     const water=s.water || (s.mineral.startsWith('wet-')?'wet':['olivine','clinopyroxene','orthoenstatite'].includes(material)?'dry':'');
-    const scope=Object.hasOwn(diopside,s.mineral)?'DD05_BD08_reconstructed_p3':({'wet-an60':'synthetic_An60_0.3wt%_H2O_unverified_bounds','wet-orthopyroxene':'PT_extrapolation','wet-clinopyroxene':'independent_fits',
+    const scope=s.run?'PI-'+s.run+'_'+enRuns[s.run].en+'volpct_En':Object.hasOwn(diopside,s.mineral)?'DD05_BD08_reconstructed_p3':({'wet-an60':'synthetic_An60_0.3wt%_H2O_unverified_bounds','wet-orthopyroxene':'PT_extrapolation','wet-clinopyroxene':'independent_fits',
       calcite:'piecewise_Mg_calcite'})[s.mineral];
     const dislN=s.n??model.laws.find(l=>l.id==='dislocation')?.n;
     const doi=mapReferences(s).map(([doi])=>doi).join('|');
@@ -1096,7 +1122,7 @@ function download(blob,format,name) {
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
   const s=states.map;
-  const suffix=tab==='map'?[s.mineral,s.mineral==='plagioclase'&&s.water,s.n&&'n'+s.n,s.calibration,s.COH&&'H'+s.COH,s.constraint,
+  const suffix=tab==='map'?[s.mineral,s.run&&'PI-'+s.run,s.mineral==='plagioclase'&&s.water,s.n&&'n'+s.n,s.calibration,s.COH&&'H'+s.COH,s.constraint,
     s.constraint&&(s.T-273)+'C',s.mineral==='wet-clinopyroxene'&&s.P*1000+'MPa',s.opxV&&'V'+s.opxV,s.XMg&&'X'+s.XMg]:[];
   a.download=['AIMER',tab,...suffix,name].filter(Boolean).join('-')+'.'+format.toLowerCase();
   a.click();
@@ -1105,6 +1131,7 @@ function download(blob,format,name) {
 function mapSettings(s,model) {
   const calcite=s.mineral==='calcite';
   const settings=[s.T+' K'];
+  if (s.mineral==='wet-albite') settings.push('Ab₁₀₀ · 0.2 wt% H₂O');
   if (s.mineral==='wet-an60') settings.push('An₆₀ · 0.3 wt% H₂O');
   else if (s.mineral==='clinopyroxene') settings.push('300–430 MPa');
   else if(model.pressure!=null) settings.push(model.pressure+' GPa');

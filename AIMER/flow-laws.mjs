@@ -1,10 +1,10 @@
 // Differential stress in MPa, grain size in μm, T in K, pressure in GPa.
 // Each entry is ONE published term or explicitly identified scenario.
 // Map and strength coefficients are imported to keep the calculators in sync.
-import {laws, wetOlivine, quartz, anorthite, wetAn60, diopside, strengthQuartz, clinopyroxene, wetCpx, cpxFugacity,
+import {laws, wetOlivine, quartz, anorthite, wetAn60, wetAlbite, enRuns, diopside, strengthQuartz, clinopyroxene, wetCpx, cpxFugacity,
   orthopyroxene, wetOpx, calciteTerms, bridgmaniteFits, bridgmaniteAtOneMPa, bridgmaniteDiffusion}
-  from './models.mjs?v=olpx1';
-import {sources} from './sources.mjs?v=olpx1';
+  from './models.mjs?v=review7';
+import {sources} from './sources.mjs?v=review7';
 
 export const materials = {
   fo:['镁橄榄石','Forsterite','Fo iron-free olivine 无铁橄榄石'],
@@ -17,6 +17,9 @@ export const materials = {
   anh:['硬石膏','Anhydrite'],hbl:['普通角闪石','Hornblende','Amphibole 钙质角闪石'],
   ab:['钠长石','Albite','plagioclase 斜长石'],grt:['石榴子石','Garnet','石榴石'],
   ep:['绿帘石','Epidote'],mica:['云母','Mica','白云母 黑云母 muscovite biotite'],
+  enol:['顽火辉石–橄榄石','Enstatite–olivine','En Ol dry 两相集合体'],
+  cpxpl:['单斜辉石–斜长石','Clinopyroxene–plagioclase','Cpx Pl wet'],
+  andi:['钙长石–透辉石','Anorthite–diopside','An Di synthetic'],
   olcpx:['橄榄石–单斜辉石','Olivine–clinopyroxene','Ol Cpx dry two-phase 橄榄岩 两相集合体'],
   qt:['石英岩','Quartzite'], dun:['纯橄岩','Dunite','橄榄岩 peridotite'],
   gr:['花岗岩','Granite'], db:['辉绿岩','Diabase','dolerite'], gra:['麻粒岩','Granulite'],
@@ -24,7 +27,7 @@ export const materials = {
   gab:['辉长岩','Gabbro'],dol:['白云岩','Dolomite rock','dolostone 白云石 carbonate 碳酸盐岩'],
   salt:['岩盐','Rock salt','halite 石盐']
 };
-const rocks=new Set(['olcpx','qt','dun','gr','db','gra','amp','ecl','bs','gab','dol','salt']);
+const rocks=new Set(['enol','cpxpl','andi','olcpx','qt','dun','gr','db','gra','amp','ecl','bs','gab','dol','salt']);
 export const mechanisms={
   diffusion:['扩散蠕变','Diffusion'],dislocation:['位错蠕变','Dislocation'],gbs:['晶界滑移','GBS'],
   gss:['粒径敏感蠕变','Grain-size sensitive'],intracrystalline:['晶内塑性','Intracrystalline'],
@@ -67,14 +70,117 @@ for(const [pct,logA,n,Q,stress,rate,errors] of [
     {composition:pct+'% Cpx',temperature:[1423,1523],fixedP:.3,stress,rate,
       original:'log₁₀ A = '+logA+' ± '+errors[0]+', n = '+n+' ± '+errors[1]+', Q = '+Q+' ± '+errors[2]+' kJ/mol'});
 }
-add('ol-zheng26','ol',['干 · 大麻坪 · 转引','Dry · Damaping · compiled'],'dislocation',power(1e3,3.9,500),'ZOl26','Table 2 note a · Fig. 1a · ref. 63',
-  ['纯橄榄石对照，按 Zheng 等表 2 的统一拟合计算。原数据引自 Jiang 等（2025），原刊实验范围待核。不可替代含压力项的地幔流动律。',
-   'Pure olivine control using the global fit in Zheng et al. Table 2. Original data from Jiang et al. (2025). Experimental bounds unverified. No pressure correction for extrapolation to mantle depths.'],
-  {composition:'Damaping',source:'table',original:'log₁₀ A = 3.0 ± 0.8, n = 3.9 ± 0.3, Q = 500 ± 30 kJ/mol'});
+add('ol-zheng26','ol',['大麻坪 · 纯橄岩','Damaping · dunite'],'dislocation',power(1e3,3.9,500),'JOl26 ZOl26','Eq. 2 · Table 2 · Fig. 4',
+  ['姜哲轩等正式刊于 2026 年。Paterson 装置，初始平均粒径 43 ± 14 μm，围压 300–313 MPa。表 2 排除标 a 的四个硬化阶段，保留 19 个加载阶段。无压力修正项。',
+   'Jiang et al., print year 2026. Paterson apparatus, starting mean 43 ± 14 μm. Confinement 300–313 MPa. The 19 fitted stages exclude four hardening steps marked a. No pressure correction.'],
+  {composition:'Damaping',temperature:[1423,1523],stress:[150.9,538.4],rate:[2e-6,4.8e-5],sampleTable:'Table 2',original:'log₁₀ A = 3.0 ± 0.8, n = 3.9 ± 0.3, Q = 500 ± 30.3 kJ/mol (Eq. 2)'});
 add('di-zheng26','di',['干 · 表 2 端元','Dry · Table 2 end member'],'dislocation',power(10**(-2.5),4.8,399),'ZOl26','Table 2 note b · Table S1 · ref. 64',
   ['纯干透辉石对照，按 Zheng 等表 2 计算。原实验未单独发表，公开数据集 DOI 10.17632/xhs33js3k8.1。名义围压约 300 MPa，无显式氧逸度项。',
    'Dry diopside control from Zheng et al. Table 2. The experiments are cited there as unpublished with dataset DOI 10.17632/xhs33js3k8.1. Nominal 300 MPa. No explicit oxygen fugacity term.'],
   {composition:'Di-Zheng26',source:'table',fixedP:.3,temperature:[1423,1523],original:'log₁₀ A = −2.5 ± 0.8, n = 4.8 ± 0.3, Q = 399 ± 30 kJ/mol'});
+
+// Each row is one mechanism or one bulk fit, never a sum across experiments.
+add('di-li24','di',['水不饱和','Water unsaturated'],'dislocation',power(1.9e-3,4.3,427,0,{r:1.2}),'LiDi24','Eq. 5 · Table 1 · Fig. 5',
+  ['取式（5）的 n = 4.3。按式（4）校正至读数时刻的结构水含量，以 H/10⁶ Si 输入。仅拟合 σ > 140 MPa 的数据，低于 1423 K 可能有脆性贡献。前因子单位按式中指数配平，正文旁注的 MPa⁻³ 不一致。',
+   'Eq. 5 gives n = 4.3. Use structural water at the stress reading (Eq. 4), H/10⁶ Si. Fit only above 140 MPa. Brittle contributions possible below 1423 K. Prefactor dimensions follow the equation, differing from the MPa⁻³ label in the text.'],
+  {fixedP:.3,water:'COH',waterRange:[89,380],temperature:[1323,1523],stress:[142,608],original:'A = (1.9 ± 0.8) × 10⁻³, n = 4.3 ± 0.3, r = 1.2 ± 0.2, Q = 427 ± 31 kJ/mol'});
+add('di-fo21','di',['含 4 或 10% Fo','4 or 10% Fo'],'diffusion',power(8.01e19,1,720,2),'GDi21','Eq. 4 · Tables 1, 3 · Fig. 5',
+  ['无铁透辉石含 4 或 10 vol% 镁橄榄石，空气中单轴分级加载。输入对应阶段的透辉石粒径 dε。KG-389 缺 dε，未叠图。晶格扩散，Q = 720 ± 70 kJ/mol。不能替代含钙长石组，文中只说明后者约快三倍。',
+   'Fe-free diopside with 4 or 10 vol% Fo. Uniaxial steps in air. Use the diopside size at each step. KG-389 lacks dε and is omitted. Lattice diffusion, Q = 720 ± 70 kJ/mol. The An-bearing series is only described as about three times faster.'],
+  {composition:'Di(Fo)',temperature:[1373.15,1443.15],stress:[8.6,111.1],size:[.49,4.05]});
+
+for(const {map,run,en,proto,P,temperature,stress,fixed,laws} of Object.values(enRuns)){
+  const code='PI-'+run, suffix=' · '+en+'% En · '+code;
+  for(const term of laws) add('en-'+run+'-'+(term.p?'diff':'dis'),en===100?'opx':'enol',
+    [(proto?'原顽火辉石域':'斜方顽火辉石域')+suffix,(proto?'Protoenstatite':'Orthoenstatite')+suffix],
+    null,term,'By24','Eq. 1 · Tables 2, '+(proto?'6':'7')+' · '+code,
+    ['干样，En 为顽火辉石体积分数，余量为橄榄石。同一试样的两项相加。扩散项固定 p = 3，位错项固定 n = 3.5。拟合使用实测或估算的平均粒径。'+(fixed==='both'?'两项 Q 均固定。':fixed?'位错项 Q 固定。':''),
+     'Dry aggregate. En is vol% enstatite, balance olivine. Add terms only within this run. Fixed p = 3 for diffusion and n = 3.5 for dislocation creep. Measured or estimated mean size.'+(fixed==='both'?' Both Q values fixed.':fixed?' Fixed dislocation Q.':'')],
+    {map,run,composition:code,temperature,stress,fixedP:P});
+}
+add('en-561-dis','enol',['斜方顽火辉石域 · 50% En · PI-561','Orthoenstatite · 50% En · PI-561'],'dislocation',power(10**2.8,3.5,454),'By24','Tables 2, 7 · PI-561',
+  ['干样，50 vol% En。低应力数据不足，未约束扩散项。','Dry 50 vol% En. Insufficient low-stress data to constrain diffusion.'],{composition:'PI-561',fixedP:.45,temperature:[1423.15,1473.15],stress:[280,396]});
+add('en-ortho-joint','opx',['干 · 斜方顽火辉石联合拟合','Dry · orthoenstatite joint fit'],'dislocation',power(10**6.4,3.5,577),'By24','§3.1.2 · Eq. 2 · Fig. 4',
+  ['纯斜方顽火辉石 PI-512 与 PI-539 联合拟合，仅位错项。','Combined dislocation fit to pure orthoenstatite PI-512 and PI-539.'],
+  {composition:'orthoen joint',fixedP:.45,temperature:[1473.15,1548.15],stress:[111,460],original:'log₁₀ A = 6.4 ± 0.7, n = 3.5, Q = 577 ± 19 kJ/mol'});
+
+for(const wetAdded of [false,true]){
+  add(wetAdded?'cpxpl-added':'cpxpl-as','cpxpl',wetAdded?['加水 · 56:44','Water added · 56:44']:['原样 · 56:44','As-is · 56:44'],
+    'bulk',wetAdded?power(10**2.3,3.7,347):power(10**6.7,3.6,504),'ZPl25','Table 1 · Eq. '+(wetAdded?5:4),
+    ['单斜辉石与斜长石按 56:44 配制，Paterson 三轴压缩。含水效应隐含。最高温度组发生明显弱化，未用于拟合 Q，保留实测点以供对照。'+(wetAdded?'式（5）中 n 的误差为 ±1.0，摘要为 ±1.4。':''),
+     'Paterson compression, Cpx:Pl = 56:44. Separate bulk fits with implicit hydration. The weakest high-T series was excluded from the Q fit but retained as observations.'+(wetAdded?' Uncertainty on n is ±1.0 in Eq. 5 and ±1.4 in the abstract.':'')],
+    {fixedP:.3,composition:wetAdded?'water added':'as is',temperature:wetAdded?[1173,1323]:[1273,1373],stress:wetAdded?[32.1,252]:[114,464.5]});
+}
+add('ol-ox22','ol',['氧化 · 含镁铁尖晶石','Oxidized · magnesioferrite'],'gbs',power(10**(-.7),3,262,1),'Oh22','Eq. 3 · Fig. 5c · Table 1',
+  ['仅适用于镁铁尖晶石稳定域的细粒橄榄石，约 9–12 GPa。假定 n = 3、p = 1、r = 0。Q* 是含压力贡献的表观焓，不能再加 PV。粒径由 m 换为 µm。',
+   'Fine olivine with magnesioferrite at about 9–12 GPa. Assumes n = 3, p = 1 and r = 0. Q* includes pressure. No additional PV term. Grain size converted from m to µm.'],
+  {composition:'oxidized',enthalpy:true,temperature:[1160,1350],original:'A = 10⁻⁶·⁷ m s⁻¹ MPa⁻³, Q* = 262 ± 107 kJ/mol'});
+
+// Regime I fit in SI. One Pa→MPa factor and d(m) = d(µm) × 10⁻⁶.
+add('pl-lab98','pl',['An₆₀ · 残余熔体 · 区 I','An₆₀ · residual melt · regime I'],'diffusion',
+  power(1.09e-15*1e6*10**(6*2.7),1,338,2.7),'D98','Eq. 2 · §3.1.4 · Fig. 5',
+  ['合成拉长石，常压。残余熔体从不足 1 至 10 ± 2 vol%，用合并拟合，熔体比例未显式建模。仅限低应力牛顿区。所列应力为整项研究范围。无熔体组单独的 Q = 365 kJ/mol 不与该 A 混用。',
+   'Synthetic labradorite at atmospheric pressure. Pooled fit for <1 to 10 ± 2 vol% residual melt, with melt implicit. Low-stress Newtonian regime only. Stress bounds cover the study. The melt-free Q of 365 kJ/mol has a different scope.'],
+  {composition:'An60-Lab98',temperature:[1323,1523],size:[12,16],stress:[2,65],
+    original:'A = 1.09 × 10⁻¹⁵ m²·⁷ Pa⁻¹ s⁻¹, n = 1 ± 0.1, m = −2.7 ± 0.3, Q = 338 ± 27 kJ/mol'});
+
+// A₀ already includes the reference size of 10 µm. The authors assumed
+// m = −3 during normalization and did not measure a grain-size exponent.
+for(const [id,glass,logA,da,Q,dq] of [
+  ['Lab','<1',9.03,.52,433,14],['SilLab1','≈1',12.08,.76,520,21],['SilLab5','≈5',16.73,.64,673,18]
+]){
+  const label='An₅₀ · '+id+' · 10 µm';
+  add('pl-'+id.toLowerCase()+'22','pl',[label,label],'diffusion',power(10**logA,1,Q),'D22','Eq. 1 · p. 775 · Figs. 3–4',
+    ['合成拉长石，熔体 '+glass+' vol%。仅用牛顿段。A₀ 已包含归一至 10 μm 的粒径项（假定 m = −3）。温度取方法 §2.2 的 1100–1225 °C，摘要上限为 1250 °C。应力为实验总范围。',
+     'Synthetic labradorite with '+glass+' vol% melt. Newtonian branch only. A₀ includes normalization to 10 µm assuming m = −3. Methods §2.2 states 1100–1225 °C, versus 1250 °C in the abstract. Stress bounds span all runs.'],
+    {composition:id,temperature:[1373.15,1498.15],stress:[3,60],original:'log₁₀ A₀ = '+logA+' ± '+da+' at 10 µm, n = 1, Q = '+Q+' ± '+dq+' kJ/mol'});
+}
+
+// Dimanov & Dresen (2005), Tables 3a–b: Pa to MPa conversion.
+// The class suffix is a sieve cutoff, not a grain diameter variable.
+// Omit the repeated Rybacki & Dresen anorthite rows with footnotes.
+for(const [id,A,n,Q] of [
+  ['Di25W',1.26e-1,1,345],['Di35W',1.08e-1,1,349],['Di45W',3.07e-3,1,318],
+  ['An75Di35W',8.47e-3,1,310],['An75Di45W',9.98e-3,1,322],
+  ['An50Di35W',1.28e-1,1,316],['An25Di35W',2.89e-2,1,291],['AnW',3.21e-2,1,286],
+  ['DiW',5.16e-33,5.52,534],['An75DiW',3.16e-28,5.03,533],
+  ['An50DiW',1.54e-17,3.97,556],['An25DiW',5.25e-15,3.01,391],
+  ['Di35D',3.19e4,1,528],['An75Di35D',3.81e3,1,485],['An50Di35D',1.21e3,1,436],
+  ['An50Di45D',6.79e4,1,496],['An25Di35D',1.32e4,1,453],['An25Di45D',2.95e4,1,454],
+  ['DiD',3.01e-28,5.47,691],['An75DiD',3.81e-24,4.96,666],
+  ['An50DiD',2.71e-12,4.08,723],['An25DiD',6.15e-4,3.03,701]
+]){
+  const w=id.endsWith('W'),material=id.startsWith('Di')?'di':id==='AnW'?'an':'andi';
+  add('dd05-'+id.toLowerCase(),material,[(w?'湿':'干')+' · '+id,(w?'Wet':'Dry')+' · '+id],
+    n===1?'diffusion':'dislocation',power(A*10**(6*n),n,Q),'DD05','Table 3'+(w?'a':'b')+' · '+id,
+    ['原表以 Pa 为应力单位，已转换为 MPa。An 后的数字为透辉石体积分数，Di 后的数字为透辉石原料粒径上限（μm）。原表未显式拟合粒径项。温度和应力仅为整项研究范围。',
+     'Converted from Pa to MPa. A number after An denotes vol% diopside, after Di the starting upper cutoff (μm). No explicit size variable in these fits. Bounds describe the entire study.'],
+    {composition:id,fixedP:.3,temperature:[1323,1523],stress:[20,450],original:'A = '+A+' Pa^(−'+n+') s⁻¹'});
+}
+
+// Silber Table 3 alternatives are normalizations of the same observations.
+for(const [material,code,rows] of [
+  ['San Carlos','sc',[[295,2,6.56,6.9],[295,3,5.42,5.2],[375,2,11.07,9.4],[375,3,9.93,7.7]]],
+  ['Solgel','sg',[[295,2,6.27,6.5],[295,3,4.94,4.4],[375,2,10.78,9],[375,3,9.45,6.9]]]
+]) for(const [Q,p,logA,V] of rows){
+  const label=material+' · m'+p+' · E'+Q;
+  add('sil25-'+code+'-'+p+'-'+Q,'ol',['干 · '+label,'Dry · '+label],'diffusion',
+    power(10**logA,1,Q,p,{V}),'Sil25','Eq. 1 · Tables 2–3',
+    ['初始扩散阶段，n = 1。E、m 为假定值，各行是同一材料的备选归一化，参数误差大，不叠加。粒径为所取时刻的估算值。',
+     'Early diffusion stage, n = 1. Different assumed E and m normalize the same material. Large uncertainties. Do not sum alternatives. Use estimated size at the sampled time.'],
+    {composition:'Sil25-'+code,temperature:[980,1250],pressure:[2.9,8.8],stress:code==='sc'?[110,950]:[55,940],size:code==='sc'?[.17,.63]:[.15,.62],original:'log₁₀ A = '+logA});
+}
+for(const [material,code,rows] of [
+  ['San Carlos','sc',[[.7,2,45862,3.1],[.7,3,19353,1.9],[1,2,2131,3.1],[1,3,899,1.9]]],
+  ['Solgel','sg',[[.7,2,51305,3.2],[.7,3,21975,2.4],[1,2,2384,3.2],[1,3,1021,2.4]]]
+]) for(const [r,p,A,V] of rows){
+  const label=material+' · m'+p+' · r'+r;
+  add('sil22-'+code+'-'+p+'-'+r,'ol',['湿 · '+label,'Wet · '+label],'diffusion',
+    power(A,1,295,p,{r,V}),'Sil22','Tables 2–3 · Fig. 7',
+    ['含水量按质量 ppm 输入。归一化固定 n = 1、E = 295 kJ/mol（依图注及归一化段落），各 m、r 组合是替代假设，不能相加。实验终态含水量约 600–800 ppm，作者归一到 1500 ppm。',
+     'Use ppm by weight. Normalizations assume n = 1 and 295 kJ/mol per the normalization text and figure caption. Choose one m,r pair. Final water ~600–800 ppm. Authors normalized to 1500 ppm.'],
+    {composition:'Sil22-'+code,water:'Cwt',waterRange:[600,800],temperature:[973,1123],pressure:[3,10],stress:[21,243]});
+}
 
 const olNote=['干橄榄石三项采用同一汇编。扩散项为 HZK11，晶界滑移的 V 取位错项的值。',
   'The dry suite uses HZK11 diffusion. Sliding assumes the dislocation activation volume.'];
@@ -152,6 +258,9 @@ for (const condition of ['dry','wet']) {
       ['重新标定早期钙长石数据，含压力项。湿样用水逸度。','Refit of earlier anorthite experiments with pressure dependence. Wet fits use fugacity.'],{source:'table'});
   }
 }
+wetAlbite.forEach((term,i)=>add(i?'ab-wet-dis':'ab-wet-diff','ab',['湿 · Ab₁₀₀','Wet · Ab₁₀₀'],null,term,'RD04','Table 1 · p. 175 · Offerhaus et al. (2001)',
+  ['0.2 wt% H₂O，含水效应已包含在汇编系数中。原试验范围待核。','Compiled at 0.2 wt% H₂O. Hydration is implicit. Original bounds unverified.'],
+  {map:'wet-albite',composition:'Ab100',source:'table',original:i?'log₁₀ A = 3.4 ± 1.0, Q = 332 ± 23 kJ/mol':'log₁₀ A = 3.9 ± 1.1, Q = 193 ± 25 kJ/mol'}));
 wetAn60.forEach((law,i)=>add(i?'pl-dis':'pl-diff','pl',['湿 · An₆₀','Wet · An₆₀'],null,law,'RD04','Table 1 · p. 175',
   ['合成拉长石（An₆₀），0.3 wt% H₂O。采用 Rybacki 与 Dresen 汇编的 Dimanov 等未发表数据。水的影响已包含在参数中。',
     'Synthetic labradorite (An₆₀), 0.3 wt% H₂O. Rybacki & Dresen tabulated unpublished data from Dimanov et al. Water content is implicit.'],
@@ -463,7 +572,7 @@ export function geoURL(law) {
 }
 
 export const initialConditions={
-  T:1223,P:1.5,d:200,stress:10,exponent:-14,COH:1000,f:100,cpxP:.3,
+  T:1223,P:1.5,d:200,stress:10,exponent:-14,COH:1000,Cwt:750,f:100,cpxP:.3,
   Peff:3.5,XMg:.00925,L:10,TMin:900,TMax:1600,stressMin:.1,stressMax:1000
 };
 
@@ -493,12 +602,13 @@ export function evaluate(l,s,inverse=false) {
   const P=l.fixedP??(l.pair?s.cpxP:l.V!=null?(l.effectiveP?s.Peff:s.P):null);
   const f=l.r && !l.water ? (l.fixedF??(l.pair?cpxFugacity.get(P):s.f)) : null;
   const COH=l.water==='COH'?s.COH:null;
+  const Cwt=l.water==='Cwt'?s.Cwt:null;
   const d=(l.p || l.transport || l.activeSize) && !l.neck ? s.d : null;
   const L=l.neck?s.L:null;
   const XMg=l.u?s.XMg:null;
-  const conditions={T,P,d,L,f,COH,XMg};
+  const conditions={T,P,d,L,f,COH,Cwt,XMg};
   if(!Object.values(conditions).every(v=>v===null||Number.isFinite(v)) ||
-    !(T>0) || (P!=null && P<0) || [d,L,f,COH,XMg].some(v=>v!=null && v<=0) ||
+    !(T>0) || (P!=null && P<0) || [d,L,f,COH,Cwt,XMg].some(v=>v!=null && v<=0) ||
     XMg>1 || (inverse?!Number.isFinite(s.exponent):!(Number.isFinite(s.stress)&&s.stress>0)))
     throw new RangeError('Invalid conditions for '+l.key);
   if(outside(d,l.activeSize)) return {...conditions,inactive:true,issues:['d']};
@@ -517,7 +627,7 @@ export function evaluate(l,s,inverse=false) {
       base=Math.log10(l.C??l.A);
       if(l.C==null) base-=(l.E+(P??0)*(l.V??0))*1000/((l.R??8.314)*T*Math.LN10);
       if(l.p) base-=l.p*Math.log10(L??d);
-      if(l.r) base+=l.r*Math.log10(COH??f);
+      if(l.r) base+=l.r*Math.log10(COH??Cwt??f);
       if(l.u) base+=l.u*Math.log10(XMg);
     }
     logStress=inverse?(s.exponent-base)/l.n:Math.log10(s.stress);
@@ -532,6 +642,7 @@ export function evaluate(l,s,inverse=false) {
   if(l.limitedStress && (stress<l.stress[0]*(1-1e-12)||stress>l.stress[1]*(1+1e-12)))
     return {...conditions,inactive:true,issues};
   if(outside(10**logRate,l.rate)) issues.push('ε̇');
+  if(outside(COH??Cwt,l.waterRange)) issues.push(l.water);
   if(outside(XMg,l.mgRange)) issues.push('XMg');
   if(l.source==='scenario' || l.scenario) issues.push('scenario');
   return {...conditions,logRate,logStress,issues};
@@ -540,6 +651,7 @@ export function evaluate(l,s,inverse=false) {
 // Match the exact calibration or subset in the selected mechanism map.
 export function fromMap(s) {
   const keys=entries.filter(l=>l.map===s.mineral &&
+    (!l.run||l.run===s.run) &&
     (!l.calibration||l.calibration===s.calibration) &&
     (!l.constraint||l.constraint===s.constraint && l.fixedT===s.T) &&
     (!l.condition||l.condition===s.water) &&
