@@ -115,3 +115,13 @@
   #pz-detail {padding:16px}
   .pz-note {font-size:14px}
 }
+
+#pz-xrd {font-size:14px;overflow-x:auto}
+#pz-xrd .pz-row {justify-content:flex-start;flex-wrap:wrap}
+#pz-xrd select {margin:0 8px;width:auto}
+#pz-xrd table {width:100%;border-collapse:collapse;text-align:right;margin:10px 0}
+#pz-xrd th,#pz-xrd td {border-bottom:1px solid var(--line);padding:6px 4px}
+#pz-xrd th {background:#f5f9f8;color:#385867;font-weight:600}
+#pz-xrd :is(td,th):first-child {text-align:left}
+#pz-xrd p {margin-top:8px}
+@media (max-width:540px) { #pz-xrd table {font-size:12px} }

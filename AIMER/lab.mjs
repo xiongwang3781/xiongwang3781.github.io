@@ -3,8 +3,8 @@ import {mechanism, distributions, deformation, pretty, scientific, mechanismKey,
 import {runs} from './olivine.mjs';
 import {envelope, pole, readCtf, readRun} from './research.mjs?v=review7';
 import {sources} from './sources.mjs?v=review7';
-import {flowBanner,mountFlow,compareMap,compareStrength,resizeComparison,restoreComparison} from './flow-ui.mjs?v=review7';
-import {piezoBanner,mountPiezometers,selectPiezometer} from './piezo-ui.mjs?v=review7';
+import {flowBanner,mountFlow,compareMap,compareStrength,resizeComparison,restoreComparison} from './flow-ui.mjs?v=review8';
+import {piezoBanner,mountPiezometers,selectPiezometer} from './piezo-ui.mjs?v=review8';
 
 const $ = id => document.getElementById(id);
 const newMap = mineral => ({mineral, ...mapDefaults[mineral], contours:true, rows:[]});
@@ -1190,7 +1190,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('export')) $('exp
 for(const modal of document.querySelectorAll('dialog'))modal.addEventListener('close',()=>modal.replaceChildren());
 function navigate() {
   const hash=currentRoute(),shared=hash.startsWith('flow-law?');
-  const section=['isto','ji-review','flow-catalog'].includes(hash);
+  const section=['isto','ji-review','flow-catalog','sly'].includes(hash);
   const piezo=hash.startsWith('piezometer?');
   const id=piezo?'piezometer':shared||section?'flow-law':hash;
   const switchTool=tabs.includes(id)||mineralRoute(id);

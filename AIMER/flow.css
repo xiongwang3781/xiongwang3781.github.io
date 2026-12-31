@@ -284,3 +284,24 @@
   #ji-review summary {font-size:14px;gap:6px;padding:14px}
   #ji-review summary svg {flex-shrink:0}
 }
+
+/* Indentation data and the independent Peierls calculation */
+#sly .isto-grid>* {min-width:0}
+#sly-plot svg {width:100%;display:block;margin:10px 0}
+.sly-key {display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;font-size:14px}
+.sly-scroll {overflow-x:auto}
+#sly table {width:100%;text-align:right;border-collapse:collapse;margin:12px 0;font-size:14px;white-space:nowrap}
+#sly th,#sly td {border-bottom:1px solid var(--line);padding:6px}
+#sly th {color:#345868;background:#f6faf9}
+#sly .sly-inputs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#sly .sly-inputs label {display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+#sly .sly-inputs select,#sly .sly-inputs input {margin:0;border:1px solid #c3d4d7;border-radius:7px;width:100%;padding:6px 10px;text-align:left;height:38px;font-weight:500}
+#sly .sly-inputs input:focus-visible {outline:2px solid var(--teal)}
+.sly-value {color:#613686;font-weight:600;padding:12px 0}
+#sly .flow-row {flex-wrap:wrap;gap:6px 12px}
+#sly-model {max-width:100%}
+@media (max-width:540px) {
+  #sly th,#sly td {font-size:12px;padding:5px 3px}
+  #sly .sly-key {font-size:12px;gap:4px 10px}
+  #sly .isto-grid {grid-template-columns:minmax(0,1fr)}
+}

@@ -197,9 +197,9 @@ export const catalog = [
     id,family,phases:['ol'],output:equivalent,refs:['MK26','MK26data'],
     name:['橄榄石 · 高应变扭转 · '+zh,'Olivine · high-strain torsion · '+en],
     note:['San Carlos 橄榄石，1250 °C、300 MPa。EBSD 阈值 '+angle+'°，'+(i?'切向截面。':'切向与径向截面联合拟合。')+
-      '单值请输入已乘 '+k+' 的算术平均值。逐条输入时自动校正一次。σₑ = √3 τ，采用变形结束时的局部应力。试样外缘终值 141–260 MPa，径向数据还包括较低应力。天然粗粒外推不确定性大。',
+      '补图 S2.2 显示中心粗、外缘细，应分区统计。补图 S6 的 2–10° 为制图范围。单值请输入已乘 '+k+' 的算术平均值。逐条输入时自动校正一次。σₑ = √3 τ，采用变形结束时的局部应力。试样外缘终值 141–260 MPa，径向数据还包括较低应力。天然粗粒外推不确定性大。',
       'San Carlos olivine at 1250 °C and 300 MPa. EBSD threshold '+angle+'°, '+(i?'tangential sections.':'tangential and radial sections.')+
-      ' Enter the arithmetic mean after multiplying by '+k+'. Raw lists are corrected once automatically. Final local σₑ = √3 τ. Outer radii reached 141–260 MPa, with lower stresses inward. Extrapolation to coarse natural grains is uncertain.'],
+      ' Fig. S2.2 shows coarsening toward the axis. Keep radial bins separate. The 2–10° interval in S6 is for mapping. Enter the arithmetic mean after multiplying by '+k+'. Raw lists are corrected once automatically. Final local σₑ = √3 τ. Outer radii reached 141–260 MPa, with lower stresses inward. Extrapolation to coarse natural grains is uncertain.'],
     model:scalar(grainInput(['校正后平均'+zh,'Corrected mean '+en.toLowerCase()],d),[2,25],
       '('+(13+i)+') d'+symbol+' = '+A+' σₑ^(−'+p+')',x=>(A/x)**(1/p),{
         warn:(_, [s])=>s>260||s<141?[i?'超出试样外缘终态应力范围，注意外推。':'超出外缘终值范围。径向数据还含较低应力，低应力外推需谨慎。',
@@ -305,7 +305,8 @@ export const catalog = [
   {
     id:'sg-poly',family:'subgrain',phases:['opx','ol'],name:['橄榄石与斜方辉石 · 相应力','Olivine and orthopyroxene · phase stress'],
     output:equivalent,refs:['God23','G20'],stage:preprint,
-    note:['与原位同步辐射衍射对照的多相验证。斜方辉石低应变时亚晶界稀少，先核实有效截距数量和相内应变。','Multiphase test against in situ diffraction. Orthopyroxene at small strains may lack subgrain walls. Check intercept counts and strain within each phase.']
+    note:['多相样品的相应力验证。图 S2 用 ≥1° 标出亚晶界，≥15° 标出晶界。单列表 S4 的说明指向 2° 截距预测及终态应力。缺表 S4 数值与正文，不能把表 S3 的区间均值当作终值。小粒径或低应变的斜方辉石可能缺少亚晶界。',
+      'Phase-stress validation. Fig. S2 shows subgrain boundaries at ≥1° and grain boundaries at ≥15°. The separate Table S4 caption refers to predictions at 2° and final stress. S4 values and the manuscript remain unverified. S3 interval averages cannot substitute for final stress. Fine grains or low-strain orthopyroxene may lack subgrain walls.']
   },
   {
     id:'sg-feld',family:'subgrain',phases:['fs','qz'],name:['下地壳长石与石英 · 亚晶截距','Lower crustal feldspar and quartz'],

@@ -93,6 +93,14 @@ uses an RMS diameter. The historical [rotation](AIMER/#piezometer?method=calcite
 and [migration](AIMER/#piezometer?method=calcite-migration) comparisons use the negative
 slopes shown in Rutter (1995), Fig. 7. The printed Eq. 1 omits that sign.
 
+[Olivine and orthopyroxene XRD](AIMER/#piezometer?method=sg-poly) shows seven
+experiments in the [Goddard et al. (2023) preprint supplement](https://doi.org/10.22541/essoar.169755254.46171679/v1).
+The export pairs the 60 reported peak stresses (S2) with interval averages (S3)
+by experiment, sample, phase and reflection. Table headings resolve a swap
+in the SI introduction. The separate S4 caption describes final stresses and
+a 2° intercept prediction. Without its values and the full methods, the site
+keeps this comparison separate from the 1° EBSD calibration.
+
 The [catalog](AIMER/#piezometer) covers seven groups of microstructural, elastic and structural methods.
 It tracks primary articles, supporting studies and labeled preliminary results, with a December 2026 search cutoff.
 It is a curated collection and may omit studies. For a given material, observable and stress definition,
@@ -202,6 +210,14 @@ selective. Check the linked experiments before using a fit in a model.
   in this catalogue. The lead source can be a compilation. Year alone does
   not indicate applicability. All versions restores older fits, model inputs,
   estimates and scenarios. Search by author or DOI across versions.
+* [Low-temperature indentation](AIMER/#sly) compares 72 phase, temperature
+  and model combinations from [Sly et al. (2023), Table 2](https://doi.org/10.1016/j.tecto.2023.229850).
+  Each entry is a mean with one standard deviation. The four hardness
+  conversions share the same indents. The calculator solves Eq. 3 on
+  0 < σ ≤ σₚ with stresses in GPa and temperature converted to K.
+  Select A, H* and σₚ from the published grid. A trial curve is conditional
+  on these choices. Reproducing the authors’ lowest-RMSE envelopes in Fig. 4
+  and Figs. S1–S15 requires the parameter sets referenced in Tables S5–S8.
 * [Orléans quartz experiments](AIMER/#isto) compares 66 measurements at 1 GPa
   by temperature, material and water treatment. The data come from the
   accepted manuscripts of [Ghosh et al. (2022), Tables 2a–b](https://hdl.handle.net/10037/27586)

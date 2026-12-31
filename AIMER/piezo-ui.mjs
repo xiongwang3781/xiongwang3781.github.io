@@ -1,7 +1,8 @@
+import {mountXRD} from './piezo-diffraction.mjs?v=review8';
 import {grainTables,grainStatistic} from './piezo-grains.mjs?v=review7';
-import {catalog, families, minerals, evaluate} from './piezometers.mjs?v=review7';
+import {catalog, families, minerals, evaluate} from './piezometers.mjs?v=review8';
 import {references} from './piezo-references.mjs?v=review7';
-import {audit,evidenceTypes} from './piezo-audit.mjs?v=review7';
+import {audit,evidenceTypes} from './piezo-audit.mjs?v=review8';
 import {referenceURL, referenceRIS} from './sources.mjs?v=review7';
 import {escapeText as esc} from './flow-plot.mjs?v=review7';
 
@@ -211,11 +212,13 @@ export function mountPiezometers(root,{t,icon,download}) {
         <span>${esc(a.location)}</span>
       </div>
       <h3>${t('测量方法与适用条件','Protocol and limitations')}</h3>
+      ${id==='sg-poly'?'<div id="pz-xrd"></div>':''}
       <p class="pz-note">${esc(tr(entry.note))}</p>
       <h3>${t('参考文献','References')}</h3>
       ${entry.refs.map(cite).map(b=>`<a class="pz-source" href="${esc(referenceURL(b))}" target="_blank" rel="noopener">
         <b>${esc(b.author)}</b> ${esc(b.title)}
         <span>${b.type==='DATA'?t('数据集','Dataset')+' · ':b.type==='CONF'?t('会议摘要','Conference abstract')+' · ':b.type==='UNPB'?t('预印本','Preprint')+' · ':''}${esc(b.container)} · ${esc(b.doi)} ↗</span></a>`).join('')}`;
+    if(id==='sg-poly') mountXRD($('xrd'),t,download);
     if(model) {
       if(table) {
         const panel=$('paste'),area=panel.querySelector('textarea');

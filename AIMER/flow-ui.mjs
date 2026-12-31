@@ -1,3 +1,4 @@
+import {slyPanel,mountSly} from './flow-sly.mjs?v=review8';
 import {flowLaws,byKey,materials,mechanisms,measures,initialConditions,inputs,fromMap,
   bibliography,geoURL,evaluate,derivations,derivation,rankedLaws,publicationYear} from './flow-laws.mjs?v=review7';
 import {evidence,mountEvidence} from './flow-evidence.mjs?v=review7';
@@ -15,6 +16,7 @@ export function flowBanner(t) {
       <span>${mineralCount} ${t('类矿物','minerals')} · ${rockCount} ${t('类岩石','rocks')}</span>
       <button id="flow-to-catalog">${t('参数表','Parameters')} · ${flowLaws.length} ↓</button>
       <button id="flow-to-isto">${t('奥尔良 · 石英实验','Orléans · Quartz')} ↓</button>
+      <button id="flow-to-sly">${t('低温压痕 · Sly','Indentation · Sly')} ↓</button>
       <button id="flow-to-ji">${t('嵇少丞等 · 文献对照','Ji et al. · Source check')} ↓</button>
       <button id="flow-to-refs">${t('参考文献','References')} · ${bibliography.length} ↓</button>
     </div>`;
@@ -550,7 +552,7 @@ export function mountFlow(root,{t,icon,action,solo,notify,download,saveFigure}) 
       </div>
       <div id="flow-readings"></div>
     </section></div>
-    ${catalog(t,icon,action)}${evidence(t,icon)}${methods(t,icon)}`;
+    ${catalog(t,icon,action)}${evidence(t,icon)}${slyPanel(t)}${methods(t,icon)}`;
   const defs=controls(t);
   let data;
   const redraw=()=>{syncControls();data=draw(t,icon);};
@@ -607,6 +609,8 @@ export function mountFlow(root,{t,icon,action,solo,notify,download,saveFigure}) 
     scroll('flow-comparison');
   });
   $('reset').onclick=()=>{state=preset(openingPreset);inverse=false;overlay=true;displayOverview=false;reFilter();refresh();};
+  mountSly(t,download);
+  $('flow-to-sly').onclick=()=>scroll('sly');
   $('flow-to-isto').onclick=()=>scroll('isto');
   $('flow-to-ji').onclick=()=>{$('ji-review').open=true;scroll('ji-review');};
   $('flow-to-catalog').onclick=()=>{
