@@ -11,11 +11,25 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/style.css?v=aimer-lab4" />
   <style>
-    @media (min-width: 961px) and (max-width: 1080px) {
+    @media (min-width: 1101px) and (max-width: 1280px) {
       .site-nav { gap: 14px; }
       .header-inner { gap: 12px; }
     }
+    @media (min-width: 961px) and (max-width: 1100px) {
+      .site-nav { display: none; }
+      .menu-toggle { display: inline-flex; }
+    }
     .site-nav a { white-space: nowrap; }
+    .wechat-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 320px); align-items: center; gap: clamp(24px, 4vw, 56px); padding: clamp(20px, 4vw, 40px); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); }
+    .wechat-card h3 { font-size: 1.6rem; margin: 0 0 12px; font-weight: 600; color: var(--ink); }
+    .wechat-card p { margin: 0 0 16px; color: var(--muted); line-height: 1.65; }
+    .wechat-articles { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+    .wechat-articles a { display: block; padding: 12px 14px; border: 1px solid var(--line-subtle); border-radius: var(--radius-sm); color: var(--accent); font-weight: 600; }
+    .wechat-articles a:hover, .wechat-articles a:focus-visible { border-color: var(--accent); }
+    .wechat-qr { margin: 0; text-align: center; justify-self: center; width: 100%; max-width: 320px; }
+    .wechat-qr img { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--line-subtle); border-radius: var(--radius-sm); }
+    .wechat-qr figcaption { margin-top: 8px; font-size: .82rem; color: var(--muted); }
+    @media (max-width: 700px) { .wechat-card { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -36,6 +50,7 @@
         <a href="#publications" data-nav="publications" data-i18n="nav.publications">Publications</a>
         <a href="#grants" data-nav="grants" data-i18n="nav.grants">Grants</a>
         <a href="#background" data-nav="background" data-i18n="nav.background">Background</a>
+        <a href="#wechat" data-nav="wechat" data-i18n="nav.wechat">WeChat</a>
       </nav>
 
       <div class="header-actions">
@@ -56,6 +71,7 @@
       <a href="#publications" data-i18n="nav.publications">Publications</a>
       <a href="#grants" data-i18n="nav.grants">Grants</a>
       <a href="#background" data-i18n="nav.background">Background</a>
+      <a href="#wechat" data-i18n="nav.wechat">WeChat</a>
       <a href="cv.html" data-i18n="nav.cvFull">Public CV (A4 Printable)</a>
     </div>
   </header>
@@ -153,6 +169,34 @@
         <div class="dossier-grid" id="dossier-grid"></div>
       </div>
     </section>
+    <!-- Research outreach / WeChat Official Account -->
+    <section class="section" id="wechat" aria-labelledby="wechat-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker" data-i18n="wechat.kicker">RESEARCH OUTREACH</p>
+            <h2 class="section-title" id="wechat-heading" data-i18n="wechat.title">Research Notes on WeChat</h2>
+          </div>
+        </div>
+        <div class="wechat-card">
+          <div>
+            <h3 lang="zh-CN">雄AI科研</h3>
+            <p data-i18n="wechat.description">My WeChat Official Account, sharing original research notes, geoscience and AI-assisted research workflows.</p>
+            <strong data-i18n="wechat.articles">Selected articles</strong>
+            <ul class="wechat-articles">
+              <li><a href="https://mp.weixin.qq.com/s/LXP-2oEXTWAPjyzUuybORA" target="_blank" rel="noopener noreferrer" data-i18n="wechat.article1">Read article 1 ↗</a></li>
+              <li><a href="https://mp.weixin.qq.com/s/_sTyKnM_hm6x288q_9ncAQ" target="_blank" rel="noopener noreferrer" data-i18n="wechat.article2">Read article 2 ↗</a></li>
+            </ul>
+          </div>
+          <figure class="wechat-qr">
+            <a href="assets/img/wechat-official-account.jpg" target="_blank" rel="noopener" aria-label="Open original WeChat QR code">
+              <img src="assets/img/wechat-official-account.jpg" alt="雄AI科研 WeChat Official Account QR code" width="1074" height="1431" loading="lazy" />
+            </a>
+            <figcaption data-i18n="wechat.scan">Scan with WeChat or save the QR code to follow.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Footer -->
@@ -210,6 +254,6 @@
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/app.js?v=aimer-lab10"></script>
+  <script src="assets/js/app.js?v=aimer-wechat1"></script>
 </body>
 </html>

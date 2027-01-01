@@ -8,6 +8,14 @@
       'nav.publications': 'Publications',
       'nav.grants': 'Grants',
       'nav.background': 'Background',
+      'nav.wechat': 'WeChat',
+      'wechat.kicker': 'RESEARCH OUTREACH',
+      'wechat.title': 'Research Notes on WeChat',
+      'wechat.description': 'My WeChat Official Account, sharing original research notes, geoscience and AI-assisted research workflows.',
+      'wechat.articles': 'Selected articles',
+      'wechat.article1': 'Read article 1 ↗',
+      'wechat.article2': 'Read article 2 ↗',
+      'wechat.scan': 'Scan with WeChat or save the QR code to follow.',
       'nav.cv': 'CV',
       'nav.cvFull': 'Public CV (A4 Printable)',
       'products.kicker': 'RESEARCH PLATFORM',
@@ -61,6 +69,14 @@
       'nav.publications': '学术论文',
       'nav.grants': '科研项目',
       'nav.background': '个人履历',
+      'nav.wechat': '微信公众号',
+      'wechat.kicker': '科研分享',
+      'wechat.title': '微信公众号',
+      'wechat.description': '我的原创科研公众号，分享地球科学研究、科研经验与 AI 辅助科研工作流。',
+      'wechat.articles': '精选推文',
+      'wechat.article1': '阅读推文 1 ↗',
+      'wechat.article2': '阅读推文 2 ↗',
+      'wechat.scan': '微信扫码关注，手机可长按保存二维码。',
       'nav.cv': '简历',
       'nav.cvFull': '公开简历（A4 可打印）',
       'products.kicker': '科研平台',
@@ -1069,7 +1085,7 @@
     });
 
     // Active nav scroll spy
-    const sections = ['products', 'research', 'publications', 'grants', 'background'];
+    const sections = ['products', 'research', 'publications', 'grants', 'background', 'wechat'];
     const navLinks = Object.fromEntries(
       sections.map((id) => [id, document.querySelector(`.site-nav a[data-nav="${id}"]`)])
     );
