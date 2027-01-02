@@ -98,7 +98,7 @@ export function mechanism(s, model, t, compact, mineralLabel) {
     labels.push(label(px(d),top+15,d,compact?11:13,'stroke="#fff6df" stroke-width="4" paint-order="stroke"','#794611'));
   }
   const ylabel=s.mineral==='calcite'?t('等效应力 σ (MPa)','Equivalent stress σ (MPa)'):t('差应力 σ (MPa)','Differential stress σ (MPa)');
-  plot += labels.join('')+label(left+w/2,top+h+46,t('晶粒直径 d (μm)','Grain diameter d (μm)'),15)+
+  plot += labels.join('')+label(left+w/2,top+h+46,['dry-an55','pl-cpx'].includes(s.mineral)?t('斜长石粒径 d (μm)','Plagioclase diameter d (μm)'):t('晶粒直径 d (μm)','Grain diameter d (μm)'),15)+
     label(0,0,ylabel,15,`transform="translate(16 ${top+h/2}) rotate(-90)"`);
   plot += `<rect id="plot" x="${left}" y="${top}" width="${w}" height="${h}" stroke="#395761" stroke-width="1.3"/>`;
   plot += s.rows.map(([d,sigma]) => `<circle cx="${px(d)}" cy="${py(sigma)}" r="3.8" fill="#b73b34" stroke="white"/>`).join('');

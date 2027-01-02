@@ -1,11 +1,11 @@
 import {slyPanel,mountSly} from './flow-sly.mjs?v=review8';
 import {flowLaws,byKey,materials,mechanisms,measures,initialConditions,inputs,fromMap,
-  bibliography,geoURL,evaluate,derivations,derivation,rankedLaws,publicationYear} from './flow-laws.mjs?v=review7';
-import {evidence,mountEvidence} from './flow-evidence.mjs?v=review7';
-import {sources,referenceRIS,identifier,referenceURL} from './sources.mjs?v=review7';
+  bibliography,geoURL,evaluate,derivations,derivation,rankedLaws,publicationYear} from './flow-laws.mjs?v=by27';
+import {evidence,mountEvidence} from './flow-evidence.mjs?v=by27';
+import {sources,referenceRIS,identifier,referenceURL} from './sources.mjs?v=by27';
 import {experiments} from './flow-samples.mjs?v=review7';
 import {chart,series,overview,swatch,colors,lawName,lawParts,escapeText as esc,short,scientific,settingsLine,sampleLabel,
-  flags,pointValue,probeText,termUnits,parameterCSV,curveCSV} from './flow-plot.mjs?v=review7';
+  flags,pointValue,probeText,termUnits,parameterCSV,curveCSV} from './flow-plot.mjs?v=by27';
 
 const $=id=>document.getElementById(id);
 const mineralCount=new Set(flowLaws.filter(l=>l.kind==='mineral').map(l=>l.material)).size;
@@ -29,6 +29,8 @@ const presets=[
   ['原顽火辉石–橄榄石 · PI-343','Protoenstatite–Ol · PI-343','en-343-diff en-343-dis',{T:1523.15,d:7,stress:150}],
   ['斜方顽火辉石–橄榄石 · PI-541','Orthoenstatite–Ol · PI-541','en-541-diff en-541-dis',{T:1523.15,d:8,stress:250}],
   ['大麻坪橄榄石 · 姜等 2026','Damaping olivine · Jiang 2026','ol-zheng26',{T:1473,stress:300,stressMin:100,stressMax:600}],
+  ['干拉长石 · Bystricky 2027','Dry labradorite · Bystricky 2027','by27-all-pl-diff by27-all-pl-dis',{T:1423.15,d:3.5,stress:150,stressMin:10,stressMax:400,TMin:1323.15,TMax:1423.15,exponent:-5}],
+  ['干斜长石–单斜辉石 · PI-573','Dry Pl–Cpx · PI-573','by27-pi-573-t5-diff by27-pi-573-t5-dis',{T:1423.15,d:2.9,stress:200,stressMin:10,stressMax:500,TMin:1373.15,TMax:1448.15,exponent:-5}],
   ['单斜辉石–斜长石 · Zhang 2025','Cpx–Pl · Zhang 2025','cpxpl-as cpxpl-added',{T:1323,stress:150,stressMin:10,stressMax:500}],
   ['湿橄榄石 · Silber 2022','Wet olivine · Silber 2022','sil22-sc-2-0.7 sil22-sc-3-0.7 sil22-sc-2-1 sil22-sc-3-1',{T:1073,P:10,d:.77,Cwt:735,stress:70}],
   ['干橄榄石 · Silber 2025','Dry olivine · Silber 2025','sil25-sc-2-295 sil25-sc-3-295 sil25-sc-2-375 sil25-sc-3-375',{T:1100,P:5,d:.35,stress:510}],
@@ -223,7 +225,7 @@ function paramBlock(l,t) {
     ${l.s1?`<p>${t('数值采用 Wang 等（2026）补充表 S1。其他论文用于说明其来源或模型依据。','Values follow Wang et al. (2026), supplementary Table S1. Other references document the inputs or rationale.')}</p>`:''}
     ${l.geo?`<p>${t('参数转录核对','Coefficient record')} · ${geoLink(l)}</p>`:''}
     ${getRefs(l).map(b=>`<p>${cite(b)}</p>`).join('')}
-    <div class="flow-row">${l.map?`<a href="#${l.map}">${t('查看变形机制图','View mechanism map')} ↗</a>`:''}
+    <div class="flow-row">${l.map?`<a href="#${l.map}${l.run?'?run='+l.run:''}">${t('查看变形机制图','View mechanism map')} ↗</a>`:''}
     ${l.strength?`<a href="#strength">${t('查看强度剖面','View strength profile')} ↗</a>`:''}
     </div></div>`;
 }
@@ -436,6 +438,8 @@ function caveats(data,t) {
   const traces=data.traces;
   const values=f=>new Set(traces.map(f));
   const messages=[];
+  if(traces.some(tr=>tr.law.refs.includes('By27')))
+    messages.push(t('d 为变形后斜长石的算术平均粒径。总应变率仅对同一试次、同一拟合的两项求和。表 4 和表 5 为备选拟合。','Use the post-deformation mean Pl diameter. Sum the two rates only within a single fit. Tables 4 and 5 give alternatives.'));
   if(traces.some(tr=>tr.law.refs.includes('ZPl25')))
     messages.push(t('原样 1423 K 和加水组 1373 K 显著弱化，未参与 Q 拟合。对应模型值为外推。','Weakening at 1423 K (as-is) and 1373 K (water-added). Q fits exclude these series. Predictions there are extrapolations.'));
   if(traces.some(tr=>tr.law.refs.includes('Sil22')||tr.law.refs.includes('Sil25')))

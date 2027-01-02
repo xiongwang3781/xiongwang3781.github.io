@@ -1,7 +1,7 @@
 // Run from the repository root with node --test AIMER/*.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {creep,mapDefaults,enRuns} from './models.mjs';
+import {creep,mapDefaults,mapRuns} from './models.mjs';
 import {envelope} from './research.mjs';
 import {flowLaws as rows,byKey,materials,mechanisms,measures,initialConditions as defaults,
   inputs,evaluate,fromMap,bibliography,geoURL} from './flow-laws.mjs';
@@ -96,11 +96,42 @@ test('Baïsset et al. (2024) wet natural plagioclase is a separate Griggs fit',(
   assert.ok(calc(l.key,{T:1023.15,stress:10}).issues.includes('ε̇'));
 });
 
+test('Bystricky 2027 pairs never cross samples or regressions and reuse the Cpx end member',()=>{
+  const terms=rows.filter(l=>l.refs.includes('By27'));
+  assert.equal(terms.length,30);
+  assert.equal(terms.filter(l=>l.run==='all-pl').length,2);
+  assert.equal(terms.filter(l=>l.material==='cpx').length,0);
+  assert.equal(terms.filter(l=>l.material==='pl').length,10);
+  assert.equal(terms.filter(l=>l.material==='cpxpl').length,20);
+  for(const [mineral,run,wrong] of [['dry-an55','all-pl','pb-314-t5'],['pl-cpx','pi-573-t5','pi-530-t5']]){
+    for(const bad of [wrong,'pb-314-t4','pb-312-t5','bm-syn',339])
+      assert.throws(()=>creep({mineral,run:bad,T:1423.15}),RangeError);
+    assert.ok(restoreComparison('example=by27-'+run+'-diff'));
+    assert.equal(comparisonHash(),'#flow-law?example=by27-'+run+'-diff');
+  }
+  for(const fit of Object.values(mapRuns).filter(f=>f.pl)){
+    const model=creep({mineral:fit.map,run:fit.run,T:1423.15});
+    const {criticalDiameter}=model.at(fit.d[0],200);
+    const {rates}=model.at(criticalDiameter,200);
+    close(rates[0],rates[1]);
+    close(model.at(2*criticalDiameter,200).rates[0],rates[0]/8);
+    assert.equal(model.pressure,fit.pressures.length===1?fit.pressures[0]/1000:null);
+  }
+  // Table 5, PI-573 and Table 4, PI-573 at identical conditions.
+  const s={mineral:'pl-cpx',T:1423.15};
+  close(creep({...s,run:'pi-573-t5'}).at(2.9,200).total,3.265911952621278e-5);
+  close(creep({...s,run:'pi-573-t4'}).at(2.9,200).total,3.986920474603578e-5);
+  close(rate('by27-all-pl-dis',{T:1423.15,stress:300}),2.6960873692115947e-4);
+  assert.ok(calc('by27-pi-573-t5-diff',{T:1423.15,d:6.9,stress:411}).issues.includes('d'));
+  assert.deepEqual(byKey.get('by27-pi-573-t5-dis').stress,[54,341]);
+  assert.deepEqual(byKey.get('by27-pb-314-t5-dis').stress,[111,296]);
+});
+
 test('Every term in the mechanism maps uses matching coefficients, conditions and units',()=>{
   const seen=new Set();
   for(const [mineral,set] of Object.entries(mapDefaults)) {
     const variations={
-      ...Object.fromEntries(['protoen-ol','orthoen-ol'].map(id=>[id,Object.values(enRuns).filter(f=>f.map===id).map(f=>({run:f.run,T:f.temperature[0]}))])),
+      ...Object.fromEntries(['protoen-ol','orthoen-ol','dry-an55','pl-cpx'].map(id=>[id,Object.values(mapRuns).filter(f=>f.map===id).map(f=>({run:f.run,T:f.temperature[0]}))])),
       'wet-olivine':[{calibration:'WH23'},{calibration:'HK03',COH:380}],
       plagioclase:[{water:'dry'},{water:'wet'}],
       'wet-clinopyroxene':[{P:.15},{P:.3}],

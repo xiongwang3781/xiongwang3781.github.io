@@ -1,10 +1,10 @@
 // Differential stress in MPa, grain size in μm, T in K, pressure in GPa.
 // Each entry is ONE published term or explicitly identified scenario.
 // Map and strength coefficients are imported to keep the calculators in sync.
-import {laws, wetOlivine, quartz, anorthite, wetAn60, wetAlbite, enRuns, diopside, strengthQuartz, clinopyroxene, wetCpx, cpxFugacity,
+import {laws, wetOlivine, quartz, anorthite, wetAn60, wetAlbite, enRuns, plFits, diopside, strengthQuartz, clinopyroxene, wetCpx, cpxFugacity,
   orthopyroxene, wetOpx, calciteTerms, bridgmaniteFits, bridgmaniteAtOneMPa, bridgmaniteDiffusion}
-  from './models.mjs?v=review7';
-import {sources} from './sources.mjs?v=review7';
+  from './models.mjs?v=by27';
+import {sources} from './sources.mjs?v=by27';
 
 export const materials = {
   fo:['镁橄榄石','Forsterite','Fo iron-free olivine 无铁橄榄石'],
@@ -18,7 +18,7 @@ export const materials = {
   ab:['钠长石','Albite','plagioclase 斜长石'],grt:['石榴子石','Garnet','石榴石'],
   ep:['绿帘石','Epidote'],mica:['云母','Mica','白云母 黑云母 muscovite biotite'],
   enol:['顽火辉石–橄榄石','Enstatite–olivine','En Ol dry 两相集合体'],
-  cpxpl:['单斜辉石–斜长石','Clinopyroxene–plagioclase','Cpx Pl wet'],
+  cpxpl:['单斜辉石–斜长石','Clinopyroxene–plagioclase','Cpx Pl Pl–Cpx 斜长石–单斜辉石'],
   andi:['钙长石–透辉石','Anorthite–diopside','An Di synthetic'],
   olcpx:['橄榄石–单斜辉石','Olivine–clinopyroxene','Ol Cpx dry two-phase 橄榄岩 两相集合体'],
   qt:['石英岩','Quartzite'], dun:['纯橄岩','Dunite','橄榄岩 peridotite'],
@@ -88,6 +88,33 @@ add('di-fo21','di',['含 4 或 10% Fo','4 or 10% Fo'],'diffusion',power(8.01e19,
   ['无铁透辉石含 4 或 10 vol% 镁橄榄石，空气中单轴分级加载。输入对应阶段的透辉石粒径 dε。KG-389 缺 dε，未叠图。晶格扩散，Q = 720 ± 70 kJ/mol。不能替代含钙长石组，文中只说明后者约快三倍。',
    'Fe-free diopside with 4 or 10 vol% Fo. Uniaxial steps in air. Use the diopside size at each step. KG-389 lacks dε and is omitted. Lattice diffusion, Q = 720 ± 70 kJ/mol. The An-bearing series is only described as about three times faster.'],
   {composition:'Di(Fo)',temperature:[1373.15,1443.15],stress:[8.6,111.1],size:[.49,4.05]});
+
+// Tables 4 and 5 are alternative fits to the same experiments.
+for(const {run,map,sample,pl,pressures,d,table,P,temperature,stress,laws,errors} of Object.values(plFits)){
+  const label=sample+' · '+pl+'% Pl';
+  const mode=table===4?['自由 n','free n']:table===5?['固定 n','fixed n']:['联合拟合','joint fit'];
+  const detail={
+    'All Pl':['PI-530、PB-308 和 PI-532 末 5 步，共 40 点。','40 points from PI-530, PB-308 and the final five PI-532 steps.'],
+    'PI-573':['排除组织演化期的前 7 步。','Excludes the first seven steps during microstructural evolution.'],
+    'PB-314':['应力上限按表 3 取 296 MPa，表 2 列为 292 MPa。','Upper stress is 296 MPa in Table 3 and 292 MPa in Table 2.']
+  }[sample]||['',''];
+  const conditions=' Ni/NiO · '+pressures.join('/')+' MPa · d(Pl) = '+d.join('/')+' μm. ';
+  const fixedQ=errors[1][2]===null;
+  const unc=(v,e)=>v+(e==null?'':' ± '+e);
+  laws.forEach((term,i)=>{
+    const [da,dn,dq]=errors[i];
+    add('by27-'+run+(i?'-dis':'-diff'),pl===100?'pl':'cpxpl',
+      ['干 · '+label+' · '+mode[0],'Dry · '+label+' · '+mode[1]],null,term,'By27',
+      'Eq. 1 · Tables 2, 3, '+table+' · '+sample,
+      ['Paterson 干燥轴压实验，拉长石 An55.3。'+(pl<100?'Pl 为体积分数，余量为单斜辉石（salite）。':'')+'d 采用变形后斜长石的算术平均粒径。仅同一拟合的两项相加。'+conditions+
+        (table===5&&pl<100?'位错 n 由端元线性插值固定。':'')+(fixedQ?'位错 Q 也固定。':'')+detail[0],
+       'Dry Paterson compression, labradorite An55.3. '+(pl<100?'Pl in vol%, balance clinopyroxene (salite). ':'')+'Use the post-deformation number mean Pl diameter. Sum only within this fit.'+conditions+
+        (table===5&&pl<100?'Dislocation n fixed by end-member interpolation. ':'')+(fixedQ?'Dislocation Q also fixed. ':'')+detail[1]],
+      {map,run,composition:sample,temperature,stress,fixedP:P,pressure:P?undefined:pressures.map(p=>p/1000),
+       size:i?undefined:[d[0],d.at(-1)],
+       original:'log₁₀ A = '+unc(Math.log10(term.A),da)+', n = '+unc(term.n,dn)+', Q = '+unc(term.E,dq)+' kJ/mol (1σ)'});
+  });
+}
 
 for(const {map,run,en,proto,P,temperature,stress,fixed,laws} of Object.values(enRuns)){
   const code='PI-'+run, suffix=' · '+en+'% En · '+code;

@@ -319,7 +319,7 @@ label:has(+#simfile:focus-visible) {outline:3px solid #d18a3b}
   .tabbar a svg {display:none}
 }
 @media(max-width:720px) {
-  .water:has(#calibration),.control:has(#COH) {grid-column:1/-1}
+  .settings:has(#run) .control:has(#T),.water:has(#run,#calibration),.control:has(#COH) {grid-column:1/-1}
   .control:has(#COH) {grid-template-columns:1fr auto}
   .input #COH {text-align:right}
   .water:has(#constraint,#cpxP,#opxV) select {padding-left:6px;padding-right:22px;background-position:right 4px center;font-size:13px}

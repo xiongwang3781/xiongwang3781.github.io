@@ -128,12 +128,61 @@ for(const [run,en,lo,hi,min,max,ad,qd,as,qs,fixed=''] of [
     laws:[{id:'diffusion',A:10**ad,n:1,p:3,E:qd},{id:'dislocation',A:10**as,n:3.5,p:0,E:qs}]};
 }
 
+// Bystricky et al. (2027), Eq. 1. Scope from the retained steps in Table 3.
+// Table 2 diameters are number means for Pl after deformation, in μm.
+// Each fit lists n, log A_disl, Q_disl, log A_diff, Q_diff followed by
+// their 1σ errors in the same order. Null errors denote fixed parameters.
+export const plFits={};
+for(const [sample,pl,pressures,d,lo,hi,min,max,table5,table4] of [
+  ['All Pl',100,[300,450],[3.5,3.7,4.4],1050,1150,16,299,
+    [4.2,11.5,694,10.1,402,1.4,4.4,137,.8,21]],
+  ['PI-530',100,[300],[3.5],1050,1150,16,299,
+    [4.2,10.1,662,9.4,382,null,8.5,224,1.2,31],
+    [5.9,11.7,801,9.3,380,5.6,9.4,499,1.1,28]],
+  ['PB-308',100,[300],[4.4],1050,1150,84,265,
+    [4.2,11,687,11.5,439,null,4.6,122,1.1,29],
+    [3.1,11.4,622,11,428,1.8,4.4,131,2.3,57]],
+  ['PB-310',75,[300],[3.9],1050,1150,77,256,
+    [4.33,11.4,711,14.8,536,null,.2,null,1.1,30]],
+  ['PB-313',75,[300],[4.4],1050,1150,73,295,
+    [4.33,11.6,711,18,610,null,.2,null,1.1,31]],
+  ['PI-531',50,[300],[3.1],1100,1150,41,279,
+    [4.45,11.8,727,26.8,872,null,.1,null,5,137]],
+  ['PI-573',50,[400],[2.9],1100,1175,54,341,
+    [4.45,14.9,821,17.6,631,null,5.4,148,1.9,53],
+    [4,8.5,615,13.3,512,1.1,4.2,122,2.4,64]],
+  ['PB-314',50,[300],[3.7],1050,1150,111,296,
+    [4.45,11.9,727,18.5,638,null,.1,null,1.1,30]],
+  ['PI-586',25,[300,400],[3.9],1150,1175,86,270,
+    [4.58,12.5,775,21.4,743,null,7.3,201,4.9,135],
+    [3.8,12.6,725,21.9,761,1.1,7.4,208,6.2,170]],
+  ['PI-597',25,[300],[3.7],1100,1150,41,245,
+    [4.58,15.7,841,18.7,658,null,3.2,86,2.3,62],
+    [5.8,14.1,879,18.4,649,1.1,3.5,90,1.8,50]]
+]){
+  // Both tables repeat All Pl. BM-Syn already exists as clinopyroxene.
+  const joint=sample==='All Pl';
+  for(const table of table4?[5,4]:[5]){
+    const [n,as,qs,ad,qd,dn,das,dqs,dad,dqd]=table===5?table5:table4;
+    const run=joint?'all-pl':sample.toLowerCase()+'-t'+table;
+    plFits[run]={run,sample,pl,pressures,d,table:joint?'4/5':table,
+      map:pl===100?'dry-an55':'pl-cpx',P:pressures.length===1?pressures[0]/1000:null,
+      temperature:[lo+273.15,hi+273.15],stress:[min,max],
+      laws:[{id:'diffusion',A:10**ad,n:1,p:3,E:qd},
+            {id:'dislocation',A:10**as,n,p:0,E:qs}],
+      errors:[[dad,null,dqd],[das,dn,dqs]]};
+  }
+}
+export const mapRuns={...enRuns,...plFits};
+
 export const mapDefaults = {
   olivine: {T:1223, P:1.5, d:200, stress:10},
   'wet-olivine': {T:1223, P:1.5, d:200, stress:10, COH:1000, calibration:'WH23'},
   quartz: {T:1323, f:300, d:5, stress:10},
   plagioclase: {T:1323, water:'dry', d:3, stress:100},
   'wet-an60': {T:1173, d:10, stress:30},
+  'dry-an55': {T:1423.15,d:3.5,stress:150,run:'all-pl',water:'dry'},
+  'pl-cpx': {T:1423.15,d:2.9,stress:200,run:'pi-573-t5',water:'dry'},
   'wet-albite': {T:1173, d:10, stress:30},
   'protoen-ol': {T:1523.15,d:7,stress:150,run:343,water:'dry'},
   'orthoen-ol': {T:1523.15,d:8,stress:250,run:541,water:'dry'},
@@ -148,6 +197,7 @@ export const mapDefaults = {
 };
 
 export const temperatureLimits = {
+  'dry-an55':[1323.15,1423.15], 'pl-cpx':[1323.15,1448.15],
   'protoen-ol':[1473.15,1577.15], 'orthoen-ol':[1423.15,1548.15],
   diopside:[1323,1523], 'wet-diopside':[1323,1523],
   'wet-clinopyroxene':[1373,1421], // intersection of both experimental intervals
@@ -170,9 +220,9 @@ export function creep({mineral='olivine', T, P, f, water='dry', n=3, COH, opxV, 
   const hydrousCpx = mineral==='wet-clinopyroxene', hydrousOpx = mineral==='wet-orthopyroxene';
   const totalContours = opx && contourMode!=='dominant';
   const olivine = mineral==='olivine' || wet;
-  const enMap=mineral==='protoen-ol'||mineral==='orthoen-ol';
-  const fit=enMap?enRuns[run??mapDefaults[mineral].run]:null;
-  if(enMap&&fit?.map!==mineral) throw RangeError('Run incompatible with En–Ol field');
+  const defaultRun=mapDefaults[mineral]?.run;
+  const fit=defaultRun?mapRuns[run??defaultRun]:null;
+  if(defaultRun && fit?.map!==mineral) throw RangeError('Run incompatible with mechanism map');
   let pressure=fit?fit.P:olivine ? P : opx ? .45 : (mineral==='clinopyroxene'||mineral==='wet-an60'||mineral==='wet-albite') ? null : .3;
   let fugacity=mineral==='quartz' ? (f??300) : undefined;
   let set = fit?.laws ?? {

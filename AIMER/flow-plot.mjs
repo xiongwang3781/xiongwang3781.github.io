@@ -1,5 +1,5 @@
-import {evaluate,materials,mechanisms,measures,geoURL,derivation} from './flow-laws.mjs?v=review7';
-import {sources,identifier} from './sources.mjs?v=review7';
+import {evaluate,materials,mechanisms,measures,geoURL,derivation} from './flow-laws.mjs?v=by27';
+import {sources,identifier} from './sources.mjs?v=by27';
 import {experiments} from './flow-samples.mjs?v=review7';
 
 export const colors=['#08786e','#c05020','#5253ad','#977012','#ae3474'];
