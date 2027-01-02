@@ -1,4 +1,5 @@
-import {evaluate,materials,mechanisms,measures,geoURL,derivation} from './flow-laws.mjs?v=by27';
+import {root} from './crust.mjs?v=crust1';
+import {evaluate,materials,mechanisms,measures,geoURL,derivation} from './flow-laws.mjs?v=crust1';
 import {sources,identifier} from './sources.mjs?v=by27';
 import {experiments} from './flow-samples.mjs?v=review7';
 
@@ -80,8 +81,30 @@ export function series(laws,s,inverse,overlay=true) {
   const y0=Math.floor(min-margin),y1=Math.ceil(max+margin);
   const crossings=[];
   if(!inverse) for(const [i,a] of traces.entries()) for(const [j,b] of traces.entries()){
-    if(j<=i || !a.points.length || !b.points.length || a.law.alpha || b.law.alpha || a.law.n===b.law.n ||
+    if(j<=i || !a.points.length || !b.points.length || a.law.alpha || b.law.alpha ||
       a.law.measure!==b.law.measure || a.point.p.T!==b.point.p.T || a.point.p.P!==b.point.p.P) continue;
+    if([a,b].some(({law})=>law.expSlope || law.peierls)) {
+      // Bracket crossings on the shared stress interval. Re-evaluate the
+      // constitutive equations, since the traces are curved in log space.
+      const delta=x=>{
+        const at={...s,stress:10**x};
+        return evaluate(a.law,at).logRate-evaluate(b.law,at).logRate;
+      };
+      let lo=Math.max(a.points[0].x,b.points[0].x), prev=delta(lo);
+      const end=Math.min(a.points.at(-1).x,b.points.at(-1).x);
+      for(const {x:hi} of a.points) {
+        if(hi<=lo || hi>end) continue;
+        const next=delta(hi);
+        if(prev*next<0 || next===0 && prev!==0) {
+          const x=root(v=>-Math.sign(prev)*delta(v),lo,hi);
+          crossings.push({i,j,x,stress:short(10**x)});
+        }
+        prev=next;
+        lo=hi;
+      }
+      continue;
+    }
+    if(a.law.n===b.law.n) continue;
     const intercept=tr=>tr.points[0].y-tr.law.n*tr.points[0].x;
     const x=(intercept(b)-intercept(a))/(a.law.n-b.law.n);
     if([a,b].every(tr=>x>=tr.points[0].x && x<=tr.points.at(-1).x))
@@ -200,7 +223,7 @@ const provenance=l=>[l.key,materials[l.material][0],materials[l.material][1],l.k
 const identity=['id','material_zh','material_en','type','derivation','variant_zh','variant_en','mechanism','stress_convention','doi','archive_url'];
 export function termUnits(l) {
   if(l.transport) return 'SI';
-  if(l.alpha || l.normalized) return 's⁻¹';
+  if(l.alpha || l.normalized || l.peierls) return 's⁻¹';
   const unit=['s⁻¹','MPa^−'+l.n];
   if(l.p) unit.push('μm^'+l.p);
   if(l.r) unit.push((l.water==='Cwt'?'(ppm wt)':l.water?'(H/10⁶ Si)':'(MPa H₂O)')+'^−'+l.r);
@@ -215,15 +238,17 @@ export function parameterCSV(laws) {
       'experiment_min_P_GPa','experiment_max_P_GPa','P_max_exclusive','min_stress_MPa','max_stress_MPa',
       'min_d_um','max_d_um','applicable_min_d_um','applicable_max_d_um','min_XMg','max_XMg',
       'D_m2_s','delta_D_m3_s','molar_volume_m3_mol','ln_rate0_s-1','alpha_MPa-1','min_rate_s-1','max_rate_s-1','restricted_T','original_notation','map','strength','source_type','locator',
-      'references','coefficient_record','notes_zh','notes_en','normalized_variables','limited_stress','publication_year'],
-    ...laws.map(l=>[...provenance(l),l.A,l.A?Number(Math.log10(l.A).toPrecision(14)):null,l.C,termUnits(l),l.n,l.p,l.r,l.r?l.water||'fH2O_MPa':'',l.u,
+      'references','coefficient_record','notes_zh','notes_en','normalized_variables','limited_stress','publication_year',
+      'exponential_C_MPa-2_s-1','shear_modulus_MPa','peierls_stress_MPa','barrier_p','barrier_q','min_L_um','max_L_um'],
+    ...laws.map(l=>[...provenance(l),l.expSlope?null:l.A,l.A&&!l.expSlope?Number(Math.log10(l.A).toPrecision(14)):null,l.C,termUnits(l),l.n,l.p,l.r,l.r?l.water||'fH2O_MPa':'',l.u,
       l.enthalpy?null:l.E,l.enthalpy?l.E:null,l.V,l.C||l.alpha?null:l.R??8.314,l.neck?'L':l.p||l.transport?'d':'',
       l.effectiveP?'Peff':l.V!=null?'P':'',l.fixedT,l.fixedP,l.fixedF,l.pair?'0.15/140 | 0.30/280':'',
-      ...range(l.temperature),...range(l.pressure),!!l.upperOpen,...range(l.stress),...range(l.size),
+      ...range(l.temperature),...range(l.pressure),!!l.upperOpen,...range(l.stress),...range(l.neck?null:l.size),
       ...range(l.activeSize),...range(l.mgRange),l.transport?.D,l.transport?.deltaD,l.transport?.omega,
-      l.lnRate0,l.alpha,...range(l.rate),!!l.limitedT,l.original,l.map,!!l.strength,l.source||(l.scenario?'scenario':l.geo?'GeoParams':'study'),l.locator,
+      l.lnRate0,l.alpha??l.expSlope,...range(l.rate),!!l.limitedT,l.original,l.map,!!l.strength,l.source||(l.scenario?'scenario':l.geo?'GeoParams':'study'),l.locator,
       l.refs.map(id=>{const b=sources[id];return [b.author,b.title,b.publication].join('. ');}).join(' | '),geoURL(l),...l.note,
-      l.normalized?'sigma_eq / (1 MPa), d / (1 μm)':'',!!l.limitedStress,sources[l.refs[0]].year])
+      l.peierls?'sigma / mu, sigma / sigma_p':l.normalized?'sigma_eq / (1 MPa), d / (1 μm)':'',!!l.limitedStress,sources[l.refs[0]].year,
+      l.expSlope?l.A:null,l.mu,l.peierls,l.peierls?1:null,l.peierls?2:null,...range(l.neck?l.size:null)])
   ]);
 }
 
@@ -252,7 +277,7 @@ export function curveCSV(data) {
 export function overview(laws,t,focus='',compact=false,poster=false) {
   const groups=new Map();
   for(const law of laws) {
-    if(!law.n || law.E==null || law.enthalpy) continue;
+    if(!law.n || law.E==null || law.enthalpy || law.expSlope) continue;
     const key=law.n+'_'+law.E;
     if(!groups.has(key)) groups.set(key,{key,n:law.n,Q:law.E,rows:[]});
     groups.get(key).rows.push(law);
@@ -267,8 +292,9 @@ export function overview(laws,t,focus='',compact=false,poster=false) {
   const yTitle=t('活化能 Q (kJ/mol)','Activation energy Q (kJ/mol)');
   const title=t('流动律参数分布','Flow law parameters');
   let out='';
-  for(const n of [1,1.5,2,3,4,5,7,10,15,20]){
-    const x=left+width*log10(n)/log10(20);
+  const maxN=Math.max(20,...points.map(p=>p.n));
+  for(const n of [1,1.5,2,3,4,5,7,10,15,20,25].filter(n=>n<=maxN)){
+    const x=left+width*log10(n)/log10(maxN);
     if(!compact||![1.5,5,15].includes(n)) out+=stroke(x,top,x,bottom)+label(x,bottom+19,n);
   }
   const maxQ=Math.max(800,Math.ceil(Math.max(...points.map(p=>p.Q))/100)*100);
@@ -281,7 +307,7 @@ export function overview(laws,t,focus='',compact=false,poster=false) {
     +label(0,0,yTitle,'middle',`transform="translate(17,${(top+bottom)/2}) rotate(-90)" font-weight="550"`);
   const [mineral,rock]=colors;
   for(const p of points) {
-    p.x=left+width*log10(p.n)/log10(20);
+    p.x=left+width*log10(p.n)/log10(maxN);
     p.y=bottom-height*p.Q/maxQ;
     const radius=(compact?4.5:5.5)+Math.min(3,(p.rows.length-1)*1.25);
     const minerals=p.rows.some(l=>l.kind==='mineral'),rocks=p.rows.some(l=>l.kind==='rock');

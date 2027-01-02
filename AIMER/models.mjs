@@ -1,3 +1,4 @@
+import {blueschist,ddRuns,tempX,xTemp} from './crust.mjs?v=crust1';
 // AIMER. Stress in MPa, grain diameter in μm, temperature in K and pressure in GPa.
 // A is specific to this unit convention. E in kJ/mol, V in cm³/mol.
 // Warren & Hansen (2023), Table 1. HZK11 diffusion paired with dry GBS.
@@ -173,7 +174,7 @@ for(const [sample,pl,pressures,d,lo,hi,min,max,table5,table4] of [
       errors:[[dad,null,dqd],[das,dn,dqs]]};
   }
 }
-export const mapRuns={...enRuns,...plFits};
+export const mapRuns={...enRuns,...plFits,...ddRuns};
 
 export const mapDefaults = {
   olivine: {T:1223, P:1.5, d:200, stress:10},
@@ -181,6 +182,8 @@ export const mapDefaults = {
   quartz: {T:1323, f:300, d:5, stress:10},
   plagioclase: {T:1323, water:'dry', d:3, stress:100},
   'wet-an60': {T:1173, d:10, stress:30},
+  'an-di': {T:1423,stress:150,run:'an50di35w'},
+  blueschist: {T:723.15,d:1000,stress:100},
   'dry-an55': {T:1423.15,d:3.5,stress:150,run:'all-pl',water:'dry'},
   'pl-cpx': {T:1423.15,d:2.9,stress:200,run:'pi-573-t5',water:'dry'},
   'wet-albite': {T:1173, d:10, stress:30},
@@ -197,6 +200,7 @@ export const mapDefaults = {
 };
 
 export const temperatureLimits = {
+  'an-di':[1323,1523], blueschist:[623.15,973.15],
   'dry-an55':[1323.15,1423.15], 'pl-cpx':[1323.15,1448.15],
   'protoen-ol':[1473.15,1577.15], 'orthoen-ol':[1423.15,1548.15],
   diopside:[1323,1523], 'wet-diopside':[1323,1523],
@@ -205,6 +209,8 @@ export const temperatureLimits = {
 };
 
 export function stressDomain(mineral) {
+  if (mineral==='blueschist') return {minLogStress:0,maxLogStress:Math.log10(4000)};
+  if (mineral==='an-di') return {minLogStress:1,maxLogStress:3};
   if (mineral==='bridgmanite') return {minLogStress:-3, maxLogStress:3};
   return {minLogStress:-1, maxLogStress:mineral==='olivine'?2:3};
 }
@@ -215,6 +221,8 @@ export function creep({mineral='olivine', T, P, f, water='dry', n=3, COH, opxV, 
   const bounds=temperatureLimits[mineral];
   if (!Number.isFinite(T) || T<=0 || (bounds && (T<bounds[0] || T>bounds[1])))
     throw RangeError('Invalid temperature');
+  if (mineral==='blueschist') return blueschist(T,stressDomain(mineral));
+  const thermal=mineral==='an-di';
   if (mineral==='calcite') return calcite(T,XMg);
   const wet = mineral==='wet-olivine', opx = mineral==='orthopyroxene';
   const hydrousCpx = mineral==='wet-clinopyroxene', hydrousOpx = mineral==='wet-orthopyroxene';
@@ -250,18 +258,20 @@ export function creep({mineral='olivine', T, P, f, water='dry', n=3, COH, opxV, 
   const R = opx ? 8.31446 : 8.314;
   const {minLogStress,maxLogStress} = stressDomain(mineral);
   const maxContour = mineral==='olivine' ? -9 : -3;
-  // Each log strain rate is an affine plane over log10(d), log10(stress).
+  // The first coordinate is log10(d), or scaled 1/T for the DD05 sieve classes.
   const planes = set.map(({A, C, E, V=0, n, p, r=0}) => {
+    if(thermal) return ([x,y])=>Math.log10(A)+n*y-E*1000/(R*xTemp(x)*Math.LN10);
     const k = C!==undefined ? Math.log10(C) :
       Math.log10(A * hydration**r) - (E + (pressure??0) * V) * 1000 / (R * T * Math.LN10);
     return ([x, y]) => k + n * y - p * x;
   });
   function at(d, stress) {
-    const point = [Math.log10(d), Math.log10(stress)];
+    const point = [thermal?tempX(d??T):Math.log10(d), Math.log10(stress)];
     const rates = planes.map(f => 10 ** f(point));
     const result = {rates, total: rates.reduce((a,b) => a+b), dominant: rates.indexOf(Math.max(...rates))};
     // At the current stress, solve for d where the two power laws are equal.
-    if (fit || mineral==='wet-albite' || wet || opx || hydrousCpx || hydrousOpx || mineral==='wet-an60' || Object.hasOwn(diopside,mineral))
+    if (thermal) result.criticalStress=stress*(rates[0]/rates[1])**(1/(set[1].n-set[0].n));
+    else if (fit || mineral==='wet-albite' || wet || opx || hydrousCpx || hydrousOpx || mineral==='wet-an60' || Object.hasOwn(diopside,mineral))
       result.criticalDiameter = d * (rates[0]/rates[1])**(1/set[0].p);
     return result;
   }
@@ -280,7 +290,7 @@ export function creep({mineral='olivine', T, P, f, water='dry', n=3, COH, opxV, 
   });
   // Draw the continuous total-rate curves after both fields have been filled.
   if (totalContours) regions[1].contours = opxContours(planes,set[0].p,minLogStress,maxLogStress);
-  return {at, regions, laws:set, pressure, fugacity, minLogStress, maxLogStress, maxContour, R};
+  return {at, regions, laws:set, pressure, fugacity, thermal, minLogStress, maxLogStress, maxContour, R};
 }
 
 // Gilgannon & Herwegh (2025), Table 5 and Eqs. 6–11. d in μm, equivalent
@@ -465,8 +475,9 @@ export function readSamples(text, kind, mineral='olivine') {
       if (parts.some(s => /[a-df-zμµ\u4e00-\u9fff]/i.test(s)) && !parts.slice(0,2).every(s => Number.isFinite(Number(s)))) {
         const names = parts.map(s => s.toLowerCase().replace(/[ ()_\[\]]/g,'').replace(/[μµ]/g,'u'));
         columns = [
-          names.findIndex(s => /^(grainsize|diameter|size|d|粒径|粒度)(um)?$/.test(s)),
-          names.findIndex(s => (map ? mineral==='calcite' ? /^(stress|equivalentstress|sigma|等效应力|应力)(mpa)?$/ :
+          names.findIndex(s => map && mineral==='an-di'?/^(temperature|t|温度)k?$/.test(s):
+            map && mineral==='blueschist'?/^(necklength|neck|l|颈长)(um)?$/.test(s):/^(grainsize|diameter|size|d|粒径|粒度)(um)?$/.test(s)),
+          names.findIndex(s => (map ? mineral==='calcite'||mineral==='blueschist' ? /^(stress|equivalentstress|sigma|等效应力|应力)(mpa)?$/ :
             /^(stress|differentialstress|sigma|差应力|应力)(mpa)?$/ : /^(angle|orientation|azimuth|角度|取向)(deg|°|度)?$/).test(s))
         ];
         if (columns.includes(-1)) throw Error('header');
@@ -479,7 +490,7 @@ export function readSamples(text, kind, mineral='olivine') {
       return /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(token) ? Number(token) : NaN;
     });
     const [d,b] = pair;
-    if (!pair.every(Number.isFinite) || (map ? d<1 || d>10000 || b<10**minLogStress || b>10**maxLogStress : d<.001 || d>1e6 || b<0 || b>180)) {
+    if (!pair.every(Number.isFinite) || (map ? (mineral==='an-di'?d<1323||d>1523:d<1||d>(mineral==='blueschist'?1e5:1e4)) || b<10**minLogStress || b>10**maxLogStress : d<.001 || d>1e6 || b<0 || b>180)) {
       throw Error(String(i+1));
     }
     samples.push(pair);

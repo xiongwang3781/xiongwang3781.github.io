@@ -1,9 +1,10 @@
+import {ddTerms,ddRuns,blueschistLaws,curvedLogRate,root} from './crust.mjs?v=crust1';
 // Differential stress in MPa, grain size in μm, T in K, pressure in GPa.
 // Each entry is ONE published term or explicitly identified scenario.
 // Map and strength coefficients are imported to keep the calculators in sync.
 import {laws, wetOlivine, quartz, anorthite, wetAn60, wetAlbite, enRuns, plFits, diopside, strengthQuartz, clinopyroxene, wetCpx, cpxFugacity,
   orthopyroxene, wetOpx, calciteTerms, bridgmaniteFits, bridgmaniteAtOneMPa, bridgmaniteDiffusion}
-  from './models.mjs?v=by27';
+  from './models.mjs?v=crust1';
 import {sources} from './sources.mjs?v=by27';
 
 export const materials = {
@@ -21,17 +22,18 @@ export const materials = {
   cpxpl:['单斜辉石–斜长石','Clinopyroxene–plagioclase','Cpx Pl Pl–Cpx 斜长石–单斜辉石'],
   andi:['钙长石–透辉石','Anorthite–diopside','An Di synthetic'],
   olcpx:['橄榄石–单斜辉石','Olivine–clinopyroxene','Ol Cpx dry two-phase 橄榄岩 两相集合体'],
+  msch:['云母片岩','Mica schist'], dior:['闪长岩','Diorite'],
   qt:['石英岩','Quartzite'], dun:['纯橄岩','Dunite','橄榄岩 peridotite'],
   gr:['花岗岩','Granite'], db:['辉绿岩','Diabase','dolerite'], gra:['麻粒岩','Granulite'],
   amp:['角闪岩','Amphibolite','斜长角闪岩'], ecl:['榴辉岩','Eclogite'], bs:['蓝片岩','Blueschist'],
   gab:['辉长岩','Gabbro'],dol:['白云岩','Dolomite rock','dolostone 白云石 carbonate 碳酸盐岩'],
   salt:['岩盐','Rock salt','halite 石盐']
 };
-const rocks=new Set(['enol','cpxpl','andi','olcpx','qt','dun','gr','db','gra','amp','ecl','bs','gab','dol','salt']);
+const rocks=new Set(['msch','dior','enol','cpxpl','andi','olcpx','qt','dun','gr','db','gra','amp','ecl','bs','gab','dol','salt']);
 export const mechanisms={
   diffusion:['扩散蠕变','Diffusion'],dislocation:['位错蠕变','Dislocation'],gbs:['晶界滑移','GBS'],
   gss:['粒径敏感蠕变','Grain-size sensitive'],intracrystalline:['晶内塑性','Intracrystalline'],
-  mixed:['混合蠕变','Mixed creep'],bulk:['整体拟合','Bulk fit'],ltp:['低温塑性','Low-T plasticity']
+  glide:['位错滑移','Dislocation glide'],mixed:['混合蠕变','Mixed creep'],bulk:['整体拟合','Bulk fit'],ltp:['低温塑性','Low-T plasticity']
 };
 export const measures={
   model:['模型流动应力','Model flow stress'],
@@ -166,23 +168,15 @@ for(const [id,glass,logA,da,Q,dq] of [
 // Dimanov & Dresen (2005), Tables 3a–b: Pa to MPa conversion.
 // The class suffix is a sieve cutoff, not a grain diameter variable.
 // Omit the repeated Rybacki & Dresen anorthite rows with footnotes.
-for(const [id,A,n,Q] of [
-  ['Di25W',1.26e-1,1,345],['Di35W',1.08e-1,1,349],['Di45W',3.07e-3,1,318],
-  ['An75Di35W',8.47e-3,1,310],['An75Di45W',9.98e-3,1,322],
-  ['An50Di35W',1.28e-1,1,316],['An25Di35W',2.89e-2,1,291],['AnW',3.21e-2,1,286],
-  ['DiW',5.16e-33,5.52,534],['An75DiW',3.16e-28,5.03,533],
-  ['An50DiW',1.54e-17,3.97,556],['An25DiW',5.25e-15,3.01,391],
-  ['Di35D',3.19e4,1,528],['An75Di35D',3.81e3,1,485],['An50Di35D',1.21e3,1,436],
-  ['An50Di45D',6.79e4,1,496],['An25Di35D',1.32e4,1,453],['An25Di45D',2.95e4,1,454],
-  ['DiD',3.01e-28,5.47,691],['An75DiD',3.81e-24,4.96,666],
-  ['An50DiD',2.71e-12,4.08,723],['An25DiD',6.15e-4,3.03,701]
-]){
+for(const [id,term] of Object.entries(ddTerms)){
+  const runs=Object.values(ddRuns).filter(f=>f.laws.includes(term)).map(f=>f.run);
+  const {n,A}=term;
   const w=id.endsWith('W'),material=id.startsWith('Di')?'di':id==='AnW'?'an':'andi';
   add('dd05-'+id.toLowerCase(),material,[(w?'湿':'干')+' · '+id,(w?'Wet':'Dry')+' · '+id],
-    n===1?'diffusion':'dislocation',power(A*10**(6*n),n,Q),'DD05','Table 3'+(w?'a':'b')+' · '+id,
+    null,term,'DD05','Table 3'+(w?'a':'b')+' · '+id,
     ['原表以 Pa 为应力单位，已转换为 MPa。An 后的数字为透辉石体积分数，Di 后的数字为透辉石原料粒径上限（μm）。原表未显式拟合粒径项。温度和应力仅为整项研究范围。',
      'Converted from Pa to MPa. A number after An denotes vol% diopside, after Di the starting upper cutoff (μm). No explicit size variable in these fits. Bounds describe the entire study.'],
-    {composition:id,fixedP:.3,temperature:[1323,1523],stress:[20,450],original:'A = '+A+' Pa^(−'+n+') s⁻¹'});
+    {composition:id,...(runs.length?{map:'an-di',runs}:{}),fixedP:.3,temperature:[1323,1523],stress:[20,450],original:'A = '+Number((A/10**(6*n)).toPrecision(5))+' Pa^(−'+n+') s⁻¹'});
 }
 
 // Silber Table 3 alternatives are normalizations of the same observations.
@@ -398,6 +392,42 @@ for(const w of [true,false]) add('qt-koch-'+(w?'wet':'dry'),'qt',w?['湿 · Simp
   ['α 石英稳定域。原文的干样为原样，湿样的水来自围压介质中滑石脱水。采用原文的活化焓和未取整的 n。','α-quartz field. Dry denotes as-received samples. Talc dehydration supplied water to the wet samples. Uses the reported enthalpy and unrounded n.'],
   {enthalpy:true,temperature:[1023.15,1173.15],pressure:[1,1.25],rate:[1e-7,1e-4],
     original:w?'n = 2.61 ± 0.15, H = 145 ± 17 kJ/mol':'n = 2.72 ± 0.19, H = 134 ± 32 kJ/mol'});
+// Hansen (1982) gives MPa, seconds and kcal/mol. Eq. 11 pools all three
+// isotherms. The similar CT87 and Table 18 coefficients need source review.
+for(const [key,material,variant,A,n,Q,eq,temperature,stress,note] of [
+  ['gr-h82-dry','gr',['干 · Westerly 全温区','Dry · Westerly pooled'],2.6e-9,3.4,33.3,11,[833.15,1033.15],null,
+    ['560、660、760°C 联合拟合，低温偏差较大。表 18 与正文的高温应力指数有差异。','Pooled 560, 660 and 760°C fit with larger deviations at low T. The high-T stress exponent differs between Table 18 and the text.']],
+  ['gr-h82-wet','gr',['湿 · Westerly','Wet · Westerly'],2e-4,1.9,33.6,13,[833.15,1033.15],null,
+    ['湿样的半脆性蠕变。含水条件隐含在拟合中。','Semibrittle creep of wet specimens. Hydration is implicit in this fit.']],
+  ['qt-h82-dry','qt',['干 · Quadrant 与 Sioux','Dry · Quadrant and Sioux'],2.5e-7,2.3,26,14,[838.15,1033.15],null,
+    ['合并两种石英岩。标注主要等温组约 565、660、760°C，表 13 另有其他温度的试次，离散较大。','Pooled quartzites. Bounds mark the main isotherms near 565, 660 and 760°C. Table 13 includes additional temperatures. Considerable scatter.']],
+  ['dior-h82','dior',['湿 · 滑石脱水','Wet · talc dehydration'],.035,2.3,50.6,16,[1031.15,1319.15],[110,860],
+    ['滑石围压介质脱水供水，无包套。最高温 1046°C 试次偏离拟合。','Unjacketed samples with water available from the talc medium. The 1046°C run departs from the fit.']]
+]){
+  add(key,material,variant,'bulk',power(A,n,Q*4.184),'H82','Eq. '+eq+(eq===11?' · p. 85 · Fig. 20':' · Table 18'),note,
+    {composition:key,temperature,stress,fixedP:1,original:'Q = '+Q+' kcal/mol × 4.184'});
+}
+
+// Tokle, Hirth & Stünitz (2023), Fig. 15 and p. 14. These are refits
+// of earlier mechanical data, independent of the quartz–mica shear tests.
+const msScope=['白云母单晶，与 (001) 成 45° 加载，[310] 与 [010] 滑移。','Muscovite single crystals loaded at 45° to (001), [310] and [010] slip. '];
+add('ms-power','mica',['白云母 · 高应力幂律','Muscovite · high-stress power law'],'intracrystalline',power(2e-40,25,45),
+  'Tok23','p. 14 · Fig. 15a · Mares & Kronenberg (1993)',
+  [msScope[0]+'高应力近似。和指数式使用相同数据，不叠加。',msScope[1]+'High-stress approximation. Alternative to the exponential fit to the same data.'],
+  {composition:'Ms',temperature:[303.15,673.15]});
+for(const [key,variant,C,expSlope,Q,lo,source] of [
+  ['ms-exp',['白云母 · 指数式','Muscovite · exponential'],1e-12,.5,47,30,'15a · Mares & Kronenberg (1993)'],
+  ['bt-easy',['黑云母 · 易滑方向','Biotite · easy slip'],4e-9,.41,82,20,'15b · Kronenberg et al. (1990)'],
+  ['bt-hard',['黑云母 · 难滑方向','Biotite · hard slip'],2e-12,.41,82,20,'15b · Kronenberg et al. (1990)'],
+  ['msch-x45z',['天然 · x45z','Natural · x45z'],6e-15,.15,89,25,'15c · Shea & Kronenberg (1992)']
+]){
+  const rock=key==='msch-x45z',ms=key==='ms-exp';
+  add(key,rock?'msch':'mica',variant,rock?'bulk':'intracrystalline',power(C,2,Q,0,{expSlope}),'Tok23','p. 14 · Fig. '+source,
+    [(ms?msScope[0]:'')+'图 15 旧数据复拟。温区为图示范围，围压不一。σ² 为前因子，表观应力指数随应力变化。不同取向或拟合不能相加。',
+     (ms?msScope[1]:'')+'Refit of earlier data. Temperature span from Fig. 15, with variable confinement. The σ² prefactor does not imply constant stress sensitivity. Do not sum orientations or fits.'],
+    {temperature:[lo+273.15,673.15],composition:ms?'Ms':key,original:'C = '+C+' MPa⁻² s⁻¹, α = '+expSlope+' MPa⁻¹'});
+}
+
 // Hansen reports the energy in kcal/mol, not kJ/mol. Keep his two-temperature fit separate from the EOS abstract.
 add('qt-hansen','qt',['湿 · Quadrant','Wet · Quadrant'],'bulk',power(.035,1.9,41.3*4.184),'H82','p. 140 · Eq. 15 · Tables 18–19',
   ['真空浸水 0.03 wt%。仅用 660 和 760 °C 的数据拟合。560 °C 的实验偏离该关系。','Vacuum impregnated with 0.03 wt% water. Only the 660 and 760 °C data entered this fit. The 560 °C runs depart from it.'],
@@ -438,7 +468,7 @@ for (const high of [true,false]) add(high?'dun-high':'dun-low','dun',high?['湿 
 add('dun-dry','dun',['干 · 两产地','Dry · pooled'],'bulk',power(10**4.46,3.6,535),'CP84','Table 3',
   ['Anita Bay 和 Åheim 两种预干燥样品联合回归。','Pooled regression for predried Anita Bay and Åheim samples.'],{geo:'dis1375',temperature:[1473,1673],fixedP:.3,rate:[1e-6,1e-4]});
 add('granite','gr',['干 · Westerly','Dry · Westerly'],'bulk',power(10**-5.7,3.3,186.5),'CT87','Table 4',
-  ['Carter 与 Tsenn 汇编的 Westerly 花岗岩干样。','Dry Westerly fit compiled by Carter and Tsenn.'],{geo:'dis346'});
+  ['Carter 与 Tsenn 汇编的 Westerly 花岗岩干样。数值接近 Hansen（1982）表 18，原始拟合出处待核。','Dry Westerly fit compiled by Carter and Tsenn. Values are close to Hansen (1982) Table 18. The original regression remains to be verified.'],{geo:'dis346'});
 add('db-old','db',['Maryland · 原样','Maryland · as received'],'bulk',power(.0612,3.05,276),'C82 CT87','p. 6789 · Table 4',
   ['原样，与严格预干燥的样品分开比较。','As-received specimens. Compare separately with predried material.'],{geo:'dis189',temperature:[1173,1273]});
 for (const md of [true,false]) add(md?'db-md':'db-col','db',md?['干 · Maryland','Dry · Maryland']:['干 · Columbia','Dry · Columbia'],
@@ -508,12 +538,17 @@ add('salt-low','salt',['低应力','Low stress'],'bulk',power(8.1e-5,3.4,51.6),'
   ['Avery Island 盐丘，低应力分支。','Lower-stress branch for Avery Island domal salt.'],{geo:'dis1852'});
 add('salt-high','salt',['高应力','High stress'],'bulk',power(1.6e-4,5.3,68.1),'C93','Eq. 13',
   ['Avery Island 盐丘，高应力分支，按式 13 取整。','High-stress branch of Avery Island domal salt. Rounded as in Eq. 13.'],{geo:'dis1825',temperature:[323,473]});
-add('gl','gl',['集合体','Aggregates'],'dislocation',power(2.32e10,3,450),'HF26','p. 11',
+add('bs','bs',['钠质角闪石','Sodic amphibole'],null,blueschistLaws[0],'T23','Eq. 5',
+  ['σ = 2τ，ε̇ = γ̇/√3。名义围压 1 GPa，实测 1.04–1.09 GPa。长度项是显微布丁构造颈部的算术平均长度，需单独输入。','σ = 2τ and ε̇ = γ̇/√3. Nominal 1 GPa, measured 1.04–1.09 GPa. The size term uses the arithmetic mean microboudin neck length, entered separately.'],
+  {geo:'diff569',map:'blueschist',measure:'shear',temperature:[923.15,973.15],stress:[82,502],size:[2,3.2],fixedP:1});
+add('gl','gl',['集合体','Aggregates'],null,blueschistLaws[1],'HF26','§4.4 · p. 11 · Fig. 8',
   ['剪切实验约定 σ = 2τ，ε̇ = γ̇/√3。低应力位错蠕变，n 固定为 3。','Shear convention σ = 2τ and ε̇ = γ̇/√3. Low-stress dislocation creep with n fixed at 3.'],
-  {geo:'dis1772',measure:'shear',temperature:[873,973],fixedP:1});
-add('bs','bs',['钠质角闪石','Sodic amphibole'],'diffusion',power(2.43e11,2,384,1),'T23','Eq. 5',
-  ['σ = 2τ，ε̇ = γ̇/√3。长度项是显微布丁构造颈部的算术平均长度，需单独输入。','σ = 2τ and ε̇ = γ̇/√3. The size term uses the arithmetic mean microboudin neck length, entered separately.'],
-  {geo:'diff569',measure:'shear',neck:true,temperature:[923,973],fixedP:1});
+  {geo:'dis1772',map:'blueschist',measure:'shear',temperature:[873,973],stress:[220,1372],fixedP:1});
+add('gl-glide','gl',['高应力 · 低温塑性','High stress · LTP'],null,blueschistLaws[2],'HF26','§4.4 · p. 11 · Figs. 8–9',
+  ['蓝闪石集合体，σ = 2τ，ε̇ = γ̇/√3。仅 3 次实验、11 个加载阶跃。H、q 达拟合上界。A 用 s⁻¹，应力与剪切模量统一为 MPa。低应力外推不确定。',
+   'Glaucophane aggregates, σ = 2τ and ε̇ = γ̇/√3. Only 11 steps from three runs. H and q reach the fitting bounds. A in s⁻¹, stress and modulus in MPa. Low-stress extrapolation is uncertain.'],
+  {map:'blueschist',measure:'shear',temperature:[873,948],stress:[1059,2080],fixedP:1,
+   original:'log₁₀ A = 38.0181, H = 800 kJ/mol, μ = 60.6 GPa, σₚ = 22 GPa, p = 1, q = 2'});
 
 // Wang et al. (2026), supplemental Table S1 v1. Eq. 4 has no separate
 // fugacity or activation-volume multiplier. Preserve the model inputs
@@ -642,7 +677,15 @@ export function evaluate(l,s,inverse=false) {
   if(l.limitedT && outside(T,l.temperature)) return {...conditions,inactive:true,issues:['T']};
 
   let logStress,logRate;
-  if(l.alpha) {
+  if(l.expSlope || l.peierls) {
+    // Both forms increase monotonically up to the Peierls stress, if present.
+    const max=l.peierls?Math.log10(l.peierls):8;
+    const at=x=>curvedLogRate(l,T,x);
+    if(inverse?s.exponent>at(max):l.peierls && s.stress>l.peierls)
+      return {...conditions,inactive:true,issues:['σ']};
+    logStress=inverse?root(x=>at(x)-s.exponent,-300,max):Math.log10(s.stress);
+    logRate=at(logStress);
+  } else if(l.alpha) {
     const stress=inverse?(s.exponent*Math.LN10-l.lnRate0)/l.alpha:s.stress;
     if(stress<=0) throw new RangeError('Stress must be positive');
     logStress=Math.log10(stress);
@@ -664,7 +707,7 @@ export function evaluate(l,s,inverse=false) {
   const issues=[];
   if(outside(T,l.temperature)) issues.push('T');
   if(P!=null && outside(P,l.pressure,l.upperOpen)) issues.push(l.effectiveP?'Pₑ':'P');
-  if(outside(d,l.size)) issues.push('d');
+  if(outside(l.neck?L:d,l.size)) issues.push(l.neck?'L':'d');
   if(outside(stress,l.stress)) issues.push('σ');
   if(l.limitedStress && (stress<l.stress[0]*(1-1e-12)||stress>l.stress[1]*(1+1e-12)))
     return {...conditions,inactive:true,issues};
@@ -678,7 +721,7 @@ export function evaluate(l,s,inverse=false) {
 // Match the exact calibration or subset in the selected mechanism map.
 export function fromMap(s) {
   const keys=entries.filter(l=>l.map===s.mineral &&
-    (!l.run||l.run===s.run) &&
+    (!l.run||l.run===s.run) && (!l.runs||l.runs.includes(s.run)) &&
     (!l.calibration||l.calibration===s.calibration) &&
     (!l.constraint||l.constraint===s.constraint && l.fixedT===s.T) &&
     (!l.condition||l.condition===s.water) &&
@@ -690,6 +733,8 @@ export function fromMap(s) {
   if(s.mineral==='bridgmanite') conditions.stressMin=.001;
   conditions.TMin=Math.max(300,Math.floor((s.T-300)/100)*100);
   conditions.TMax=Math.min(2200,conditions.TMin+700);
+  if(s.mineral==='an-di') Object.assign(conditions,{stressMin:10,stressMax:1000,TMin:1323,TMax:1523});
+  if(s.mineral==='blueschist') Object.assign(conditions,{L:s.d,stressMin:1,stressMax:4000});
   return {keys,conditions};
 }
 

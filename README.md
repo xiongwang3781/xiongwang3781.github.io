@@ -184,13 +184,22 @@ binomial likelihood in [Matsumura et al., Eqs. 1, 7, 9 and 11](https://doi.org/1
 
 ### Flow Law
 
-The [catalogue](AIMER/#flow-law) covers the terms used in all eighteen mechanism maps
+The [catalogue](AIMER/#flow-law) covers the terms used in all twenty mechanism maps
 and both ductile layers of the strength profile. It also includes additional
-mineral and whole-rock fits. The 242 rows cover 20 mineral and 15 rock categories,
+mineral and whole-rock fits. The 252 rows cover 20 mineral and 17 rock categories,
 with 80 DOI records and 3 additional archival links. Alternative fits, estimates, extrapolation scenarios,
 model inputs, inversions and proxies have separate entries. The collection is
 selective. Check the linked experiments before using a fit in a model.
 
+* [Hansen (1982)](AIMER/#flow-law?example=gr-h82-dry) compares Westerly granite,
+  quartzites and diorite at 1 GPa. Equations 11, 13–16 of the
+  [thesis](https://hdl.handle.net/1969.1/DISSERTATIONS-394859) use kcal/mol.
+  The pooled dry fit is separate from the older catalogue entry for Westerly granite.
+* [Mica and mica schist](AIMER/#flow-law?example=ms-power) uses the refits
+  in [Tokle et al. (2023), Fig. 15](https://doi.org/10.1016/j.jsg.2023.104835).
+  The two muscovite fits use the same data. The exponential expression is
+  C σ² exp(α σ − Q/RT) with stress in MPa. Keep the two biotite orientations
+  separate. The exponential terms are excluded from the n–Q plot.
 * [An₅₀](AIMER/#flow-law?example=pl-lab22) uses three Newtonian fits at a fixed
   reference grain size of 10 µm. [An₆₀ regime I](AIMER/#flow-law?example=pl-lab98)
   converts the SI prefactor with a grain-size exponent of 2.7. This pooled
@@ -313,7 +322,7 @@ revision and source line.
 
 ### Deformation mechanism maps
 
-All maps use 1–10,000 μm grain diameters. Mechanism boundaries mark equality
+Most maps use 1–10,000 μm grain diameters. Two other inputs are described below. Mechanism boundaries mark equality
 of the fastest rates. The brown vertical lines on the calcite map mark changes
 of equation. Dashed contours show the dominant rate except on the dry
 orthopyroxene map, where the total rate is the default.
@@ -326,6 +335,8 @@ extrapolations. They omit melting, brittle failure and phase transitions.
 | [Wet olivine](AIMER/#wet-olivine) | [Warren & Hansen (2023)](https://doi.org/10.1146/annurev-earth-031621-063756), Table 1, ppm H/Si rows, or [Hirth & Kohlstedt (2003)](https://doi.org/10.1029/138GM06), Table 1, constant C<sub>OH</sub> rows. |
 | [Quartz](AIMER/#quartz) | Rutter & Brodie (2004), [grain-size-sensitive](https://doi.org/10.1016/j.jsg.2004.04.006) and [intracrystalline](https://doi.org/10.1016/S0191-8141%2803%2900096-8) fits at 300 MPa confinement. The fits differ in water conditions. Only the latter contains an explicit fugacity factor. Their sum is illustrative. |
 | [Plagioclase](AIMER/#plagioclase) | Dry or wet synthetic anorthite at 300 MPa. [Rybacki & Dresen (2000)](https://doi.org/10.1029/2000JB900223), Table 2. |
+| [Anorthite–diopside](AIMER/#an-di) | [Dimanov & Dresen (2005), Eq. 1 and Tables 3a–b](https://doi.org/10.1029/2004JB003431). Thirteen diffusion fits share eight dislocation fits by water treatment and composition. Use `Temperature_K,Stress` (K, MPa). The reciprocal temperature scale spans 1323–1523 K at 300 MPa. Sieve cutoffs are fixed by sample. |
+| [Glaucophane and blueschist](AIMER/#blueschist) | [Hufford et al. (2026), Fig. 9](https://doi.org/10.1029/2025JB033622) compares glaucophane creep and glide with [Tokle et al. (2023), Eq. 5](https://doi.org/10.1029/2023JB026848). Use `NeckLength,EquivalentStress` for mean microboudin neck length (1–100,000 μm) and σ = 2τ (MPa). The three temperature presets are extrapolations. The sum only compares experiments on different materials. |
 | [Dry labradorite](AIMER/#dry-an55) | [Bystricky et al. (2027), Eq. 1 and Tables 2–5](https://doi.org/10.1029/2026JB035272). [All Pl](AIMER/#flow-law?example=by27-all-pl-diff) pools PI-530, PB-308 and the final five PI-532 steps. Four individual fits offer free or fixed dislocation n. |
 | [Dry plagioclase–clinopyroxene](AIMER/#pl-cpx) | Seven runs at 25, 50 or 75 vol% plagioclase. [PI-573](AIMER/#flow-law?example=by27-pi-573-t5-diff), PI-586 and PI-597 offer both regression choices. Use the number mean plagioclase diameter after deformation. [Original data](https://doi.org/10.5281/zenodo.24175114). |
 | [Wet plagioclase An₆₀](AIMER/#wet-an60) | Synthetic labradorite with 0.3 wt% H₂O. [Rybacki & Dresen (2004)](https://doi.org/10.1016/j.tecto.2004.01.006), Table 1, p. 175. The [Flow Law comparison](AIMER/#flow-law?example=pl-diff) and the map share both parameter sets. Water content is implicit. The compiled experiments were unpublished and their temperature and stress limits remain unverified. |

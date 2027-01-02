@@ -1,7 +1,7 @@
 // Run from the repository root with node --test AIMER/*.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {creep,mapDefaults,mapRuns} from './models.mjs';
+import {creep,mapDefaults,mapRuns,readSamples} from './models.mjs';
 import {envelope} from './research.mjs';
 import {flowLaws as rows,byKey,materials,mechanisms,measures,initialConditions as defaults,
   inputs,evaluate,fromMap,bibliography,geoURL} from './flow-laws.mjs';
@@ -131,7 +131,7 @@ test('Every term in the mechanism maps uses matching coefficients, conditions an
   const seen=new Set();
   for(const [mineral,set] of Object.entries(mapDefaults)) {
     const variations={
-      ...Object.fromEntries(['protoen-ol','orthoen-ol','dry-an55','pl-cpx'].map(id=>[id,Object.values(mapRuns).filter(f=>f.map===id).map(f=>({run:f.run,T:f.temperature[0]}))])),
+      ...Object.fromEntries(['protoen-ol','orthoen-ol','dry-an55','pl-cpx','an-di'].map(id=>[id,Object.values(mapRuns).filter(f=>f.map===id).map(f=>({run:f.run,T:f.temperature[0]}))])),
       'wet-olivine':[{calibration:'WH23'},{calibration:'HK03',COH:380}],
       plagioclase:[{water:'dry'},{water:'wet'}],
       'wet-clinopyroxene':[{P:.15},{P:.3}],
@@ -312,9 +312,9 @@ test('Parameter overview keeps exact n, Q pairs together and excludes other form
   const t=(zh,en)=>en;
   const {points,count,focusPoint}=overview(rows,t,'4.7_485');
   assert.deepEqual(focusPoint.rows.map(l=>l.key),['db-md','db-col','wang-s1-8']);
-  assert.equal(count,rows.filter(l=>l.n && l.E && !l.enthalpy).length);
+  assert.equal(count,rows.filter(l=>l.n && l.E && !l.enthalpy && !l.expSlope).length);
   assert.equal(new Set(points.map(p=>p.key)).size,points.length);
-  assert.ok(points.every(p=>p.n>=1 && p.n<=20 && p.Q>=0 && p.Q<=1100));
+  assert.ok(points.every(p=>p.n>=1 && p.n<=25 && p.Q>=0 && p.Q<=1100));
   assert.equal(overview(select('qz-gss opx-r1473 opx-dis brg-diff brg-3.5 dol-ltp'),t).count,0);
 });
 
@@ -354,4 +354,80 @@ test('Shared plots round-trip without unrelated inputs and reject invalid URL pa
     assert.equal(restoreComparison(q),false);
     assert.equal(comparisonHash(),last);
   }
+});
+
+test('Hansen (1982) conversions keep the pooled Westerly fit separate',()=>{
+  for(const [key,A,n,Q] of [
+    ['gr-h82-dry',2.6e-9,3.4,33.3],['gr-h82-wet',2e-4,1.9,33.6],
+    ['qt-h82-dry',2.5e-7,2.3,26],['dior-h82',.035,2.3,50.6]
+  ]){
+    const s={T:1033.15,stress:500};
+    close(rate(key,s),A*500**n*Math.exp(-Q*4184/(8.314*s.T)));
+    assert.equal(calc(key,s).P,1);
+  }
+  assert.notEqual(byKey.get('granite').n,byKey.get('gr-h82-dry').n);
+  assert.equal(rows.filter(l=>l.refs[0]==='H82').length,5);
+});
+
+test('Tokle et al. Fig. 15 refits and Hufford et al. glide invert in log space',()=>{
+  const s={T:623.15,stress:45};
+  close(rate('ms-power',s),2e-40*45**25*Math.exp(-45000/(8.314*s.T)));
+  for(const [key,C,a,Q] of [
+    ['ms-exp',1e-12,.5,47],['bt-easy',4e-9,.41,82],
+    ['bt-hard',2e-12,.41,82],['msch-x45z',6e-15,.15,89]
+  ]) {
+    const expected=C*45**2*Math.exp(a*45-Q*1000/(8.314*s.T));
+    close(rate(key,s),expected);
+    close(10**calc(key,{...s,exponent:Math.log10(expected)},true).logStress,45);
+    assert.ok(Number.isFinite(calc(key,{...s,stress:4000}).logRate));
+  }
+  close(rate('gl-glide',{T:948,stress:1059}),3.6778328775489768e-6); // LH116
+  close(10**calc('gl-glide',{T:948,exponent:Math.log10(3.6778328775489768e-6)},true).logStress,1059);
+  assert.equal(calc('gl-glide',{stress:22001}).inactive,true);
+  assert.equal(termUnits(byKey.get('gl-glide')),'s⁻¹');
+  const {crossings}=series(select('gl gl-glide'),{...defaults,T:923,stressMin:100,stressMax:4000},false);
+  assert.equal(crossings.length,1);
+  const at={T:923,stress:10**crossings[0].x};
+  close(rate('gl',at),rate('gl-glide',at));
+});
+
+test('DD05 sample classes share only matching dislocation terms and use Pa-based A',()=>{
+  const fits=Object.values(mapRuns).filter(f=>f.map==='an-di');
+  assert.equal(fits.length,13);
+  assert.equal(new Set(fits.map(f=>f.laws[1])).size,8);
+  assert.ok(!byKey.get('dd05-anw').map);
+  const model=creep({mineral:'an-di',T:1423,run:'an50di35w'});
+  for(const T of [1323,1423,1523]){
+    const {rates,criticalStress}=model.at(T,150);
+    close(rates[0],.128*150e6*Math.exp(-316000/(8.314*T)));
+    close(rates[1],1.54e-17*(150e6)**3.97*Math.exp(-556000/(8.314*T)));
+    const [a,b]=model.at(T,criticalStress).rates;
+    close(a,b);
+  }
+  assert.deepEqual(readSamples('Temperature_K,Stress\n1323,80','map','an-di'),[[1323,80]]);
+  assert.throws(()=>readSamples('GrainSize,Stress\n1423,80','map','an-di'));
+});
+
+test('Blueschist neck-length fields close and contours trace the dominant mechanism',()=>{
+  for(const T of [623.15,723.15,823.15,923.15,973.15]){
+    const m=creep({mineral:'blueschist',T});
+    let area=0;
+    for(const [i,{polygon,contours}] of m.regions.entries()){
+      for(const [k,[x,y]] of polygon.entries()){
+        const [u,v]=polygon[(k+1)%polygon.length];
+        area+=(x*v-y*u)/2;
+      }
+      for(const {hits,level} of contours) for(const [x,y] of hits) {
+        const {rates}=m.at(10**x,10**y);
+        close(rates[i],10**level);
+        close(Math.max(...rates),rates[i]);
+      }
+    }
+    close(area,5*Math.log10(4000));
+    const L=m.at(1,100).criticalNeck;
+    const [a,b,c]=m.at(L,100).rates;
+    close(a,Math.max(b,c));
+  }
+  assert.deepEqual(readSamples('NeckLength,EquivalentStress\n2.2,330','map','blueschist'),[[2.2,330]]);
+  assert.throws(()=>readSamples('GrainSize,Stress\n2.2,330','map','blueschist'));
 });

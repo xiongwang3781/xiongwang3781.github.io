@@ -1,8 +1,10 @@
+import {tempX} from './crust.mjs?v=crust1';
 const ink = '#163340', teal = '#08796e', rust = '#b45227';
 export function mechanismKey(t, id) {
   const entries = {
     diffusion: [t('扩散蠕变','Diffusion creep'), 'Diffusion', '#98d8cb', '#abdfd4'],
     gbs: [t('晶界滑移','Grain boundary sliding'), 'GBS', '#f2ca86', '#f4d39b'],
+    glide: [t('位错滑移','Dislocation glide'), 'Glide', '#f3c28c', '#f9d2a7'],
     dislocation: [t('位错蠕变','Dislocation creep'), 'Dislocation', '#b7b6e1', '#c3c2e6'],
     gss: [t('粒径敏感蠕变','Grain-size-sensitive creep'), 'GSS creep', '#98d8cb', '#abdfd4'],
     intracrystalline: [t('晶内塑性','Intracrystalline plasticity'), 'Intracrystalline', '#b7b6e1', '#c3c2e6']
@@ -26,8 +28,9 @@ export function mechanism(s, model, t, compact, mineralLabel) {
   const left = compact ? 53 : 68, top = 12, w = compact ? 334 : 696, h = compact ? 264 : 330;
   const width = left+w+32, height = h+top+(compact?58:62);
   const {minLogStress,maxLogStress} = model;
-  const x = lx => left + lx*w/4, y = ly => top + (maxLogStress-ly)*h/(maxLogStress-minLogStress);
-  const px = d => x(Math.log10(d)), py = stress => y(Math.log10(stress));
+  const xmax=model.maxLogSize??4, neck=s.mineral==='blueschist';
+  const x = lx => left + lx*w/xmax, y = ly => top + (maxLogStress-ly)*h/(maxLogStress-minLogStress);
+  const px = d => x(model.thermal?tempX(d):Math.log10(d)), py = stress => y(Math.log10(stress));
   let plot = '';
   const labels = [];
   let lastTickY=-Infinity;
@@ -44,7 +47,7 @@ export function mechanism(s, model, t, compact, mineralLabel) {
         const xx = x(ya<yb?xa:xb);
         if (xx>left+20 && xx<left+w-14) labels.push(label(xx-4,top+h-11,'10'+sup(level),compact?10:12,
           'stroke="#abded4" stroke-width="4" paint-order="stroke"'));
-      } else if (i>0 && Math.max(xa,xb)>3.999 && Math.abs(xa-xb)>.6) {
+      } else if (i>0 && Math.max(xa,xb)>xmax-.001 && Math.abs(xa-xb)>.6) {
         const yy=y(xa>xb?ya:yb);
         if (yy>top+9 && yy<top+h-15 && Math.abs(yy-lastTickY)>(compact?23:16)) {
           labels.push(label(left+w-6,yy+4,'10'+sup(level),compact?10:12,
@@ -54,6 +57,14 @@ export function mechanism(s, model, t, compact, mineralLabel) {
       }
     });
     // Place names inside the region even when the P–T slice changes topology.
+    if(neck) {
+      const {split}=model;
+      const cx=x([1.1,4,3.85][i]), cy=y([.85,split-.54,(split+maxLogStress)/2][i]);
+      if(i!==2 || cy-top>9)
+        labels.push(label(cx,cy+4,key.label,compact?12:15,
+          `font-weight="600" stroke="${key.halo}" stroke-width="4" paint-order="stroke"`));
+      return;
+    }
     if (model.cutoffs) {
       // The composite calcite law has two discrete switches and nonconvex fields.
       const txt=key.label;
@@ -83,10 +94,10 @@ export function mechanism(s, model, t, compact, mineralLabel) {
     }
   });
 
-  for(let i=0;i<=4;i++) {
-    const xx=x(i);
-    if (i!==0 && i!==4) plot += line(xx,top,xx,top+h,'#ffffffaa');
-    plot += label(xx,top+h+21,10**i,compact?13:14);
+  for(let i=0;i<=xmax;i++) {
+    const tick=model.thermal?1323+i*50:10**i, xx=px(tick);
+    if (i!==0 && i!==xmax) plot += line(xx,top,xx,top+h,'#ffffffaa');
+    plot += label(xx,top+h+21,tick,compact?13:14);
   }
   for(let j=minLogStress;j<=maxLogStress;j++) {
     const yy=y(j);
@@ -97,12 +108,13 @@ export function mechanism(s, model, t, compact, mineralLabel) {
     plot+=line(px(d),top,px(d),top+h,'#8b531a',1.5,'stroke-dasharray="7 3 1 3"');
     labels.push(label(px(d),top+15,d,compact?11:13,'stroke="#fff6df" stroke-width="4" paint-order="stroke"','#794611'));
   }
-  const ylabel=s.mineral==='calcite'?t('等效应力 σ (MPa)','Equivalent stress σ (MPa)'):t('差应力 σ (MPa)','Differential stress σ (MPa)');
-  plot += labels.join('')+label(left+w/2,top+h+46,['dry-an55','pl-cpx'].includes(s.mineral)?t('斜长石粒径 d (μm)','Plagioclase diameter d (μm)'):t('晶粒直径 d (μm)','Grain diameter d (μm)'),15)+
+  const ylabel=neck?t('剪切实验 σ = 2τ (MPa)','General shear σ = 2τ (MPa)'):s.mineral==='calcite'?t('等效应力 σ (MPa)','Equivalent stress σ (MPa)'):t('差应力 σ (MPa)','Differential stress σ (MPa)');
+  plot += labels.join('')+label(left+w/2,top+h+46,model.thermal?t('温度 T (K) · 1/T 刻度','Temperature T (K) · reciprocal scale'):
+    neck?t('显微布丁颈长 L (μm)','Microboudin neck length L (μm)'):['dry-an55','pl-cpx'].includes(s.mineral)?t('斜长石粒径 d (μm)','Plagioclase diameter d (μm)'):t('晶粒直径 d (μm)','Grain diameter d (μm)'),15)+
     label(0,0,ylabel,15,`transform="translate(16 ${top+h/2}) rotate(-90)"`);
   plot += `<rect id="plot" x="${left}" y="${top}" width="${w}" height="${h}" stroke="#395761" stroke-width="1.3"/>`;
   plot += s.rows.map(([d,sigma]) => `<circle cx="${px(d)}" cy="${py(sigma)}" r="3.8" fill="#b73b34" stroke="white"/>`).join('');
-  const xx=px(s.d), yy=py(s.stress);
+  const xx=px(s.d??s.T), yy=py(s.stress);
   const dash='stroke-dasharray="3 4"';
   plot += line(xx,top,xx,top+h,ink,1.3,dash)+line(left,yy,left+w,yy,ink,1.3,dash);
   plot += `<circle cx="${xx}" cy="${yy}" r="9" fill="white" stroke="${ink}" stroke-width="1.5"/><circle cx="${xx}" cy="${yy}" r="5" fill="${ink}"/>`;

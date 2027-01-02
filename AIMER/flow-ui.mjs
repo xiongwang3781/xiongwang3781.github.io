@@ -1,11 +1,11 @@
 import {slyPanel,mountSly} from './flow-sly.mjs?v=review8';
 import {flowLaws,byKey,materials,mechanisms,measures,initialConditions,inputs,fromMap,
-  bibliography,geoURL,evaluate,derivations,derivation,rankedLaws,publicationYear} from './flow-laws.mjs?v=by27';
-import {evidence,mountEvidence} from './flow-evidence.mjs?v=by27';
+  bibliography,geoURL,evaluate,derivations,derivation,rankedLaws,publicationYear} from './flow-laws.mjs?v=crust1';
+import {evidence,mountEvidence} from './flow-evidence.mjs?v=crust1';
 import {sources,referenceRIS,identifier,referenceURL} from './sources.mjs?v=by27';
 import {experiments} from './flow-samples.mjs?v=review7';
 import {chart,series,overview,swatch,colors,lawName,lawParts,escapeText as esc,short,scientific,settingsLine,sampleLabel,
-  flags,pointValue,probeText,termUnits,parameterCSV,curveCSV} from './flow-plot.mjs?v=by27';
+  flags,pointValue,probeText,termUnits,parameterCSV,curveCSV} from './flow-plot.mjs?v=crust1';
 
 const $=id=>document.getElementById(id);
 const mineralCount=new Set(flowLaws.filter(l=>l.kind==='mineral').map(l=>l.material)).size;
@@ -53,6 +53,9 @@ const presets=[
   ['纯橄岩 · 干湿与应力','Dunite · water and stress','dun-high dun-aheim dun-low dun-dry',{T:1523,stress:100,exponent:-5}],
   ['辉绿岩 · 三种样品','Diabase · three samples','db-old db-md db-col',{T:1223,stress:300,exponent:-6}],
   ['下地壳 · 麻粒岩与角闪岩','Granulite and amphibolite','gra-f gra-m gra-wen amp',{T:1100,stress:100,exponent:-6}],
+  ['花岗岩、石英岩与闪长岩 · Hansen 1982','Granite, quartzite and diorite · Hansen 1982','gr-h82-dry gr-h82-wet qt-h82-dry qt-hansen dior-h82',{T:1033.15,stress:500,stressMin:100,stressMax:1500,TMin:800,TMax:1350,exponent:-6}],
+  ['云母与云母片岩 · Tokle 2023','Micas and mica schist · Tokle 2023','ms-power ms-exp bt-easy bt-hard msch-x45z',{T:673.15,stress:40,stressMin:10,stressMax:150,TMin:293.15,TMax:673.15,exponent:-5}],
+  ['蓝闪石 · 高低应力与扩散','Glaucophane · glide, creep and diffusion','gl-glide gl bs',{T:923.15,L:2.1,stress:1100,stressMin:70,stressMax:2800,exponent:-5}],
   ['蓝闪石与蓝片岩 · 剪切','Glaucophane and blueschist','gl bs',{T:948,stress:100,exponent:-5}],
   ['岩盐 · 高低应力','Rock salt · stress regimes','salt-low salt-high',{T:400,stress:5,stressMin:.01,stressMax:100,exponent:-9}],
   ['辉长岩与辉绿岩 · 下地壳','Gabbro and diabase','gab db-md db-col',{T:1323.15,stress:300,stressMin:10,exponent:-5}],
@@ -119,13 +122,13 @@ function results() {
 
 function controls(t) {
   return {
-    T:[t('温度','Temperature'),'K',300,2200,1],
+    T:[t('温度','Temperature'),'K',290,2200,1],
     P:[t('压力','Pressure'),'GPa',0,10,.01],
     Peff:[t('有效压力','Effective P'),'GPa',0,8,.01],
-    stress:[t('应力','Stress'),'MPa',.001,3000,'log'],
+    stress:[t('应力','Stress'),'MPa',.001,4000,'log'],
     exponent:[t('log₁₀ 应变率','log₁₀ rate'),'s⁻¹',-20,-1,.1],
     d:[t('晶粒直径','Grain size'),'μm',.1,10000,'log'],
-    L:[t('颈部长度','Neck length'),'μm',.1,10000,'log'],
+    L:[t('颈部长度','Neck length'),'μm',.1,100000,'log'],
     f:[t('水逸度','Fugacity'),'MPa',1,150000,'log'],
     Cwt:[t('水质量含量','Water by mass'),'ppm wt',1,10000,'log'],
     COH:[t('含水量','Water'),'H/10⁶ Si',1,10000,'log'],
@@ -181,17 +184,19 @@ function domain(l,t) {
   if(l.stress) list.push('σ '+boundsText(l.stress,'MPa'));
   if(l.rate) list.push('ε̇ '+l.rate.map(r=>scientific(Math.log10(r))).join(' – ')+' s⁻¹');
   if(l.waterRange) list.push(boundsText(l.waterRange,l.water==='Cwt'?'ppm wt':'H/10⁶ Si'));
-  if(l.size) list.push('d '+boundsText(l.size,'μm'));
+  if(l.size) list.push((l.neck?'L ':'d ')+boundsText(l.size,'μm'));
   if(l.activeSize) list.push(t('适用粒径','Active size')+' '+boundsText(l.activeSize,'μm'));
   if(l.mgRange) list.push('XMg '+boundsText(l.mgRange,''));
   return list.length?list.join('   ·   '):t('未收录定量边界，使用前请核对原文。','Numerical bounds unavailable. Check the original study.');
 }
-const coeff=l=>l.alpha?'α = '+l.alpha:l.transport?'D + δD':(l.C?'C = ':'')+scientific(Math.log10(l.C??l.A));
+const coeff=l=>l.alpha?'α = '+l.alpha:l.transport?'D + δD':(l.C||l.expSlope?'C = ':'')+scientific(Math.log10(l.C??l.A));
 const logA=l=>l.A?Number(Math.log10(l.A).toFixed(4)):null;
 const superscripts=s=>esc(s).replace(/\^([−\d.]+)/g,'<sup>$1</sup>');
 const getRefs=l=>l.refs.map(id=>sources[id]);
 const geoLink=l=>l.geo?ext(geoURL(l),'GeoParams.jl'):'';
 function formula(l) {
+  if(l.peierls) return 'ε̇ = A (σ/μ)² exp[−1000 H (1 − σ/σₚ)² / (R T)]';
+  if(l.expSlope) return 'ε̇ = C σ² exp[α σ − 1000 Q / (R T)]';
   if(l.alpha) return 'ln ε̇ = ln ε̇₀ + α σ';
   if(l.transport) return 'ε̇ = 42 Ω σ / (R T d²) · (D + π δD / d)';
   const part=[l.C?'C(T)':'A',(l.normalized?'(σ<sub>eq</sub> / 1 MPa)':'σ')+'<sup>'+l.n+'</sup>'];
@@ -205,13 +210,17 @@ function paramBlock(l,t) {
   const terms=l.alpha?[['ln ε̇₀',l.lnRate0],['α',l.alpha+' MPa⁻¹']]:l.transport?[
     ['D',l.transport.D+' m²/s'],['δD',l.transport.deltaD+' m³/s'],['Ω',l.transport.omega+' m³/mol']
   ]:[
-    [l.C?'C(T)':'A',scientific(Math.log10(l.C??l.A),6)+' '+superscripts(termUnits(l))],
-    ['log₁₀ A',logA(l)],
-    ['n',l.n],['p',l.p],['r',l.r],['u',l.u],
+    [l.C?'C(T)':l.expSlope?'C':'A',scientific(Math.log10(l.C??l.A),6)+' '+superscripts(termUnits(l))],
+    [l.expSlope?'log₁₀ C':'log₁₀ A',logA(l)],
+    [l.expSlope||l.peierls?'σⁿ · n':'n',l.n],['p',l.p],['r',l.r],['u',l.u],
     [l.enthalpy?'H':'Q',l.E==null?null:l.E+' kJ/mol'],['V',l.V==null?null:l.V+' cm³/mol']
   ];
+  if(l.expSlope) terms.push(['α',l.expSlope+' MPa⁻¹']);
+  if(l.peierls) terms.push(['μ',l.mu+' MPa'],['σₚ',l.peierls+' MPa']);
   if(!l.C && !l.alpha) terms.push(['R',(l.R??8.314)+' J/(mol K)']);
   const p=evaluate(l,state.conditions,inverse);
+  // A shared DD05 dislocation term should return to the selected sieve class.
+  const run=l.run??l.runs?.find(r=>state.keys.some(k=>k==='dd05-'+r))??l.runs?.[0];
   return `<div class="flow-detail">
     <div class="flow-formula">${formula(l)}</div>
     <div class="flow-terms">${terms.filter(([,v])=>v!=null).map(([k,v])=>`<span><b>${k}</b> ${v}</span>`).join('')}</div>
@@ -225,7 +234,7 @@ function paramBlock(l,t) {
     ${l.s1?`<p>${t('数值采用 Wang 等（2026）补充表 S1。其他论文用于说明其来源或模型依据。','Values follow Wang et al. (2026), supplementary Table S1. Other references document the inputs or rationale.')}</p>`:''}
     ${l.geo?`<p>${t('参数转录核对','Coefficient record')} · ${geoLink(l)}</p>`:''}
     ${getRefs(l).map(b=>`<p>${cite(b)}</p>`).join('')}
-    <div class="flow-row">${l.map?`<a href="#${l.map}${l.run?'?run='+l.run:''}">${t('查看变形机制图','View mechanism map')} ↗</a>`:''}
+    <div class="flow-row">${l.map?`<a href="#${l.map}${run?'?run='+run:''}">${t('查看变形机制图','View mechanism map')} ↗</a>`:''}
     ${l.strength?`<a href="#strength">${t('查看强度剖面','View strength profile')} ↗</a>`:''}
     </div></div>`;
 }
@@ -283,7 +292,7 @@ function catalog(t,icon,action) {
     <div id="flow-overview" hidden></div>
     <div class="flow-scroll" tabindex="0" aria-label="${t('参数表','Parameter table')}">
       <table><thead><tr><th>${t('对比','Plot')}</th><th>${t('材料与条件','Material and fit')}</th><th>${t('机制','Mechanism')}</th>
-        <th>A / C(T)</th><th>log₁₀ A</th><th>n</th><th>p</th><th>r</th><th>u</th><th>Q / H<br><small>kJ/mol</small></th><th>V<br><small>cm³/mol</small></th>
+        <th>A / C / C(T)</th><th>log₁₀ A / C</th><th>n</th><th>p</th><th>r</th><th>u</th><th>Q / H<br><small>kJ/mol</small></th><th>V<br><small>cm³/mol</small></th>
         <th>${t('主要引文','Lead reference')}</th><th></th></tr></thead>
         <tbody id="flow-results"></tbody></table>
       <p id="flow-none" hidden>${t('没有符合条件的条目。请更换关键词或重置筛选。','No matching entries. Change the keywords or reset filters.')}</p>
@@ -295,7 +304,7 @@ function catalog(t,icon,action) {
 function row(l,t,icon) {
   const active=state.keys.indexOf(l.key);
   const b=getRefs(l)[0];
-  const cells=[[l.C||l.transport||l.alpha?'':'A',coeff(l)],['log₁₀ A',logA(l)],['n',l.n],['p',l.transport?'2 + 3':l.p],['r',l.r],['u',l.u],
+  const cells=[[l.C||l.transport||l.alpha||l.expSlope?'':'A',coeff(l)],[l.expSlope?'log₁₀ C':'log₁₀ A',logA(l)],[l.expSlope||l.peierls?'σⁿ · n':'n',l.n],['p',l.transport?'2 + 3':l.p],['r',l.r],['u',l.u],
     [l.enthalpy?'':'Q',l.enthalpy?'H '+l.E:l.E],['V',l.V]];
   const water=l.r?(l.water==='Cwt'?'Cwt':l.water?'Cₒₕ':'fH₂O'):'';
   const sub=[t(...l.variant),l.C?l.fixedT+' K':'',water,
@@ -438,6 +447,10 @@ function caveats(data,t) {
   const traces=data.traces;
   const values=f=>new Set(traces.map(f));
   const messages=[];
+  if(traces.some(tr=>tr.law.expSlope))
+    messages.push(t('指数式的 σ² 是前因子。白云母两式为备选拟合，黑云母两式对应不同取向，各项不能相加。','The exponential forms have a σ² prefactor. Compare alternative muscovite fits and distinct biotite orientations separately.'));
+  if(traces.some(tr=>tr.law.map==='blueschist'))
+    messages.push(t('σ = 2τ，ε̇ = γ̇/√3。蓝片岩扩散项使用显微布丁颈长 L。蓝闪石集合体和蓝片岩的对比沿用 Hufford 等图 9。','σ = 2τ, ε̇ = γ̇/√3. Use microboudin neck length L for blueschist diffusion. Fig. 9 compares glaucophane aggregates with blueschist.'));
   if(traces.some(tr=>tr.law.refs.includes('By27')))
     messages.push(t('d 为变形后斜长石的算术平均粒径。总应变率仅对同一试次、同一拟合的两项求和。表 4 和表 5 为备选拟合。','Use the post-deformation mean Pl diameter. Sum the two rates only within a single fit. Tables 4 and 5 give alternatives.'));
   if(traces.some(tr=>tr.law.refs.includes('ZPl25')))
